@@ -1,0 +1,43 @@
+name: Problema di compatibilità
+description: Segnala un errore di avvio, caricamento, input o ripristino.
+body:
+  - type: markdown
+    attributes:
+      value: "Evita di allegare ROM, programmi, file di stato o password."
+  - type: dropdown
+    id: modello
+    attributes:
+      label: Sistema
+      options:
+        - Olivetti Prodest PC128
+        - Thomson MO6
+        - Thomson MO5NR
+        - Demo senza ROM
+        - DCMOTO per Windows
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      placeholder: "Firefox, Windows 11, GitHub Pages"
+    validations:
+      required: true
+  - type: input
+    id: supporto
+    attributes:
+      label: Formato, dimensione e modalità di avvio
+      placeholder: "K7, 29 KiB, avvio rapido"
+  - type: textarea
+    id: procedura
+    attributes:
+      label: Passaggi per riprodurre il problema
+    validations:
+      required: true
+  - type: textarea
+    id: esito
+    attributes:
+      label: Risultato atteso e comportamento osservato
+      description: Riporta anche il testo degli eventuali errori.
+    validations:
+      required: true
