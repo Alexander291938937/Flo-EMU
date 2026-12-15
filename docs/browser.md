@@ -6,7 +6,7 @@
 
 ## Primo avvio
 
-**Per provare l’interfaccia** apri il sito e scegli **Prova la demo senza ROM**. Passa da **Vintage** a **Piatto** per confrontare le due modalità video.
+**Per provare l’interfaccia** apri il sito e scegli **Esplora la demo**. Passa da **Vintage** a **Piatto** per confrontare le due modalità video.
 
 **Per usare il PC128** seleziona **Apri ROM PC128**, scegli il tuo file `pc128.rom` estratto dall’archivio e avvia **BASIC 128**. Fai clic sul monitor, digita il comando seguente e premi Invio.
 
@@ -25,7 +25,7 @@ Per l’uso offline puoi [scaricare index.html](https://github.com/Alexander2919
 | [Thomson MO5NR](https://alexander291938937.github.io/Flo-EMU/?model=mo5nr) | Browser · sperimentale | BASIC locale, senza rete Nanoréseau |
 | Altri profili DCMOTO | Windows · applicazione esterna | Python 3 e DCMOTO 2026.01.01 · [Istruzioni](guida.md#dcmoto-per-windows) |
 
-Il menu **Cambia sistema o apri un altro emulatore** consente di aprire un secondo modello in una nuova scheda senza interrompere la sessione corrente.
+Il menu **Cambia sistema** consente di aprire un secondo modello in una nuova scheda senza interrompere la sessione corrente.
 
 ## Funzioni
 

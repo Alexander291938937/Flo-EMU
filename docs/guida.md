@@ -2,17 +2,30 @@
 
 # Guida all’uso
 
+## Orientarsi nella console
+
+Il pannello a destra del monitor si sposta sotto lo schermo sui telefoni. La barra sotto il monitor contiene pausa, audio, tastiera, joystick e schermo intero. Premi di nuovo **Tastiera** o **Joystick** per chiudere i comandi sullo schermo.
+
+| Scheda | Operazioni |
+| --- | --- |
+| **Avvio** | Apri la ROM, scegli BASIC, riavvia il computer o prova la demo. |
+| **Supporti** | Carica e controlla cassette, floppy e cartucce. Per una BigRom scegli **ROM / BigRom** e indica l'ordinamento dei banchi. |
+| **Stati** | Salva, ripristina o trasferisci una sessione. Puoi anche tornare indietro di un secondo. |
+| **Opzioni** | Regola video, audio e comandi. Apri **Catture e debug** per foto, registrazioni e debugger. |
+
+Usa **Cambia sistema** accanto al nome del computer per scegliere un altro modello. **Laboratorio** nella barra superiore apre le cinque schede didattiche. Seleziona **Emulatore** per tornare alla console.
+
 ## ROM e avvio
 
 Il PC128 è il modello iniziale. Nel pannello **Avvio** usa **Apri ROM PC128** e seleziona `pc128.rom` da 64 KiB. Se il firmware è suddiviso in due parti da 32 KiB, apri **Gestisci ROM e cartucce**, scegli **Sistema** e seleziona insieme le due parti. Estrai prima gli eventuali archivi ZIP.
 
-Il browser conserva una copia locale della ROM per il modello selezionato. Per rimuoverla usa **Rimuovi dalla memoria locale**. La navigazione privata e la cancellazione dei dati del sito possono eliminare anche i salvataggi locali.
+Il browser conserva una copia locale della ROM per il modello selezionato. Per rimuoverla apri **Gestisci ROM e cartucce**, scegli **Sistema** e premi **Rimuovi ROM di sistema**. La navigazione privata e la cancellazione dei dati del sito possono eliminare anche i salvataggi locali.
 
 ## Tastiera e controlli
 
 Dopo aver avviato BASIC, fai clic o tocca il monitor per indirizzare i tasti all’emulatore. Su telefono apri **Tastiera** sotto lo schermo. Le schede **ABC**, **123 / F** e **Simboli** permettono di raggiungere lettere, tasti funzione e punteggiatura.
 
-Per provare un listato, apri **Incolla testo**, inserisci queste righe e premi **Digita**. Conferma l’ultima riga con Invio se necessario.
+Per provare un listato, apri **Opzioni → Comandi → Incolla testo**, inserisci queste righe e premi **Digita**. Conferma l’ultima riga con Invio se necessario.
 
 ```basic
 10 FOR I=1 TO 5
@@ -21,11 +34,11 @@ Per provare un listato, apri **Incolla testo**, inserisci queste righe e premi *
 RUN
 ```
 
-Il programma stampa i numeri da 1 a 5. Per un gioco con joystick apri **Joystick** sotto il monitor e controlla le assegnazioni in **Joystick e gamepad**.
+Il programma stampa i numeri da 1 a 5. Per un gioco con joystick apri **Joystick** sotto il monitor e controlla le assegnazioni in **Opzioni → Comandi → Joystick e gamepad**.
 
 ## Cassette
 
-1. Scegli **Apri cassetta** e seleziona un file K7, K5 o WAV compatibile.
+1. Scegli **Avvio → Apri nastro** e seleziona un file K7, K5 o WAV compatibile.
 2. Alla prima richiesta, conferma per tentare il caricamento immediato. Scegli **Annulla** per inserire il nastro e decidere quando avviare la lettura.
 3. Per ripartire dall’inizio premi **Stop**, **Riavvolgi** e **Play**.
 
@@ -33,7 +46,7 @@ L’avvio rapido è adatto ai binari compatibili. Per un nastro dati avvia il pr
 
 ## Dischi
 
-Apri **Floppy disk**, carica il firmware del controller `cd90-640.rom` e inserisci un’immagine FD o SAP. **Elenca file** permette di esaminarne il contenuto. Se modifichi il disco, usa **Esporta FD** e rimonta la copia esportata prima di salvare lo stato. Conserva l’originale separatamente.
+Apri **Supporti → Floppy**, carica il firmware del controller `cd90-640.rom` e inserisci un’immagine FD o SAP. **Elenca file** permette di esaminarne il contenuto. Se modifichi il disco, usa **Esporta FD** e rimonta la copia esportata prima di salvare lo stato. Conserva l’originale separatamente.
 
 ## Stati e trasferimento
 

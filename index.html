@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Wcke9iufU+OpmTYqejDY3EK4CS3KsRfPyefCvgzlViI=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nGLuRZv/TLk0NQGSdi0QlGaiqCmeZfDc+MIOlISXPvo=' 'sha256-uMpSB58MD/0DeGJW/AVTcbI+q6qaqprKigRJQgySzO0=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc=' 'sha256-CEFs0/16DVxhPs0hZXnN9RKRkqt+NLPq9O5P8IkS4ck='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23d6d2c4'/%3E%3Cpath d='M4 25L10 7M12 25L18 7M20 25L26 7' stroke='%23ab351e' stroke-width='5'/%3E%3C/svg%3E">
   
   <meta name="theme-color" content="#242b28">
@@ -202,7 +202,7 @@ X `+G(t.x)+`  Y `+G(t.y)+`  `+t.state+`
 Chiamate stimate `+this.calls.map(e=>G(e)).join(` → `);let s=[];for(let e=0;e<65536;e++)this.cycles[e]&&s.push(e);s.sort((e,t)=>this.cycles[t]-this.cycles[e]),q(`profile`).textContent=`Routine stimate · cicli
 `+s.slice(0,6).map(e=>G(e)+` `+this.cycles[e]).join(`
 `);let c=parseInt(q(`offset`).value,16)||0,l=[];for(let e=0;e<4;e++){let e=G(c&65535)+`  `;for(let t=0;t<8;t++)e+=G(this.byte(c++),2)+` `;l.push(e)}q(`bytes`).textContent=l.join(`
-`),q(`ioLive`).replaceChildren();for(let e of Object.keys(f)){let t=document.createElement(`p`),r=n.peek(f[e]);t.textContent=G(f[e])+` · `+r.toString(2).padStart(8,`0`)+` · `+yn[e][0]+` · `+yn[e][1],q(`ioLive`).append(t)}let u=q(`planesView`).getContext(`2d`),d=u.createImageData(640,200),p=q(`planeView`).value;for(let e=0;e<200;e++){let t=4*((10+e)*704+32);if(p===`Composito`)d.data.set(r.pixels.subarray(t,t+2560),e*2560);else for(let t=0;t<640;t++){let r=n.ram[n.gate.videoPage*16384+(p===`Forma`?0:8192)+e*40+(t>>4)],i=(e*640+t)*4;d.data.fill(r&128>>(t>>1&7)?255:24,i,i+3),d.data[i+3]=255}}u.putImageData(d,0,0),q(`swatches`).querySelectorAll(`i`).forEach((e,t)=>{let r=n.gate.colors[t];e.style.backgroundColor=`#`+G(r,3).split(``).reverse().join(``)});let m=q(`raster`).getContext(`2d`);m.fillStyle=`#19251e`,m.fillRect(0,0,312,55),m.fillStyle=`#baf9c7`,this.lines.forEach((e,t)=>{e&&m.fillRect(t,55,1,-Math.min(54,e*10))}),q(`counts`).textContent=this.lines.reduce((e,t)=>e+t,0)+` scritture · riga `+n.gate.line+` · ciclo `+n.gate.column}}}));w();var J=e=>document.getElementById(e),Y=e=>{J(`notice`).textContent=e},Tn=e=>Y(e instanceof Error?e.message:String(e)),X=e=>{J(`tapeInfo`).textContent=e};function Z(e,t){J(e).onclick=async()=>{try{await t()}catch(e){Tn(e)}}}function En(e,t,n){let r=e=>{e?.length&&n(Array.from(e)).catch(Tn)};Z(e,()=>J(t).click()),J(t).onchange=()=>{r(J(t).files),J(t).value=``},J(e).ondragover=t=>{t.preventDefault(),J(e).classList.add(`hot`)},J(e).ondragleave=()=>J(e).classList.remove(`hot`),J(e).ondrop=t=>{t.preventDefault(),J(e).classList.remove(`hot`),r(t.dataTransfer?.files??null)}}var Dn=class{run;refresh;machine=new wt(h.bitmap16);audio=new jt;capture=new Qt(Y);input=new Vt(Y);store=new an;pending;localHashes=new Set(profile.hashes);controller;waitingTape=false;firmware;cart;tapeFile;floppy;diskName=``;diskHash=``;mediaRevision=0;tapeHash=``;askedInstantLoad;program=`demo.123`;delay=0;loader=``;debugger;dragging=!1;revision=0;get screen(){return this.machine.screen}get bus(){return this.machine.bus}get key(){if(this.machine.disk?.dirty)throw Error(`Esporta e ricarica il disco modificato prima di usare gli stati.`);return this.program+`.`+this.tapeHash+(this.machine.disk?`.`+this.diskHash:``)}get audioClock(){return J(`sync`).value===`audio`&&this.audio.enabled}get format(){return Number(J(`videoMode`).value)}constructor(e,t){this.run=e,this.refresh=t;for(let e of document.querySelectorAll(`[data-rack]`))e.onclick=()=>{for(let t of document.querySelectorAll(`[data-rack]`))J(t.dataset.rack).hidden=e!==t,t.setAttribute(`aria-pressed`,String(e===t))};En(`drop`,`chipFile`,async e=>{this.revision++,J(`confirmBox`).hidden=!0,this.pending=void 0;let t;try{t=await rn(e,J("kind").value)}catch(err){const other=Object.values(profiles).find(p=>String(err).includes(p.title));if(other){pick.value=Object.keys(profiles).find(k=>profiles[k]===other);updateModelLink();J("systems").open=true;J("modelHelp").textContent="La ROM selezionata è per "+other.title+". Apri il modello e scegli di nuovo il file.";J("systems").scrollIntoView({block:"nearest"})}throw err}t.known?await this.install(t):(J("mediaOptions").open=true,this.pending=t,J(`pending`).textContent=`ROM non riconosciuta · `+t.name+(t.hint?` · Coppia compatibile con `+t.hint:``)+` · SHA-256 `+t.hash,J(`confirmBox`).hidden=!1)}),Z(`accept`,async()=>{this.pending&&await this.install(this.pending)}),Z(`decline`,()=>{this.pending=void 0,J(`confirmBox`).hidden=!0}),Z("loadSystem",()=>{J("kind").value="firmware";J("chipFile").click()}),Z(`power`,()=>this.boot()),Z(`diag`,async()=>this.boot(await nn(`Test`,kt(),`firmware`),!0)),Z(`exportDiag`,()=>W(`Studio-test.rom`,kt())),Z(`eject`,async()=>{let e=J(`kind`).value===`firmware`?`firmware`:`cart`;this.revision++,e===`firmware`?this.firmware=void 0:this.cart=void 0,this.chips(),this.demo(),await this.store.put(e,null),Y(`Immagine rimossa dallo slot locale.`)}),Z(`homebrew`,()=>this.demo()),Z(`enableAudio`,async()=>{let e=J(`enableAudio`);e.disabled=!0;try{this.audio.enabled?this.audio.mute():await this.audio.start(),this.adjust(),e.setAttribute(`aria-pressed`,String(this.audio.enabled)),e.textContent=this.audio.enabled?`Disattiva audio`:`Attiva audio`,Y(this.audio.enabled?`Audio attivo · 48 kHz`:`Audio disattivato`),this.audio.enabled&&this.run(!0)}finally{e.disabled=!1}});for(let e of[`volume`,`speaker`,`hiss`])J(e).oninput=()=>this.adjust();Z(`back`,()=>this.rewind(50)),J(`travel`).oninput=()=>{this.dragging=!0,J(`seconds`).textContent=(Number(J(`travel`).value)*.019968).toFixed(2)+` s`},J(`travel`).onchange=()=>{this.dragging=!1,this.rewind(Number(J(`travel`).value))},Z(`save`,async()=>{let e=this.key;await this.store.put("state."+e,await this.snapshot()),await this.store.put("lastStateKey",e),Y(`Stato salvato in questo browser.`)}),Z(`restore`,async()=>{let e=await this.store.get(`state.`+this.key);if(!e&&!this.tapeFile&&!this.machine.disk){const last=await this.store.get("lastStateKey");if(last&&(last.startsWith("bin.ram.")||last.split(".").includes(this.firmware?.hash??"ram")))e=await this.store.get("state."+last)}if(!e)throw Error("Nessuno stato salvato per questa configurazione.");await this.restore(e,true);Y("Stato ripristinato");J("stateMessage").textContent="Stato ripristinato";J("tube").focus({preventScroll:true})}),
+`),q(`ioLive`).replaceChildren();for(let e of Object.keys(f)){let t=document.createElement(`p`),r=n.peek(f[e]);t.textContent=G(f[e])+` · `+r.toString(2).padStart(8,`0`)+` · `+yn[e][0]+` · `+yn[e][1],q(`ioLive`).append(t)}let u=q(`planesView`).getContext(`2d`),d=u.createImageData(640,200),p=q(`planeView`).value;for(let e=0;e<200;e++){let t=4*((10+e)*704+32);if(p===`Composito`)d.data.set(r.pixels.subarray(t,t+2560),e*2560);else for(let t=0;t<640;t++){let r=n.ram[n.gate.videoPage*16384+(p===`Forma`?0:8192)+e*40+(t>>4)],i=(e*640+t)*4;d.data.fill(r&128>>(t>>1&7)?255:24,i,i+3),d.data[i+3]=255}}u.putImageData(d,0,0),q(`swatches`).querySelectorAll(`i`).forEach((e,t)=>{let r=n.gate.colors[t];e.style.backgroundColor=`#`+G(r,3).split(``).reverse().join(``)});let m=q(`raster`).getContext(`2d`);m.fillStyle=`#19251e`,m.fillRect(0,0,312,55),m.fillStyle=`#baf9c7`,this.lines.forEach((e,t)=>{e&&m.fillRect(t,55,1,-Math.min(54,e*10))}),q(`counts`).textContent=this.lines.reduce((e,t)=>e+t,0)+` scritture · riga `+n.gate.line+` · ciclo `+n.gate.column}}}));w();var J=e=>document.getElementById(e),Y=e=>{J(`notice`).textContent=e},Tn=e=>Y(e instanceof Error?e.message:String(e)),X=e=>{J(`tapeInfo`).textContent=e};function Z(e,t){J(e).onclick=async()=>{try{await t()}catch(e){Tn(e)}}}function En(e,t,n){let r=e=>{e?.length&&n(Array.from(e)).catch(Tn)};Z(e,()=>J(t).click()),J(t).onchange=()=>{r(J(t).files),J(t).value=``},J(e).ondragover=t=>{t.preventDefault(),J(e).classList.add(`hot`)},J(e).ondragleave=()=>J(e).classList.remove(`hot`),J(e).ondrop=t=>{t.preventDefault(),J(e).classList.remove(`hot`),r(t.dataTransfer?.files??null)}}var Dn=class{run;refresh;machine=new wt(h.bitmap16);audio=new jt;capture=new Qt(Y);input=new Vt(Y);store=new an;pending;localHashes=new Set(profile.hashes);controller;waitingTape=false;firmware;cart;tapeFile;floppy;diskName=``;diskHash=``;mediaRevision=0;tapeHash=``;askedInstantLoad;program=`demo.123`;delay=0;loader=``;debugger;dragging=!1;revision=0;get screen(){return this.machine.screen}get bus(){return this.machine.bus}get key(){if(this.machine.disk?.dirty)throw Error(`Esporta e ricarica il disco modificato prima di usare gli stati.`);return this.program+`.`+this.tapeHash+(this.machine.disk?`.`+this.diskHash:``)}get audioClock(){return J(`sync`).value===`audio`&&this.audio.enabled}get format(){return Number(J(`videoMode`).value)}constructor(e,t){this.run=e,this.refresh=t;void 0;En(`drop`,`chipFile`,async e=>{this.revision++,J(`confirmBox`).hidden=!0,this.pending=void 0;let t;try{t=await rn(e,J("kind").value)}catch(err){const other=Object.values(profiles).find(p=>String(err).includes(p.title));if(other){pick.value=Object.keys(profiles).find(k=>profiles[k]===other);updateModelLink();J("systems").open=true;J("modelHelp").textContent="La ROM selezionata è per "+other.title+". Apri il modello e scegli di nuovo il file.";J("systems").scrollIntoView({block:"nearest"})}throw err}t.known?await this.install(t):(window.showMedium("cartControls",true),this.pending=t,J(`pending`).textContent=`ROM non riconosciuta · `+t.name+(t.hint?` · Coppia compatibile con `+t.hint:``)+` · SHA-256 `+t.hash,J(`confirmBox`).hidden=!1)}),Z(`accept`,async()=>{this.pending&&await this.install(this.pending)}),Z(`decline`,()=>{this.pending=void 0,J(`confirmBox`).hidden=!0}),Z("loadSystem",()=>{J("kind").value="firmware";J("kind").onchange?.();J("chipFile").click()}),Z(`power`,()=>this.boot()),Z(`diag`,async()=>this.boot(await nn(`Test`,kt(),`firmware`),!0)),Z(`exportDiag`,()=>W(`Studio-test.rom`,kt())),Z(`eject`,async()=>{let e=J(`kind`).value===`firmware`?`firmware`:`cart`;this.revision++,e===`firmware`?this.firmware=void 0:this.cart=void 0,this.chips(),this.demo(),await this.store.put(e,null),Y(`Immagine rimossa dallo slot locale.`)}),Z(`homebrew`,()=>this.demo()),Z(`enableAudio`,async()=>{let e=J(`enableAudio`);e.disabled=!0;try{this.audio.enabled?this.audio.mute():await this.audio.start(),this.adjust(),e.setAttribute(`aria-pressed`,String(this.audio.enabled)),e.textContent=this.audio.enabled?`Disattiva audio`:`Attiva audio`,Y(this.audio.enabled?`Audio attivo · 48 kHz`:`Audio disattivato`),this.audio.enabled&&this.run(!0)}finally{e.disabled=!1}});for(let e of[`volume`,`speaker`,`hiss`])J(e).oninput=()=>this.adjust();Z(`back`,()=>this.rewind(50)),J(`travel`).oninput=()=>{this.dragging=!0,J(`seconds`).textContent=(Number(J(`travel`).value)*.019968).toFixed(2)+` s`},J(`travel`).onchange=()=>{this.dragging=!1,this.rewind(Number(J(`travel`).value))},Z(`save`,async()=>{let e=this.key;await this.store.put("state."+e,await this.snapshot()),await this.store.put("lastStateKey",e),Y(`Stato salvato in questo browser.`)}),Z(`restore`,async()=>{let e=await this.store.get(`state.`+this.key);if(!e&&!this.tapeFile&&!this.machine.disk){const last=await this.store.get("lastStateKey");if(last&&(last.startsWith("bin.ram.")||last.split(".").includes(this.firmware?.hash??"ram")))e=await this.store.get("state."+last)}if(!e)throw Error("Nessuno stato salvato per questa configurazione.");await this.restore(e,true);Y("Stato ripristinato");J("stateMessage").textContent="Stato ripristinato";J("tube").focus({preventScroll:true})}),
 (()=>{const reportState=msg=>{Y(msg);J("stateMessage").textContent=msg}
 
 const askPass=encrypt=>new Promise((resolve,reject)=>{
@@ -304,8 +304,8 @@ Z("openTape",()=>J(`tapeFile`).click()),Z("recorderLink",()=>{J("cassette").scro
 `),this.run(!0),J(`tube`).focus({preventScroll:!0}))}),Z(`diskOut`,()=>{this.floppy&&this.canReplaceDisk()&&(this.mediaRevision++,this.floppy=void 0,this.diskName=this.diskHash=``,this.machine.disk&&this.boot(),this.diskPanel())}),Z(`diskSave`,()=>{this.floppy&&W(this.diskName.replace(/\.[^.]+$/,``)+`.fd`,this.floppy.data)}),J(`diskLock`).onchange=()=>{this.floppy&&(this.floppy.protected=J(`diskLock`).checked,this.machine.history.clear())};let r=async([e])=>{if(!e||!/\.(k[57]|wav)$/i.test(e.name)||e.size>(/\.wav$/i.test(e.name)?32e6:1e6))throw Error(`Atteso K7/K5 fino a 1 MB o WAV fino a 32 MB.`);let t=new Uint8Array(await e.arrayBuffer()),n=/\.wav$/i.test(e.name)?xt(t):t;if(this.machine.tape.recording)throw Error("Ferma prima la registrazione.");_t(n);let r=this.askedInstantLoad??confirm(`Caricare e avviare subito questo nastro? Scegli Annulla per inserirlo e usare Play quando vuoi.`);await this.mount(n,e.name,!r),this.askedInstantLoad=r,J("tube").focus({preventScroll:true})};En("cassette","tapeFile",r),J("monitor").ondragover=e=>e.preventDefault(),J("monitor").ondrop=e=>{e.preventDefault();let t=Array.from(e.dataTransfer?.files??[]);if(!t.length)return
  if(/\.(rom|bin|iw01|iw02|m5|m7|bigrom)$/i.test(t[0].name)){
  const cd=t[0].size===1984&&/cd90/i.test(t[0].name)
- if(cd)J("diskOptions").open=true;else{document.querySelector('[data-rack="chips"]').click();J("kind").value=/\.(m5|m7)$/i.test(t[0].name)?"cart":t[0].size===524288?"flash":"firmware"}
- J(cd?"loadCD":"drop").ondrop(e);return}(/\.(fd|sap)$/i.test(t[0]?.name??``)?n:r)(t).catch(Tn)},Z("tryTape",async()=>{const data=Ot();this.exampleHash=await tn(data);await this.mount(data,"Spettro.k7")}),Z(`unloadTape`,()=>{this.cancelLoader(),this.waitingTape=false,this.tapeFile=void 0,this.tapeHash=``,this.machine.tape.wave=new Uint8Array,this.machine.tape.position=0,this.machine.history.clear(),J(`tapeName`).textContent=`Inserisci K7 o WAV`,X(`Nastro espulso`),this.paint()}),Z(`k7`,()=>{this.tapeFile?W(profile.short+`.k7`,this.tapeFile):X(`Nessun nastro.`)}),Z(`tapeBack`,()=>{this.waitingTape=false,this.cancelLoader(),this.machine.tape.position=0,X(`Nastro riavvolto · premi Play per ripartire`),this.paint()}),Z(`tapePlay`,()=>this.playTape()),Z(`tapeStop`,async()=>{let e=this.machine.tape;if(this.cancelLoader(),e.recording)try{let t=e.stop();await this.mount(t,`Registrazione.k7`,!0),W(`Registrazione.k7`,t)}catch(e){X(String(e))}else X(`Nastro fermo · premi Play per riprendere`);this.paint()}),Z(`tapeRecord`,()=>{this.cancelLoader(),this.machine.history.clear(),this.machine.tape.record(),this.run(!0),X(`Registrazione in corso · esegui SAVE o SAVEM in BASIC, poi premi Stop.`),this.paint()}),Z(`tools`,()=>this.tools()),window.addEventListener(`keydown`,e=>{this.input.active&&e.key===`F12`&&!e.repeat&&(e.preventDefault(),J(`tools`).click())}),this.recover().catch(Tn)}async tools(){if(!J(`debug`).hidden){this.machine.devices.probe=void 0,J(`debug`).hidden=!0,this.debugger=void 0;return}this.run(!1);let{Debugger:e}=await Jt(async()=>{let{Debugger:e}=await Promise.resolve().then(()=>(wn(),xn));return{Debugger:e}},void 0,import.meta.url);J(`debug`).hidden=!1,this.debugger=new e(this.machine,this.run,this.refresh),this.machine.devices.probe=this.debugger,J(`debug`).scrollIntoView({block:`nearest`})}chips(){this.diskPanel();J("setup").hidden=J("loadSystem").hidden=!!this.firmware;J("startOptions").hidden=!this.firmware;J("homebrew").textContent=this.firmware?"Passa alla demo":"Prova la demo senza ROM";J("chipTitle").textContent=this.firmware?.known||this.firmware?.name||`Primo avvio`,J(`chipInfo`).textContent=this.firmware?(this.cart?"Cartuccia · "+this.cart.name:"ROM pronta. Scegli 1 o 2 dal menu di avvio."):this.cart?this.cart.name+` · aggiungi il firmware di sistema.`:`La ROM resta in questo browser per i prossimi avvii.`,J(`power`).disabled=!this.firmware,J(`eject`).disabled=!this.cart&&!this.firmware,J(`romDetails`).textContent=[this.firmware,this.cart].map(e=>e?e.name+` · `+e.hash:``).join(` `)}async install(e){J("mediaOptions").open=false,this.pending=void 0,J(`confirmBox`).hidden=!0;let t=e.kind===`firmware`?`firmware`:`cart`;t===`firmware`?this.firmware=e:this.cart=e,this.chips(),this.firmware?this.waitingTape&&t==="firmware"?(this.waitingTape=false,this.boot(),this.playTape()):this.boot():Y(`Cartuccia inserita. Serve il firmware di sistema.`);try{await this.store.put(t,e)}catch{Y(`Immagine in memoria solo per questa sessione.`)}}async validCD(data){return data instanceof Uint8Array&&data.length===1984&&await tn(data)==="742cf0541e5caf683a8cc8609632b1fd1b2db58c55998b02f165c374447a3e2b"}async recover(){
+ if(cd)window.showMedium("diskOptions",true);else{document.querySelector('[data-rack="chips"]').click();J("kind").value=/\.(m5|m7)$/i.test(t[0].name)?"cart":t[0].size===524288?"flash":"firmware";J("kind").onchange?.()}
+ J(cd?"loadCD":"drop").ondrop(e);return}const diskDrop=/\.(fd|sap)$/i.test(t[0]?.name??``);window.showMedium(diskDrop?"diskOptions":"tapeControls",true);(diskDrop?n:r)(t).catch(Tn)},Z("tryTape",async()=>{const data=Ot();this.exampleHash=await tn(data);await this.mount(data,"Spettro.k7")}),Z(`unloadTape`,()=>{this.cancelLoader(),this.waitingTape=false,this.tapeFile=void 0,this.tapeHash=``,this.machine.tape.wave=new Uint8Array,this.machine.tape.position=0,this.machine.history.clear(),J(`tapeName`).textContent=`Inserisci K7 o WAV`,X(`Nastro espulso`),this.paint()}),Z(`k7`,()=>{this.tapeFile?W(profile.short+`.k7`,this.tapeFile):X(`Nessun nastro.`)}),Z(`tapeBack`,()=>{this.waitingTape=false,this.cancelLoader(),this.machine.tape.position=0,X(`Nastro riavvolto · premi Play per ripartire`),this.paint()}),Z(`tapePlay`,()=>this.playTape()),Z(`tapeStop`,async()=>{let e=this.machine.tape;if(this.cancelLoader(),e.recording)try{let t=e.stop();await this.mount(t,`Registrazione.k7`,!0),W(`Registrazione.k7`,t)}catch(e){X(String(e))}else X(`Nastro fermo · premi Play per riprendere`);this.paint()}),Z(`tapeRecord`,()=>{this.cancelLoader(),this.machine.history.clear(),this.machine.tape.record(),this.run(!0),X(`Registrazione in corso · esegui SAVE o SAVEM in BASIC, poi premi Stop.`),this.paint()}),Z(`tools`,()=>this.tools()),window.addEventListener(`keydown`,e=>{this.input.active&&e.key===`F12`&&!e.repeat&&(e.preventDefault(),J(`tools`).click())}),this.recover().catch(Tn)}async tools(){if(!J(`debug`).hidden){this.machine.devices.probe=void 0,J(`debug`).hidden=!0,this.debugger=void 0;return}this.run(!1);let{Debugger:e}=await Jt(async()=>{let{Debugger:e}=await Promise.resolve().then(()=>(wn(),xn));return{Debugger:e}},void 0,import.meta.url);J(`debug`).hidden=!1,this.debugger=new e(this.machine,this.run,this.refresh),this.machine.devices.probe=this.debugger,J(`debug`).scrollIntoView({block:`nearest`})}chips(){this.diskPanel();J("setup").hidden=J("loadSystem").hidden=!!this.firmware;J("startOptions").hidden=!this.firmware;J("homebrew").textContent=this.firmware?"Passa alla demo":"Esplora la demo";J("chipTitle").textContent=this.firmware?.known||this.firmware?.name||`Avvia il computer`,J(`chipInfo`).textContent=this.firmware?(this.cart?"Cartuccia · "+this.cart.name:"ROM pronta. Scegli 1 o 2 dal menu di avvio."):this.cart?this.cart.name+` · aggiungi il firmware di sistema.`:`La ROM resta in questo browser per i prossimi avvii.`,J(`power`).disabled=!this.firmware,J(`eject`).disabled=!this.cart&&!this.firmware,J("kind").onchange=()=>{let fw=J("kind").value==="firmware";J("eject").disabled=!(fw?this.firmware:this.cart);J("eject").textContent=fw?"Rimuovi ROM di sistema":"Rimuovi cartuccia"},J("kind").onchange(),J(`romDetails`).textContent=[this.firmware,this.cart].map(e=>e?e.name+` · `+e.hash:``).join(` `)}async install(e){window.showStart(),this.pending=void 0,J(`confirmBox`).hidden=!0;let t=e.kind===`firmware`?`firmware`:`cart`;t===`firmware`?this.firmware=e:this.cart=e,this.chips(),this.firmware?this.waitingTape&&t==="firmware"?(this.waitingTape=false,this.boot(),this.playTape()):this.boot():Y(`Cartuccia inserita. Serve il firmware di sistema.`);try{await this.store.put(t,e)}catch{Y(`Immagine in memoria solo per questa sessione.`)}}async validCD(data){return data instanceof Uint8Array&&data.length===1984&&await tn(data)==="742cf0541e5caf683a8cc8609632b1fd1b2db58c55998b02f165c374447a3e2b"}async recover(){
 const e=new URLSearchParams(location.search)
 Z("switchModel",()=>{
  if(this.machine.tape.recording)throw Error("Ferma la registrazione prima di cambiare sistema.")
@@ -314,7 +314,7 @@ Z("switchModel",()=>{
  location.assign(J("newModel").href)
 })
 Z("basic128",()=>{this.boot(this.firmware,false,true);this.input.type("1",85);this.input.gap(90)}),Z("basic1",()=>{this.boot(this.firmware,false,true);this.input.type("2",85);this.input.gap(90)}),this.store.get("cd90").then(async data=>{if(await this.validCD(data)&&!this.controller){this.controller=data;this.diskPanel()}}).catch(()=>{});for(let e of["cart","firmware"]){let t=await this.store.get(e).catch(()=>void 0);if(this.revision)return;if(t){let n;try{n=await nn(t.name,t.data,t.kind);if(n.hash!==t.hash)throw Error("Impronta cambiata")}catch(err){this.chips();this.demo();Tn(err);return}if(this.revision)return;e===`firmware`?this.firmware=n:this.cart=n}}this.revision||(this.firmware?(this.chips(),this.boot()):(this.chips(),this.demo()),e.get(`run`)===`homebrew/spettro.k7`&&await this.mount(Ot(),`Spettro.k7`),e.get(`state`)===`local`&&J(`restore`).click())}canReplaceDisk(){if(this.machine.tape.recording)throw Error(`Ferma prima la registrazione su cassetta.`);return!this.floppy?.dirty||confirm(`Sostituire il disco e scartare le modifiche in memoria? Per conservarle, annulla ed esporta FD.`)}async insertDisk(e,t,n=!0){if(!this.firmware||!this.localHashes.has(this.firmware.hash))throw Error("Apri prima "+profile.file+".")
- if(!this.controller){J("diskOptions").open=true;J("drive").scrollIntoView({block:"center"});throw Error("Carica prima cd90-640.rom nel lettore floppy.")}
+ if(!this.controller){window.showMedium("diskOptions",true);J("drive").scrollIntoView({block:"center"});throw Error("Carica prima cd90-640.rom nel lettore floppy.")}
  let r=++this.mediaRevision,a=new ne(e,this.controller),o=await tn(e);r===this.mediaRevision&&this.canReplaceDisk()&&(a.protected=n,this.floppy=a,this.diskName=t,this.diskHash=o,this.boot(this.firmware,!1,!0),this.input.type(`1`,85),this.input.gap(90),this.input.type(`DIR
 `,0),J("tube").focus({preventScroll:true}),J("tube").scrollIntoView({block:"nearest"}),this.diskPanel())}diskPanel(){let e=this.floppy;
  const ok=!!this.controller,ready=!!this.firmware&&this.localHashes.has(this.firmware.hash)
@@ -450,7 +450,7 @@ void main() {
   rgb = rgb * (1.05 - 0.115 * dot(q, q)) + reflection * vec3(0.83,0.93,1.0);
   fragColor = vec4(rgb * (1.0 - smoothstep(0.988, 1.0, glass)), 1.0);
 }
-`;function Mn(e,t,n){let r=e.createShader(t);if(!r)throw Error(`Shader non disponibile`);if(e.shaderSource(r,n),e.compileShader(r),!e.getShaderParameter(r,e.COMPILE_STATUS)){let t=e.getShaderInfoLog(r);throw e.deleteShader(r),Error(t??`Errore GLSL`)}return r}var Nn=class{gl;uniform;constructor(e){this.gl=e;let t=e.createProgram();if(!t)throw Error(`WebGL2 non disponibile`);for(let[n,r]of[[e.VERTEX_SHADER,An],[e.FRAGMENT_SHADER,jn]]){let i=Mn(e,n,r);e.attachShader(t,i),e.deleteShader(i)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t)??`Errore di collegamento GLSL`);e.useProgram(t);let n=n=>e.getUniformLocation(t,n);this.uniform={crt:n(`crt`),curve:n(`curve`),glow:n(`glow`),lines:n(`lines`),mask:n(`maskType`)},e.disable(e.DITHER);let r=e.createTexture();if(!r)throw Error(`Texture non disponibile`);e.bindTexture(e.TEXTURE_2D,r),e.texStorage2D(e.TEXTURE_2D,1,e.RGBA8,B,V),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.uniform1i(n(`screen`),0)}draw(e,t){let n=this.gl,r=this.uniform;n.viewport(0,0,n.drawingBufferWidth,n.drawingBufferHeight),n.uniform1i(r.crt,Number(t.crt)),n.uniform1i(r.mask,t.mask),n.uniform1f(r.lines,t.lines),n.uniform1f(r.curve,t.curve),n.uniform1f(r.glow,t.glow),n.texSubImage2D(n.TEXTURE_2D,0,0,0,B,V,n.RGBA,n.UNSIGNED_BYTE,e),n.drawArrays(n.TRIANGLES,0,3)}},Pn=class{image=new ImageData(B,V*2);pixels=new Uint32Array(this.image.data.buffer);map=new Int32Array(B*V*2);curve=-1;remap(e){this.curve=e;for(let t=0;t<V*2;t++){let n=(t+.5)/V-1;for(let r=0;r<B;r++){let i=(2*r+1)/B-1,a=Math.floor((i*(1+e*n*n)+1)*B/2),o=Math.floor((n*(1+e*i*i)+1)*V/2);this.map[t*B+r]=a<0||a>=B||o<0||o>=V?-1:o*B+a}}}source=document.createElement(`canvas`);sourceContext;context;constructor(e){this.source.width=B,this.source.height=V*2;let t=this.source.getContext(`2d`,{alpha:!1}),n=e.getContext(`2d`,{alpha:!1});if(!t||!n)throw Error(`Canvas2D non disponibile`);this.sourceContext=t,this.context=n}draw(e,t){let n=this.context,r=t.crt?t.curve:0;r!==this.curve&&this.remap(r);let i=new Uint32Array(e.buffer,e.byteOffset,e.length/4);for(let e=0;e<this.map.length;e++){let t=this.map[e];this.pixels[e]=t<0?0xff000000:i[t]}if(this.sourceContext.putImageData(this.image,0,0),n.imageSmoothingEnabled=!1,n.drawImage(this.source,0,0,n.canvas.width,n.canvas.height),t.crt&&t.lines>0){n.fillStyle=`#000`,n.globalAlpha=t.lines;let e=n.canvas.height/V;for(let t=0;t<V;t++)n.fillRect(0,Math.floor((t+1)*e)-1,n.canvas.width,1);n.globalAlpha=1}}},Fn=class{gpu;fallback;changed;settings={crt:!0,curve:.046,lines:.32,glow:.24,mask:1};shader;software;frame;constructor(e,t,n){this.gpu=e,this.fallback=t,this.changed=n,e.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),this.activate(void 0)}),e.addEventListener(`webglcontextrestored`,()=>this.connect()),this.connect();let r=new ResizeObserver(()=>this.resize());r.observe(e),r.observe(t)}get accelerated(){return!!this.shader}get canvas(){return this.shader?this.gpu:this.fallback}connect(){try{let e=this.gpu.getContext(`webgl2`,{alpha:!1,antialias:!1,depth:!1});this.activate(e?new Nn(e):void 0)}catch(e){console.warn(`Passaggio a Canvas2D`,e),this.activate(void 0)}}activate(e){this.shader=e,this.gpu.hidden=!e,this.fallback.hidden=!!e,e||(this.software??=new Pn(this.fallback)),this.changed(!!e),this.resize()}resize(){let e=this.canvas;if(!e.clientWidth)return;let t=window.devicePixelRatio||1,n=this.settings.crt?Math.max(B,Math.round(e.clientWidth*t)):B,r=this.settings.crt?Math.max(V*2,Math.round(e.clientHeight*t)):V*2;e.width!==n&&(e.width=n),e.height!==r&&(e.height=r),this.frame&&this.draw(this.frame)}draw(e){this.frame=e,this.shader?this.shader.draw(e,this.settings):this.software.draw(e,this.settings)}};w();function In(e){let t=new kn,n=e(`tube`),r=window.matchMedia(`(prefers-reduced-motion: reduce)`),i=e(`frameNo`),a=e(`videoMode`),o=e(`filters`),s=e(`mask`),c=e(`scan`),l=e(`bloom`),u=e(`curve`),d=!1,f=!r.matches,p=0,m=!1,g=0,_=!1,v=new Dn(e=>{f=e,C()},()=>{b(),x()}),y=new Fn(e(`gpu`),e(`fallback`),t=>{e(`rendererName`).textContent=t?`WebGL2`:`Canvas2D`,l.disabled=s.disabled=!t;for(let e of[l,s])e.parentElement.hidden=!t;b()});function b(){if(a.disabled){e(`videoNote`).textContent=`Il programma controlla il modo video tramite $A7DC.`;return}let t=Number(a.value),n=t===h.mo5?`Nelle prime 130 righe il 6809E cambia colore due volte per riga. Segui il cambio nella scritta.`:t===h.bitmap16?`Il 6809E alterna due pagine di VRAM ogni otto frame. Osserva le stelle e i riflessi sul lago.`:t===h.overlay?`Dove i due piani si incrociano, il piano 1 ha la precedenza.`:`La grafica viene letta dai due piani della VRAM nel formato selezionato.`;e(`videoNote`).textContent=e(`rendererName`).textContent===`Canvas2D`?`Canvas2D attivo. Sono disponibili Pixel e CRT con curvatura e scanline.`:n}function x(){y.draw(v.screen.pixels),v.paint(),i.textContent=`F `+String(v.screen.frames).padStart(5,`0`)}function S(e){if(p=0,!d||!f||document.hidden)return;v.audioClock!==_&&(t.reset(),_=v.audioClock);let n=t.due(_?v.audio.time:e);for(let e=0;e<n&&f;e++)v.frame();n&&x(),f&&!p&&(p=requestAnimationFrame(S))}function C(){p&&cancelAnimationFrame(p),p=0,t.reset(),v.audio.flush(),v.input.active=d&&!document.hidden,v.input.active||v.input.release(),e(`playback`).textContent=f?`Pausa`:`Riprendi`,e(`running`).textContent=f?`PLAY`:`STOP`,d&&f&&!document.hidden&&(p=requestAnimationFrame(S))}function w(t){y.settings.crt=t,n.classList.toggle(`sharp`,!t),e(`flatView`).setAttribute(`aria-pressed`,String(!t)),e(`vintageView`).setAttribute(`aria-pressed`,String(t));try{localStorage.setItem(`studio.screen`,t?`crt`:`flat`)}catch{}o.disabled=!t,e(`crt`).setAttribute(`aria-pressed`,String(t)),e(`pixel`).setAttribute(`aria-pressed`,String(!t)),y.resize(),x()}function T(){y.settings.curve=Number(u.value)/1e3,y.settings.lines=Number(c.value)/100,y.settings.glow=Number(l.value)/100,y.settings.mask=Number(s.value);for(let e of[u,c,l])e.nextElementSibling.textContent=e.value+`%`;x()}let E=e(`dock`),ee=E.parentElement,te=document.querySelectorAll(`[data-mode]`),D=``;function ne(t){v.input.release(),D=t,n.dataset.mode=D,E.dataset.mode=D;for(let t of te){let n=t.dataset.mode;t.setAttribute(`aria-pressed`,String(n===D)),n!==`off`&&(e(n).hidden=n!==D)}try{localStorage.setItem(`studio.controls`,D)}catch{}y.resize()}for(let e of te)e.onclick=()=>{ne(e.dataset.mode),n.focus({preventScroll:!0})};let re=matchMedia(`(pointer:coarse)`).matches?`joy`:`off`;try{let e=localStorage.getItem(`studio.controls`);e&&[`joy`,`keys`,`off`].includes(e)&&(re=e)}catch{}ne(re);function ie(){if(!m)return;let t=e(`leaveCinema`);t.hidden=!1,window.clearTimeout(g),g=window.setTimeout(()=>{document.activeElement!==t&&(t.hidden=!0)},1800)}function ae(){n.style.setProperty(`--dockH`,E.offsetHeight+`px`)}new ResizeObserver(ae).observe(E);function O(){m&&(ee.insertBefore(E,ee.querySelector(`.transport`)),m=!1,window.clearTimeout(g),e(`leaveCinema`).hidden=!0,n.classList.remove(`cinema`),document.body.classList.remove(`darkRoom`),y.resize(),document.fullscreenElement===n&&document.exitFullscreen().catch(()=>y.resize()),e(`cinema`).focus({preventScroll:!0}))}function oe(){m?O():(n.append(E),ae(),m=!0,document.body.classList.add(`darkRoom`),n.classList.add(`cinema`),y.resize(),n.focus({preventScroll:!0}),ie(),n.requestFullscreen&&n.requestFullscreen().catch(()=>y.resize()))}document.addEventListener(`fullscreenchange`,()=>{m&&document.fullscreenElement!==n?O():y.resize()}),document.addEventListener(`keydown`,e=>{d&&!e.repeat&&(e.key===`F11`?(e.preventDefault(),oe()):e.key===`Escape`&&m?(e.preventDefault(),e.stopPropagation(),O()):void 0)}),document.addEventListener(`visibilitychange`,C),r.addEventListener(`change`,()=>{r.matches&&(f=!1,C())}),n.oncontextmenu=e=>{m&&e.preventDefault()},n.addEventListener(`pointermove`,ie),n.addEventListener(`pointerdown`,ie),n.ondblclick=e=>{e.target===y.canvas&&oe()},e(`cinema`).onclick=oe,e(`leaveCinema`).onclick=O,e(`playback`).onclick=()=>{f=!f,C()},e(`nextFrame`).onclick=()=>{f=!1,C(),v.frame(),x()},e(`vintageView`).onclick=e(`crt`).onclick=()=>w(!0),e(`flatView`).onclick=()=>w(!1);let se=!1;try{se=localStorage.getItem(`studio.screen`)===`flat`}catch{}w(!se),e(`pixel`).onclick=()=>w(!1);for(let e of[c,l,u,s])e.oninput=T;return a.onchange=()=>{v.demo(f),b(),x(),C()},e=>{d=e,e?(y.resize(),x()):m&&O(),C()}}var Ln=8192,Rn=[{title:`Somma`,result:`La somma dei numeri da 1 a 5 vale 15, cioè $0F. Trovi il risultato nella RAM a $2100.`,lines:[[[79],`CLRA`,`Azzera il totale in A.`],[[198,5],`LDB #5`,`Inizia il conto alla rovescia da cinque.`],[[247,33,1],`STB $2101`,`Copia il contatore in una cella di appoggio.`],[[187,33,1],`ADDA $2101`,`Somma il contatore al totale in A.`],[[90],`DECB`,`Sottrae uno da B. Se B arriva a zero, si accende Z.`],[[38,247],`BNE $2003`,`Se Z è spento, torna alla copia del contatore.`],[[183,33,0],`STA $2100`,`Scrive il totale in RAM.`],[[19],`SYNC`,`Attende un segnale di interrupt.`]]},{title:`Stack`,result:`La subroutine ha raddoppiato 21. A e la cella $2100 contengono $2A. S è tornato a $5000.`,lines:[[[16,206,80,0],`LDS #$5000`,`Imposta lo stack di sistema e abilita il riconoscimento di NMI.`],[[134,21],`LDA #21`,`Carica il valore da raddoppiare.`],[[141,4],`BSR $200C`,`Salva sullo stack il ritorno a $2008 e salta alla subroutine.`],[[183,33,0],`STA $2100`,`Registra il valore restituito.`],[[19],`SYNC`,`Conclude la prova in attesa di un interrupt.`],[[72],`ASLA`,`Sposta A di un bit a sinistra.`],[[57],`RTS`,`Recupera dallo stack il PC di ritorno.`]]},{title:`Palette`,result:`La voce 5 vale $73A nel registro BGR. L’indice ha superato i due byte ed è arrivato a $0C.`,lines:[[[142,167,218],`LDX #$A7DA`,`Punta al registro dati della palette.`],[[134,10],`LDA #$0A`,`La voce 5 inizia al byte 10.`],[[167,1],`STA 1,X`,`Imposta l’indice scrivendo a $A7DB.`],[[204,58,7],`LDD #$3A07`,`Prepara verde e rosso in A, blu in B.`],[[167,132],`STA ,X`,`Invia il primo byte al Gate Array.`],[[231,132],`STB ,X`,`Completa il colore e incrementa l’indice.`],[[19],`SYNC`,`Ferma il programma dopo la seconda scrittura.`]]}];w();function zn(e){let t=/^(?:\$|0x)?([\da-f]{1,4})$/i.exec(e.trim());return t?.[1]?Number.parseInt(t[1],16):void 0}function Q(e,t=4){return`$`+e.toString(16).toUpperCase().padStart(t,`0`)}function Bn(e){if(!Number.isInteger(e))throw RangeError(`Indirizzo non intero`);let t=d.find(t=>e>=t.start&&e<=t.end);if(!t)throw RangeError(`Indirizzo fuori bus`);return t}function Vn(e,t,n,r){let i=Bn(e),a=e-i.start;if(i.id===`video`)return a+(t&p.form?u.formOffset:u.colorOffset);if(i.id===`fixed`||i.id===`bank`)return(i.id===`fixed`?u.fixedBank:n&p.enableRamPage?r&u.bankMask:0)*u.bankBytes+(a^u.planeBytes)}function Hn(e,t){if(!Number.isInteger(e)||!Number.isInteger(t)||e<0||e>=g.rows||t<0||t>=g.columns)throw RangeError(`Coordinate matrice non valide`);let n=!isNR&&e===g.rows-1;return{pa:n?0:g.normalRows,pb:t<<g.colShift|(n?0:e<<g.rowShift)}}function Un(e){let t=new je,n=new Ue(t),r=e(`listing`),i=[],a=Rn[0],o=0,s=0,c=0;function l(){let l=n.state!==`running`,u=i.indexOf(n.pc);for(let e=0;e<r.children.length;e++){let t=r.children[e];!l&&e===u?t.setAttribute(`aria-current`,`step`):t.removeAttribute(`aria-current`)}let d=a.lines[u]?.[2];e(`cpuGuide`).textContent=l?a.result:d??`PC esterno alla prova.`,e(`cpuState`).textContent=l?`In attesa · SYNC`:`Prossima istruzione`,e(`cpuPc`).textContent=Q(n.pc),e(`cpuTicks`).textContent=String(t.cycles-c),e(`cpuCount`).textContent=`${o} istruzioni · ultimo passo ${s} cicli`,e(`cpuRegs`).innerHTML=[`a`,`b`,`d`,`dp`,`x`,`y`,`u`,`s`].map(e=>`<div>${e.toUpperCase()} <b>${Q(n[e],[`a`,`b`,`dp`].includes(e)?2:4)}</b></div>`).join(``),e(`cpuFlags`).innerHTML=[...`EFHINZVC`].map((e,t)=>{let r=n.cc>>>7-t&1;return`<span data-bit="${r}">${e}<b>${r}</b></span>`}).join(``),e(`cpuRam`).textContent=Q(t.peek(8448),2),e(`cpuColor`).textContent=Q(t.gate.colors[5],3)+` · `+Q(t.gate.paletteIndex,2);for(let t of[`stepCpu`,`runCpu`]){let n=e(t);n.disabled=l||u<0}}function u(e){for(let t=0;t<e&&n.state===`running`&&i.includes(n.pc);t++)s=n.step(),o++;l()}function d(u){t.reset(),a=Rn[u],r.replaceChildren(),i.length=0;let d=Ln;for(let[e,n]of a.lines){i.push(d);let a=document.createElement(`li`);a.innerHTML=`<code>${Q(d)}</code><code>${e.map(e=>Q(e,2).slice(1)).join(` `)}</code><b>${n}</b>`,r.append(a);for(let n of e)t.write(d++,n)}n.reset(),n.pc=Ln,o=s=0,c=t.cycles,e(`programs`).querySelectorAll(`button`).forEach((e,t)=>e.setAttribute(`aria-pressed`,String(t===u))),l()}Rn.forEach((t,n)=>{let r=document.createElement(`button`);r.textContent=t.title,r.onclick=()=>d(n),e(`programs`).append(r)}),e(`stepCpu`).onclick=()=>u(1),e(`runCpu`).onclick=()=>u(256),e(`resetCpu`).onclick=()=>d(Rn.indexOf(a)),d(0)}w();var Wn={Palette:`Ispeziona $A7DA due volte, poi premi Leggi. Controlla quando l’indice passa al byte successivo.`,RAM:`Scrivi $05 in $A7E5 per passare alla pagina 5. Confronta il byte a $6000 con quello della pagina 2.`,Standard:`Leggi $BFFE per selezionare il banco 2 dopo la lettura. Ispeziona lo stesso indirizzo per vedere il nuovo byte.`,BigRom:`Scrivi a $FFF1 per selezionare il banco 17. Il selettore usa l’indirizzo. Prova anche $FFFF per il banco 31.`,Tastiera:`Il tasto ${model==="pc128"?"A":"Q"} è premuto. Leggi $A7C1, poi scrivi $54 per selezionare un’altra riga e rileggi PB7.`};function Gn(e){let t=new Uint8Array(e*u.bankBytes);for(let n=0;n<e;n++)t.fill(n,n*u.bankBytes,(n+1)*u.bankBytes);return t}function Kn(e){let t=e(`busAddress`),n=e(`busByte`),r=e(`events`),i,a=`Palette`;function o(t){let n=i.gate,r=n.colors[5],a=(r&15)<<8|r&240|r>>>8,o=[[`Cicli trascorsi`,i.cycles],[`Pagina RAM · $6000`,n.dataPage+` · `+Q(i.peek(24576),2)],[`Indice palette`,Q(n.paletteIndex,2)],[`Colore 5 · RGB`,Q(a,3)],[`PB7 tastiera`,i.system.b.control&4?String(i.peek(f.systemB)>>>7):`DDR`],[`Banco cartuccia`,i.visibleCartridgeBank===void 0?`—`:String(i.visibleCartridgeBank)],[`Byte a $B000`,Q(i.peek(45056),2)]];e(`busOutput`).innerHTML=`<div class="display">${t}</div>`+o.map(([e,t])=>`<div class="result">${e}<b>${t}</b></div>`).join(``),e(`busDetails`).textContent=i.cartridge?`Ogni banco di prova contiene il proprio numero ripetuto in tutti i byte.`:`Nessuna ROM caricata. Nel profilo usato, il bus libero restituisce $FF.`}function s(o){a=o,e(`examples`).querySelectorAll(`button`).forEach(e=>{e.setAttribute(`aria-pressed`,String(e.textContent===o))}),r.replaceChildren(),e(`busError`).textContent=``,e(`guide`).textContent=Wn[o],i=o===`BigRom`?new je({cartridge:new Tt(Gn(y.bigBanks))}):o===`Standard`?new je({cartridge:new xe(Gn(4))}):new je;let s=f.paletteData,l=58;if(o===`Palette`)i.write(f.paletteIndex,10),i.write(f.paletteData,58),i.write(f.paletteData,7),i.write(f.paletteIndex,10);else if(o===`RAM`){i.write(f.sys1,16);for(let e=7;e>=0;e--)i.write(f.ram,e),i.write(24576,128+e);i.write(f.ram,2),s=f.ram,l=5}else if(o===`Tastiera`){let{pa:e,pb:t}=Hn(3,5);i.write(f.systemA,8),i.write(f.systemB,127),i.write(f.controlA,4),i.write(f.controlB,4),i.write(f.systemA,e),i.write(f.systemB,t),i.keyboard.setKey(3,5,!0),s=f.systemB,l=84}else s=o===`Standard`?u.cartridgeSelectStart+2:y.bigSelectStart+17,l=0;t.value=Q(s),n.value=Q(l,2),c(`Ispeziona`)}function c(a){let s=zn(t.value),c=zn(n.value),l=e(`busError`);if(l.textContent=``,s===void 0){l.textContent=`Inserisci un indirizzo tra $0000 e $FFFF.`;return}let u;if(a===`Scrivi`){if(c===void 0||c>255){l.textContent=`Inserisci un byte tra $00 e $FF.`;return}i.write(s,c),u=c}else u=a===`Leggi`?i.read(s):i.peek(s);let d=r.insertRow(0);for(let e of[String(i.cycles),a,Q(s),Q(u,2)])d.insertCell().textContent=e;r.rows.length>5&&r.deleteRow(-1),o(`${Q(s)} ${a===`Scrivi`?`←`:`→`} ${Q(u,2)}`)}for(let t of Object.keys(Wn)){let n=document.createElement(`button`);n.textContent=t,n.onclick=()=>s(t),e(`examples`).append(n)}e(`observe`).onclick=()=>c(`Ispeziona`),e(`readByte`).onclick=()=>c(`Leggi`),e(`writeByte`).onclick=()=>c(`Scrivi`),e(`clearBus`).onclick=()=>s(a),s(a)}async function qn(){if(!(`serviceWorker`in navigator)||!/^https?:$/.test(location.protocol))return;let e=await navigator.serviceWorker.register(`./sw.js`,{scope:`./`,updateViaCache:`none`}),t=document.getElementById(`update`),n=!1;function r(){e.waiting&&navigator.serviceWorker.controller&&(t.hidden=!1,t.onclick=()=>{n=!0,e.waiting?.postMessage(`update`)})}e.addEventListener(`updatefound`,()=>e.installing?.addEventListener(`statechange`,r)),navigator.serviceWorker.addEventListener(`controllerchange`,()=>{n&&location.reload()}),r()}w(),bn();function $(e){let t=document.getElementById(e);if(!t)throw Error(`Elemento mancante: ${e}`);return t}function Jn(e,t,n){let r=document.createElement(`button`);return r.type=`button`,r.textContent=t,r.addEventListener(`click`,n),$(e).append(r),r}function Yn(e,t){$(e).querySelectorAll(`button`).forEach(e=>{e.setAttribute(`aria-pressed`,String(t===e))})}var Xn=In($),Zn=document.querySelectorAll(`nav button`),Qn=!1,$n=!1;function er(e){$("labs").open=false;$("labs").classList.toggle("selected",e!=="video");e===`cpu`&&!$n&&(Un($),$n=!0),e===`bus`&&!Qn&&(Kn($),Qn=!0);for(let t of Zn){let n=t.dataset.panel;$(n).hidden=n!==e,t.setAttribute(`aria-pressed`,String(n===e))}Xn(e===`video`)}document.addEventListener("click",event=>{if(!$("labs").contains(event.target))$("labs").open=false});document.addEventListener("keydown",event=>{if(event.key==="Escape")$("labs").open=false});for(let e of Zn)e.onclick=()=>er(e.dataset.panel);er(`video`);var tr=[[`CPU`,`6809E`],[`Clock`,l.cpuHz/1e6+` MHz`],[`RAM`,u.ramBytes/1024+` KiB`],[`Cicli / frame`,l.frameCycles.toLocaleString(`it-IT`)]];$(`specs`).innerHTML=tr.map(([e,t])=>`<div><dt>${e}</dt><dd>${t}</dd></div>`).join(``);var nr=$(`addr`),rr=24576,ir=2,ar=p.form,or=d.map(e=>{let t=Jn(`regions`,``,()=>lr(e.start)),n=e.end-e.start+1,r=n%1024==0?n/1024+` KiB`:n.toLocaleString(`it-IT`)+` B`;return t.innerHTML=`<code>${Q(e.start)}–${Q(e.end)}</code><strong>${e.label}</strong><small>${r}</small>`,t}),sr=Array.from({length:u.ramBytes/u.bankBytes},(e,t)=>Jn(`pages`,String(t),()=>{ir=t,lr(rr)})),cr=[`Colore`,`Forma`].map((e,t)=>Jn(`plane`,e,()=>{ar=t,lr(rr)}));
+`;function Mn(e,t,n){let r=e.createShader(t);if(!r)throw Error(`Shader non disponibile`);if(e.shaderSource(r,n),e.compileShader(r),!e.getShaderParameter(r,e.COMPILE_STATUS)){let t=e.getShaderInfoLog(r);throw e.deleteShader(r),Error(t??`Errore GLSL`)}return r}var Nn=class{gl;uniform;constructor(e){this.gl=e;let t=e.createProgram();if(!t)throw Error(`WebGL2 non disponibile`);for(let[n,r]of[[e.VERTEX_SHADER,An],[e.FRAGMENT_SHADER,jn]]){let i=Mn(e,n,r);e.attachShader(t,i),e.deleteShader(i)}if(e.linkProgram(t),!e.getProgramParameter(t,e.LINK_STATUS))throw Error(e.getProgramInfoLog(t)??`Errore di collegamento GLSL`);e.useProgram(t);let n=n=>e.getUniformLocation(t,n);this.uniform={crt:n(`crt`),curve:n(`curve`),glow:n(`glow`),lines:n(`lines`),mask:n(`maskType`)},e.disable(e.DITHER);let r=e.createTexture();if(!r)throw Error(`Texture non disponibile`);e.bindTexture(e.TEXTURE_2D,r),e.texStorage2D(e.TEXTURE_2D,1,e.RGBA8,B,V),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MIN_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_MAG_FILTER,e.LINEAR),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_S,e.CLAMP_TO_EDGE),e.texParameteri(e.TEXTURE_2D,e.TEXTURE_WRAP_T,e.CLAMP_TO_EDGE),e.uniform1i(n(`screen`),0)}draw(e,t){let n=this.gl,r=this.uniform;n.viewport(0,0,n.drawingBufferWidth,n.drawingBufferHeight),n.uniform1i(r.crt,Number(t.crt)),n.uniform1i(r.mask,t.mask),n.uniform1f(r.lines,t.lines),n.uniform1f(r.curve,t.curve),n.uniform1f(r.glow,t.glow),n.texSubImage2D(n.TEXTURE_2D,0,0,0,B,V,n.RGBA,n.UNSIGNED_BYTE,e),n.drawArrays(n.TRIANGLES,0,3)}},Pn=class{image=new ImageData(B,V*2);pixels=new Uint32Array(this.image.data.buffer);map=new Int32Array(B*V*2);curve=-1;remap(e){this.curve=e;for(let t=0;t<V*2;t++){let n=(t+.5)/V-1;for(let r=0;r<B;r++){let i=(2*r+1)/B-1,a=Math.floor((i*(1+e*n*n)+1)*B/2),o=Math.floor((n*(1+e*i*i)+1)*V/2);this.map[t*B+r]=a<0||a>=B||o<0||o>=V?-1:o*B+a}}}source=document.createElement(`canvas`);sourceContext;context;constructor(e){this.source.width=B,this.source.height=V*2;let t=this.source.getContext(`2d`,{alpha:!1}),n=e.getContext(`2d`,{alpha:!1});if(!t||!n)throw Error(`Canvas2D non disponibile`);this.sourceContext=t,this.context=n}draw(e,t){let n=this.context,r=t.crt?t.curve:0;r!==this.curve&&this.remap(r);let i=new Uint32Array(e.buffer,e.byteOffset,e.length/4);for(let e=0;e<this.map.length;e++){let t=this.map[e];this.pixels[e]=t<0?0xff000000:i[t]}if(this.sourceContext.putImageData(this.image,0,0),n.imageSmoothingEnabled=!1,n.drawImage(this.source,0,0,n.canvas.width,n.canvas.height),t.crt&&t.lines>0){n.fillStyle=`#000`,n.globalAlpha=t.lines;let e=n.canvas.height/V;for(let t=0;t<V;t++)n.fillRect(0,Math.floor((t+1)*e)-1,n.canvas.width,1);n.globalAlpha=1}}},Fn=class{gpu;fallback;changed;settings={crt:!0,curve:.046,lines:.32,glow:.24,mask:1};shader;software;frame;constructor(e,t,n){this.gpu=e,this.fallback=t,this.changed=n,e.addEventListener(`webglcontextlost`,e=>{e.preventDefault(),this.activate(void 0)}),e.addEventListener(`webglcontextrestored`,()=>this.connect()),this.connect();let r=new ResizeObserver(()=>this.resize());r.observe(e),r.observe(t)}get accelerated(){return!!this.shader}get canvas(){return this.shader?this.gpu:this.fallback}connect(){try{let e=this.gpu.getContext(`webgl2`,{alpha:!1,antialias:!1,depth:!1});this.activate(e?new Nn(e):void 0)}catch(e){console.warn(`Passaggio a Canvas2D`,e),this.activate(void 0)}}activate(e){this.shader=e,this.gpu.hidden=!e,this.fallback.hidden=!!e,e||(this.software??=new Pn(this.fallback)),this.changed(!!e),this.resize()}resize(){let e=this.canvas;if(!e.clientWidth)return;let t=window.devicePixelRatio||1,n=this.settings.crt?Math.max(B,Math.round(e.clientWidth*t)):B,r=this.settings.crt?Math.max(V*2,Math.round(e.clientHeight*t)):V*2;e.width!==n&&(e.width=n),e.height!==r&&(e.height=r),this.frame&&this.draw(this.frame)}draw(e){this.frame=e,this.shader?this.shader.draw(e,this.settings):this.software.draw(e,this.settings)}};w();function In(e){let t=new kn,n=e(`tube`),r=window.matchMedia(`(prefers-reduced-motion: reduce)`),i=e(`frameNo`),a=e(`videoMode`),o=e(`filters`),s=e(`mask`),c=e(`scan`),l=e(`bloom`),u=e(`curve`),d=!1,f=!r.matches,p=0,m=!1,g=0,_=!1,v=new Dn(e=>{f=e,C()},()=>{b(),x()}),y=new Fn(e(`gpu`),e(`fallback`),t=>{e(`rendererName`).textContent=t?`WebGL2`:`Canvas2D`,l.disabled=s.disabled=!t;for(let e of[l,s])e.parentElement.hidden=!t;b()});function b(){if(a.disabled){e(`videoNote`).textContent=`Il programma controlla il modo video tramite $A7DC.`;return}let t=Number(a.value),n=t===h.mo5?`Nelle prime 130 righe il 6809E cambia colore due volte per riga. Segui il cambio nella scritta.`:t===h.bitmap16?`Il 6809E alterna due pagine di VRAM ogni otto frame. Osserva le stelle e i riflessi sul lago.`:t===h.overlay?`Dove i due piani si incrociano, il piano 1 ha la precedenza.`:`La grafica viene letta dai due piani della VRAM nel formato selezionato.`;e(`videoNote`).textContent=e(`rendererName`).textContent===`Canvas2D`?`Canvas2D attivo. Sono disponibili Pixel e CRT con curvatura e scanline.`:n}function x(){y.draw(v.screen.pixels),v.paint(),i.textContent=`F `+String(v.screen.frames).padStart(5,`0`)}function S(e){if(p=0,!d||!f||document.hidden)return;v.audioClock!==_&&(t.reset(),_=v.audioClock);let n=t.due(_?v.audio.time:e);for(let e=0;e<n&&f;e++)v.frame();n&&x(),f&&!p&&(p=requestAnimationFrame(S))}function C(){p&&cancelAnimationFrame(p),p=0,t.reset(),v.audio.flush(),v.input.active=d&&!document.hidden,v.input.active||v.input.release(),e(`playback`).setAttribute("aria-pressed",String(!f)),e(`playback`).textContent=f?`Pausa`:`Riprendi`,e(`running`).textContent=f?`IN ESECUZIONE`:`IN PAUSA`,d&&f&&!document.hidden&&(p=requestAnimationFrame(S))}function w(t){y.settings.crt=t,n.classList.toggle(`sharp`,!t),e(`flatView`).setAttribute(`aria-pressed`,String(!t)),e(`vintageView`).setAttribute(`aria-pressed`,String(t));try{localStorage.setItem(`studio.screen`,t?`crt`:`flat`)}catch{}o.disabled=!t,e(`crt`).setAttribute(`aria-pressed`,String(t)),e(`pixel`).setAttribute(`aria-pressed`,String(!t)),y.resize(),x()}function T(){y.settings.curve=Number(u.value)/1e3,y.settings.lines=Number(c.value)/100,y.settings.glow=Number(l.value)/100,y.settings.mask=Number(s.value);for(let e of[u,c,l])e.nextElementSibling.textContent=e.value+`%`;x()}let E=e(`dock`),ee=E.parentElement,te=document.querySelectorAll(`[data-mode]`),D=``;function ne(t){v.input.release(),D=t,n.dataset.mode=D,E.dataset.mode=D;for(let t of te){let n=t.dataset.mode;t.setAttribute(`aria-pressed`,String(n===D)),n!==`off`&&(e(n).hidden=n!==D)}try{localStorage.setItem(`studio.controls`,D)}catch{}y.resize()}for(let e of te)e.onclick=()=>{ne(e.dataset.mode),n.focus({preventScroll:!0})};let re=`off`;try{let e=localStorage.getItem(`studio.controls`);e&&[`joy`,`keys`,`off`].includes(e)&&(re=e)}catch{}ne(re);function ie(){if(!m)return;let t=e(`leaveCinema`);t.hidden=!1,window.clearTimeout(g),g=window.setTimeout(()=>{document.activeElement!==t&&(t.hidden=!0)},1800)}function ae(){n.style.setProperty(`--dockH`,E.offsetHeight+`px`)}new ResizeObserver(ae).observe(E);function O(){m&&(ee.insertBefore(E,ee.querySelector(`.transport`)),m=!1,window.clearTimeout(g),e(`leaveCinema`).hidden=!0,n.classList.remove(`cinema`),document.body.classList.remove(`darkRoom`),y.resize(),document.fullscreenElement===n&&document.exitFullscreen().catch(()=>y.resize()),e(`cinema`).focus({preventScroll:!0}))}function oe(){m?O():(n.append(E),ae(),m=!0,document.body.classList.add(`darkRoom`),n.classList.add(`cinema`),y.resize(),n.focus({preventScroll:!0}),ie(),n.requestFullscreen&&n.requestFullscreen().catch(()=>y.resize()))}document.addEventListener(`fullscreenchange`,()=>{m&&document.fullscreenElement!==n?O():y.resize()}),document.addEventListener(`keydown`,e=>{d&&!e.repeat&&(e.key===`F11`?(e.preventDefault(),oe()):e.key===`Escape`&&m?(e.preventDefault(),e.stopPropagation(),O()):void 0)}),document.addEventListener(`visibilitychange`,C),r.addEventListener(`change`,()=>{r.matches&&(f=!1,C())}),n.oncontextmenu=e=>{m&&e.preventDefault()},n.addEventListener(`pointermove`,ie),n.addEventListener(`pointerdown`,ie),n.ondblclick=e=>{e.target===y.canvas&&oe()},e(`cinema`).onclick=oe,e(`leaveCinema`).onclick=O,e(`playback`).onclick=()=>{f=!f,C()},e(`nextFrame`).onclick=()=>{f=!1,C(),v.frame(),x()},e(`vintageView`).onclick=e(`crt`).onclick=()=>w(!0),e(`flatView`).onclick=()=>w(!1);let se=!1;try{se=localStorage.getItem(`studio.screen`)===`flat`}catch{}w(!se),e(`pixel`).onclick=()=>w(!1);for(let e of[c,l,u,s])e.oninput=T;return a.onchange=()=>{v.demo(f),b(),x(),C()},e=>{d=e,e?(y.resize(),x()):m&&O(),C()}}var Ln=8192,Rn=[{title:`Somma`,result:`La somma dei numeri da 1 a 5 vale 15, cioè $0F. Trovi il risultato nella RAM a $2100.`,lines:[[[79],`CLRA`,`Azzera il totale in A.`],[[198,5],`LDB #5`,`Inizia il conto alla rovescia da cinque.`],[[247,33,1],`STB $2101`,`Copia il contatore in una cella di appoggio.`],[[187,33,1],`ADDA $2101`,`Somma il contatore al totale in A.`],[[90],`DECB`,`Sottrae uno da B. Se B arriva a zero, si accende Z.`],[[38,247],`BNE $2003`,`Se Z è spento, torna alla copia del contatore.`],[[183,33,0],`STA $2100`,`Scrive il totale in RAM.`],[[19],`SYNC`,`Attende un segnale di interrupt.`]]},{title:`Stack`,result:`La subroutine ha raddoppiato 21. A e la cella $2100 contengono $2A. S è tornato a $5000.`,lines:[[[16,206,80,0],`LDS #$5000`,`Imposta lo stack di sistema e abilita il riconoscimento di NMI.`],[[134,21],`LDA #21`,`Carica il valore da raddoppiare.`],[[141,4],`BSR $200C`,`Salva sullo stack il ritorno a $2008 e salta alla subroutine.`],[[183,33,0],`STA $2100`,`Registra il valore restituito.`],[[19],`SYNC`,`Conclude la prova in attesa di un interrupt.`],[[72],`ASLA`,`Sposta A di un bit a sinistra.`],[[57],`RTS`,`Recupera dallo stack il PC di ritorno.`]]},{title:`Palette`,result:`La voce 5 vale $73A nel registro BGR. L’indice ha superato i due byte ed è arrivato a $0C.`,lines:[[[142,167,218],`LDX #$A7DA`,`Punta al registro dati della palette.`],[[134,10],`LDA #$0A`,`La voce 5 inizia al byte 10.`],[[167,1],`STA 1,X`,`Imposta l’indice scrivendo a $A7DB.`],[[204,58,7],`LDD #$3A07`,`Prepara verde e rosso in A, blu in B.`],[[167,132],`STA ,X`,`Invia il primo byte al Gate Array.`],[[231,132],`STB ,X`,`Completa il colore e incrementa l’indice.`],[[19],`SYNC`,`Ferma il programma dopo la seconda scrittura.`]]}];w();function zn(e){let t=/^(?:\$|0x)?([\da-f]{1,4})$/i.exec(e.trim());return t?.[1]?Number.parseInt(t[1],16):void 0}function Q(e,t=4){return`$`+e.toString(16).toUpperCase().padStart(t,`0`)}function Bn(e){if(!Number.isInteger(e))throw RangeError(`Indirizzo non intero`);let t=d.find(t=>e>=t.start&&e<=t.end);if(!t)throw RangeError(`Indirizzo fuori bus`);return t}function Vn(e,t,n,r){let i=Bn(e),a=e-i.start;if(i.id===`video`)return a+(t&p.form?u.formOffset:u.colorOffset);if(i.id===`fixed`||i.id===`bank`)return(i.id===`fixed`?u.fixedBank:n&p.enableRamPage?r&u.bankMask:0)*u.bankBytes+(a^u.planeBytes)}function Hn(e,t){if(!Number.isInteger(e)||!Number.isInteger(t)||e<0||e>=g.rows||t<0||t>=g.columns)throw RangeError(`Coordinate matrice non valide`);let n=!isNR&&e===g.rows-1;return{pa:n?0:g.normalRows,pb:t<<g.colShift|(n?0:e<<g.rowShift)}}function Un(e){let t=new je,n=new Ue(t),r=e(`listing`),i=[],a=Rn[0],o=0,s=0,c=0;function l(){let l=n.state!==`running`,u=i.indexOf(n.pc);for(let e=0;e<r.children.length;e++){let t=r.children[e];!l&&e===u?t.setAttribute(`aria-current`,`step`):t.removeAttribute(`aria-current`)}let d=a.lines[u]?.[2];e(`cpuGuide`).textContent=l?a.result:d??`PC esterno alla prova.`,e(`cpuState`).textContent=l?`In attesa · SYNC`:`Prossima istruzione`,e(`cpuPc`).textContent=Q(n.pc),e(`cpuTicks`).textContent=String(t.cycles-c),e(`cpuCount`).textContent=`${o} istruzioni · ultimo passo ${s} cicli`,e(`cpuRegs`).innerHTML=[`a`,`b`,`d`,`dp`,`x`,`y`,`u`,`s`].map(e=>`<div>${e.toUpperCase()} <b>${Q(n[e],[`a`,`b`,`dp`].includes(e)?2:4)}</b></div>`).join(``),e(`cpuFlags`).innerHTML=[...`EFHINZVC`].map((e,t)=>{let r=n.cc>>>7-t&1;return`<span data-bit="${r}">${e}<b>${r}</b></span>`}).join(``),e(`cpuRam`).textContent=Q(t.peek(8448),2),e(`cpuColor`).textContent=Q(t.gate.colors[5],3)+` · `+Q(t.gate.paletteIndex,2);for(let t of[`stepCpu`,`runCpu`]){let n=e(t);n.disabled=l||u<0}}function u(e){for(let t=0;t<e&&n.state===`running`&&i.includes(n.pc);t++)s=n.step(),o++;l()}function d(u){t.reset(),a=Rn[u],r.replaceChildren(),i.length=0;let d=Ln;for(let[e,n]of a.lines){i.push(d);let a=document.createElement(`li`);a.innerHTML=`<code>${Q(d)}</code><code>${e.map(e=>Q(e,2).slice(1)).join(` `)}</code><b>${n}</b>`,r.append(a);for(let n of e)t.write(d++,n)}n.reset(),n.pc=Ln,o=s=0,c=t.cycles,e(`programs`).querySelectorAll(`button`).forEach((e,t)=>e.setAttribute(`aria-pressed`,String(t===u))),l()}Rn.forEach((t,n)=>{let r=document.createElement(`button`);r.textContent=t.title,r.onclick=()=>d(n),e(`programs`).append(r)}),e(`stepCpu`).onclick=()=>u(1),e(`runCpu`).onclick=()=>u(256),e(`resetCpu`).onclick=()=>d(Rn.indexOf(a)),d(0)}w();var Wn={Palette:`Ispeziona $A7DA due volte, poi premi Leggi. Controlla quando l’indice passa al byte successivo.`,RAM:`Scrivi $05 in $A7E5 per passare alla pagina 5. Confronta il byte a $6000 con quello della pagina 2.`,Standard:`Leggi $BFFE per selezionare il banco 2 dopo la lettura. Ispeziona lo stesso indirizzo per vedere il nuovo byte.`,BigRom:`Scrivi a $FFF1 per selezionare il banco 17. Il selettore usa l’indirizzo. Prova anche $FFFF per il banco 31.`,Tastiera:`Il tasto ${model==="pc128"?"A":"Q"} è premuto. Leggi $A7C1, poi scrivi $54 per selezionare un’altra riga e rileggi PB7.`};function Gn(e){let t=new Uint8Array(e*u.bankBytes);for(let n=0;n<e;n++)t.fill(n,n*u.bankBytes,(n+1)*u.bankBytes);return t}function Kn(e){let t=e(`busAddress`),n=e(`busByte`),r=e(`events`),i,a=`Palette`;function o(t){let n=i.gate,r=n.colors[5],a=(r&15)<<8|r&240|r>>>8,o=[[`Cicli trascorsi`,i.cycles],[`Pagina RAM · $6000`,n.dataPage+` · `+Q(i.peek(24576),2)],[`Indice palette`,Q(n.paletteIndex,2)],[`Colore 5 · RGB`,Q(a,3)],[`PB7 tastiera`,i.system.b.control&4?String(i.peek(f.systemB)>>>7):`DDR`],[`Banco cartuccia`,i.visibleCartridgeBank===void 0?`—`:String(i.visibleCartridgeBank)],[`Byte a $B000`,Q(i.peek(45056),2)]];e(`busOutput`).innerHTML=`<div class="display">${t}</div>`+o.map(([e,t])=>`<div class="result">${e}<b>${t}</b></div>`).join(``),e(`busDetails`).textContent=i.cartridge?`Ogni banco di prova contiene il proprio numero ripetuto in tutti i byte.`:`Nessuna ROM caricata. Nel profilo usato, il bus libero restituisce $FF.`}function s(o){a=o,e(`examples`).querySelectorAll(`button`).forEach(e=>{e.setAttribute(`aria-pressed`,String(e.textContent===o))}),r.replaceChildren(),e(`busError`).textContent=``,e(`guide`).textContent=Wn[o],i=o===`BigRom`?new je({cartridge:new Tt(Gn(y.bigBanks))}):o===`Standard`?new je({cartridge:new xe(Gn(4))}):new je;let s=f.paletteData,l=58;if(o===`Palette`)i.write(f.paletteIndex,10),i.write(f.paletteData,58),i.write(f.paletteData,7),i.write(f.paletteIndex,10);else if(o===`RAM`){i.write(f.sys1,16);for(let e=7;e>=0;e--)i.write(f.ram,e),i.write(24576,128+e);i.write(f.ram,2),s=f.ram,l=5}else if(o===`Tastiera`){let{pa:e,pb:t}=Hn(3,5);i.write(f.systemA,8),i.write(f.systemB,127),i.write(f.controlA,4),i.write(f.controlB,4),i.write(f.systemA,e),i.write(f.systemB,t),i.keyboard.setKey(3,5,!0),s=f.systemB,l=84}else s=o===`Standard`?u.cartridgeSelectStart+2:y.bigSelectStart+17,l=0;t.value=Q(s),n.value=Q(l,2),c(`Ispeziona`)}function c(a){let s=zn(t.value),c=zn(n.value),l=e(`busError`);if(l.textContent=``,s===void 0){l.textContent=`Inserisci un indirizzo tra $0000 e $FFFF.`;return}let u;if(a===`Scrivi`){if(c===void 0||c>255){l.textContent=`Inserisci un byte tra $00 e $FF.`;return}i.write(s,c),u=c}else u=a===`Leggi`?i.read(s):i.peek(s);let d=r.insertRow(0);for(let e of[String(i.cycles),a,Q(s),Q(u,2)])d.insertCell().textContent=e;r.rows.length>5&&r.deleteRow(-1),o(`${Q(s)} ${a===`Scrivi`?`←`:`→`} ${Q(u,2)}`)}for(let t of Object.keys(Wn)){let n=document.createElement(`button`);n.textContent=t,n.onclick=()=>s(t),e(`examples`).append(n)}e(`observe`).onclick=()=>c(`Ispeziona`),e(`readByte`).onclick=()=>c(`Leggi`),e(`writeByte`).onclick=()=>c(`Scrivi`),e(`clearBus`).onclick=()=>s(a),s(a)}async function qn(){if(!(`serviceWorker`in navigator)||!/^https?:$/.test(location.protocol))return;let e=await navigator.serviceWorker.register(`./sw.js`,{scope:`./`,updateViaCache:`none`}),t=document.getElementById(`update`),n=!1;function r(){e.waiting&&navigator.serviceWorker.controller&&(t.hidden=!1,t.onclick=()=>{n=!0,e.waiting?.postMessage(`update`)})}e.addEventListener(`updatefound`,()=>e.installing?.addEventListener(`statechange`,r)),navigator.serviceWorker.addEventListener(`controllerchange`,()=>{n&&location.reload()}),r()}w(),bn();function $(e){let t=document.getElementById(e);if(!t)throw Error(`Elemento mancante: ${e}`);return t}function Jn(e,t,n){let r=document.createElement(`button`);return r.type=`button`,r.textContent=t,r.addEventListener(`click`,n),$(e).append(r),r}function Yn(e,t){$(e).querySelectorAll(`button`).forEach(e=>{e.setAttribute(`aria-pressed`,String(t===e))})}var Xn=In($),Zn=document.querySelectorAll(`nav button`),Qn=!1,$n=!1;function er(e){$("labs").open=false;$("labs").classList.toggle("selected",e!=="video");e===`cpu`&&!$n&&(Un($),$n=!0),e===`bus`&&!Qn&&(Kn($),Qn=!0);for(let t of Zn){let n=t.dataset.panel;$(n).hidden=n!==e,t.setAttribute(`aria-pressed`,String(n===e))}Xn(e===`video`)}document.addEventListener("click",event=>{if(!$("labs").contains(event.target))$("labs").open=false});document.addEventListener("keydown",event=>{if(event.key==="Escape")$("labs").open=false});for(let e of Zn)e.onclick=()=>er(e.dataset.panel);er(`video`);var tr=[[`CPU`,`6809E`],[`Clock`,l.cpuHz/1e6+` MHz`],[`RAM`,u.ramBytes/1024+` KiB`],[`Cicli / frame`,l.frameCycles.toLocaleString(`it-IT`)]];$(`specs`).innerHTML=tr.map(([e,t])=>`<div><dt>${e}</dt><dd>${t}</dd></div>`).join(``);var nr=$(`addr`),rr=24576,ir=2,ar=p.form,or=d.map(e=>{let t=Jn(`regions`,``,()=>lr(e.start)),n=e.end-e.start+1,r=n%1024==0?n/1024+` KiB`:n.toLocaleString(`it-IT`)+` B`;return t.innerHTML=`<code>${Q(e.start)}–${Q(e.end)}</code><strong>${e.label}</strong><small>${r}</small>`,t}),sr=Array.from({length:u.ramBytes/u.bankBytes},(e,t)=>Jn(`pages`,String(t),()=>{ir=t,lr(rr)})),cr=[`Colore`,`Forma`].map((e,t)=>Jn(`plane`,e,()=>{ar=t,lr(rr)}));
 function clearMemoryResult(){
   for(const id of ["banks","planes","openReg"]) node(id).hidden=true
   node("memInfo").replaceChildren()
@@ -517,30 +517,265 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
 #workspace #deck{max-width:none}
 @media(max-width:760px){#workspace .workbench{grid-template-columns:minmax(0,1fr);gap:10px}#workspace #deck{grid-row:1}#systems summary{font-size:.86rem;padding:10px}#systems{margin-bottom:10px}.modelActions>*{flex:auto;font-size:.88rem}.modelActions select{font-size:16px;flex-basis:100%}.topbar h1{font-size:1.04rem}.topbar{margin-bottom:6px}}
 #stateMessage{overflow-wrap:anywhere;flex:1 1 200px;line-height:1.45}#stateTools{flex-wrap:wrap}#statePass{border:1px solid #999;border-radius:12px;width:min(390px,90vw);padding:20px;color:#24312d}#statePass::backdrop{background:#121e23aa}#statePass label{display:block;margin:12px 0}#statePass label[hidden]{display:none}#statePass input{display:block;width:100%;padding:10px;font-size:16px}#passError{color:#982420}</style>
-</head>
+<style>
+/* Flo-EMU | console */
+:root{--surface:#242c29;--line:#48534d;--foam:#bdf4ce}
+body{background:#eeede6}
+header{height:68px;gap:3.4vw;background:#dbd8cb;padding-inline:max(3.5%,50vw - 580px);box-shadow:inset 0 -3px #0000000a}
+header .vent{height:17px;opacity:.63}
+header .brand{white-space:nowrap;letter-spacing:-1.3px}
+.symbol{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+header nav{position:relative;display:flex;align-items:center;margin:0;border:0;gap:26px;height:100%;overflow:visible}
+header nav>button,header #labs summary,header .manual{font:650 .92rem/1.3 Segoe UI,sans-serif;display:flex;align-items:center;gap:8px;padding:0 2px;color:#44483e;text-decoration:none;height:100%;white-space:nowrap;border-bottom:3px solid transparent}
+header #labs,header #labs summary{border-top:none;margin:0;height:100%;list-style:none}
+#labs summary:after,#systems summary:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:rotate(45deg);margin:-4px 2px 0 4px}
+header .manual:hover,header #labs summary:hover,header #labs.selected summary,header nav>button[aria-pressed=true]{color:var(--red);border-bottom-color:currentColor}
+header #labs .labMenu{position:absolute;z-index:25;top:100%;right:0;min-width:190px}
+main{width:min(93%,1160px);position:relative}
+.topbar{margin:0;height:79px;justify-content:flex-start}
+.topbar h1{font-size:clamp(1.35rem,2.1vw,1.65rem);letter-spacing:-.045em}
+#systems{position:absolute;top:20px;right:0;z-index:6;border:1px solid #c8c7bb;margin:0;background:#faf9f2;box-shadow:0 2px 1px #3434290d}
+#systems[open]{width:min(510px,100%);box-shadow:0 9px 24px #151c1626}
+#systems summary{display:flex;align-items:center;gap:9px;justify-content:end;font-size:.88rem;min-height:38px;padding:8px 14px;list-style:none}
+#systems summary:hover{color:var(--red)}
+#video{gap:22px;grid-template-columns:minmax(0,1.68fr) minmax(365px,1fr);align-items:start}
+#monitor{padding:15px 17px 18px;border-radius:15px;background:linear-gradient(130deg,#e1dfd3,#ceccbf);box-shadow:inset 0 2px #fff9,inset 0 -4px #0001,0 5px 12px #29271a16}
+#monitor .viewSwitch{display:flex;gap:0;align-items:center;margin:0 0 13px}
+#monitor .badge,#monitor #running{display:flex;align-items:center;font:700 .8rem var(--mono);letter-spacing:.08em;padding:0}
+#monitor .badge{gap:12px;padding-left:4px;flex:1}
+#monitor .badge:after{content:"";height:12px;width:68px;background:repeating-linear-gradient(90deg,#686a5f 0 2px,#ffffff73 2px 3px,transparent 3px 6px)}
+#monitor .viewSwitch button{font-size:.84rem;min-height:34px;flex:0 0 85px;border-radius:0 6px 6px 0;box-shadow:none;background:#f8f7ef}
+#monitor #flatView{border-radius:6px 0 0 6px}
+#monitor .viewSwitch button[aria-pressed=true]{color:var(--foam);background:#28322d}
+#monitor .transport{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0 0;gap:8px}
+#monitor .transport button{padding:9px 2px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.9rem;min-height:42px}
+#monitor .transport button:before{content:"";background:currentColor;mask:var(--ico) center/contain no-repeat;width:17px;height:17px}
+#monitor .mediaBar{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
+#monitor .mediaBar button{font-size:.87rem;box-shadow:none;border:1px solid #aeafa2;background:#ffffff40;padding:10px 0}
+#monitor .mediaBar button:hover,#monitor .transport button:hover{background:#fff;color:#1e2822}
+#monitor .mediaBar svg{margin-right:7px}
+#monitor .mediaBar small{display:none}
+#videoPanel{border-radius:14px;background:var(--surface);padding:0 23px 20px;box-shadow:0 4px 12px #121a1624;scroll-margin:10px}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:0 -23px 21px;background:#1a211e;border-bottom:1px solid var(--line)}
+#tabs button{background:none;color:#b9c5bd;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:15px 0 12px;font-size:.87rem;border-radius:0;border-bottom:3px solid transparent}
+#tabs button svg{height:22px;width:22px}
+#tabs button:hover{background:#ffffff09;color:white}
+#tabs button[aria-pressed=true]{color:var(--foam);border-color:var(--foam);background:#314239}
+#videoPanel h3{font-size:1.26rem;margin:14px 0 10px;letter-spacing:-.025em}
+#videoPanel #chipInfo{margin:11px 0 15px}
+#chips #homebrew{width:100%;margin:0 0 16px}
+#chips #loadSystem,#chips #basic128{box-shadow:inset 0 -3px #87c99d;min-height:48px}
+#chips li::marker{font:bold .9rem var(--mono);color:var(--foam)}
+#chips #cartLink,#videoPanel summary{display:flex;align-items:center;justify-content:space-between;font-size:.92rem;padding:13px 0;border-radius:0;min-height:46px;color:#eef3ec;cursor:pointer;background:none;width:100%;list-style:none}
+#cartLink{border-top:1px solid var(--line)}
+#videoPanel summary:after,#cartLink:after{content:"+";font:400 1.1rem var(--mono);color:var(--foam)}
+#videoPanel details[open]>summary:after{content:"−"}
+#videoPanel #cartLink:hover,#videoPanel summary:hover{color:var(--foam)}
+#videoPanel #notice{padding:12px 14px;margin-top:12px;background:#171e1b;overflow-wrap:anywhere;color:var(--mint)}
+#workspace{background:none;color:#f5f5ec}
+#workspace .strip,#workspace .workbench,#workspace #extras{background:none;padding:0;margin:0;border:0}
+#workspace #extras{border-top:1px solid var(--line);margin-top:0}
+#workspace .workbench{display:block}
+#workspace .strip{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 20px}
+#workspace .strip button,#workspace #deck button:not(#cassette),#workspace .subnav button,#workspace #inputs button,#workspace #cartControls button{border:0;background:#414f48;color:white;box-shadow:none;font-size:.87rem;border-radius:6px;min-height:41px;padding:8px;white-space:normal}
+#workspace .strip button:hover,#workspace #deck button:not(#cassette):hover,#workspace .subnav button:hover,#workspace #inputs button:hover,#workspace #cartControls button:hover{background:#53655c}
+#workspace .strip #save,#workspace #deck #tapePlay,#workspace #deck #loadCD,#workspace #deck #insertDisk,#workspace #cartControls #drop,#workspace .subnav [aria-pressed=true]{color:#14261b;background:var(--foam)}
+#workspace .strip #back,#workspace .strip #secureExport,#stateMessage,#workspace #tools{grid-column:1/-1}
+#workspace #back{order:2}
+#workspace #stateMessage{color:#c6d1c8;font:400 .86rem/1.5 Segoe UI,sans-serif;letter-spacing:0;padding:0}
+#workspace small:before{display:none}
+#workspace .subnav{display:flex;gap:5px;margin:0 0 17px}
+#workspace .subnav button{flex:1;padding:5px 2px}
+#workspace #deck,#workspace #drive{width:100%;max-width:none;padding:0;background:none;color:white;min-width:0;border:0}
+#workspace #deck .flex{gap:5px;flex-wrap:wrap}
+#workspace #deck .panelTitle,#workspace #deck b,#workspace #seconds,#workspace #timeline,#workspace .keyHelp,#workspace #padInfo{color:var(--foam)}
+#workspace #diskOptions>summary,#workspace #mediaOptions>summary{display:none}
+#workspace #drive button{white-space:normal}
+#workspace #drive a{color:var(--foam)}
+#workspace #drive p,#workspace #deck p{overflow-wrap:anywhere;color:#dbe4dc}
+#workspace #drive .flex{flex-wrap:wrap;gap:6px}
+#workspace #drive .flex button{flex:auto}
+#workspace #display,#workspace #sound,#workspace #inputs,#workspace #media{padding-bottom:14px}
+#workspace #sound,#workspace #display{color:white}
+#workspace #inputs details{border-color:var(--line)}
+#workspace #cartControls button{width:100%;margin:6px 0}
+#workspace select{color:#212820;min-width:0;max-width:100%;width:100%;font-size:.91rem}
+#workspace p{margin:10px 0;overflow-wrap:anywhere}
+#workspace #timeline{flex-wrap:wrap}
+#workspace #travel{min-width:50px;flex:1}
+#debugArea{grid-column:1/-1;min-width:0;overflow:auto}
+#debugArea:has(#debug[hidden]){display:none}
+footer{margin-top:22px}
+@media(max-width:980px){
+#video{gap:14px;grid-template-columns:minmax(0,1.35fr) minmax(325px,1fr)}
+#monitor .transport button,#monitor .mediaBar button{font-size:.8rem}
+#monitor .mediaBar svg{display:none}
+header nav{gap:15px}
+}
+@media(max-width:800px){
+main{width:min(96%,650px)}
+#video{grid-template-columns:100%;gap:14px}
+#video #monitor,#video:has(#power:disabled) #monitor,#video:has(#power:disabled) #videoPanel{grid-row:auto}
+#monitor{padding:9px 9px 13px}
+#monitor .viewSwitch{margin:0 0 8px}
+#monitor .transport{padding-top:10px}
+#monitor .mediaBar{margin-top:9px}
+header{height:55px;gap:8px;padding:0 3%;justify-content:space-between}
+header .vent{display:none}
+header .brand{font-size:1.25rem}
+header nav{gap:12px}
+header nav>button,header #labs summary,header .manual{font-size:.83rem;gap:3px}
+header nav svg{display:none}
+header .manual{font-size:0;gap:0}
+header .manual svg{display:block}
+.topbar{height:60px;margin:0}
+.topbar h1{font-size:1.1rem;max-width:62%}
+#systems{top:11px}
+#systems summary{font-size:.8rem;padding:6px 8px;gap:4px}
+#systems svg{display:none}
+#videoPanel{padding:0 17px 16px}
+#tabs{margin:0 -17px 14px}
+#tabs button{padding:12px 0 9px}
+#workspace select{font-size:16px}
+}
+@media(max-width:510px){
+#monitor .transport,#monitor .mediaBar{gap:5px}
+#monitor .transport button,#monitor .mediaBar button{font-size:.76rem;min-height:40px}
+#monitor .transport button:before{display:none}
+#monitor .badge:after{display:none}
+#monitor .viewSwitch button{flex-basis:73px}
+header nav{gap:7px}
+header .brand{font-size:1.15rem}
+}
+@media(max-width:380px){
+header .brand i,header #labs summary:after{display:none}
+.topbar h1{font-size:.97rem;max-width:56%}
+#videoPanel #tabs button{font-size:.78rem}
+}
+
+#monitor .badge:after{margin-right:18px}
+#monitor>#dock[data-mode=off],#monitor>#dock #modes{display:none}
+#monitor .transport{grid-template-columns:1fr 1.33fr 1fr 1fr 48px;gap:7px}
+#monitor .transport .padToggle:before{display:none}
+#monitor .transport button[aria-pressed=true]{background:#26382d;color:var(--foam);box-shadow:0 2px #141f19}
+#monitor .transport #cinema{font-size:0;gap:0}
+#monitor .transport #cinema:before{display:block;width:20px;height:20px}
+#videoPanel .mediaBar{margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:7px}
+#videoPanel .mediaBar button{background:#37423c;color:#f2f4ee;padding:10px 0 8px;display:grid;justify-items:center;gap:4px;font-size:.84rem;box-shadow:none;border:1px solid #495850}
+#videoPanel .mediaBar small{display:none}
+#videoPanel .mediaBar svg{color:var(--foam);width:22px;height:22px}
+#videoPanel .mediaBar button:hover{background:#48564f}
+#workspace .subnav button[aria-pressed=true]:hover,#workspace #cartControls #drop:hover,#workspace .strip #save:hover{background:#d9ffe3}
+#workspace #look button{background:#43534a;color:white}
+#workspace #look button[aria-pressed=true]{background:var(--foam);color:var(--ink)}
+#workspace #drive #loadCD,#workspace #drive #insertDisk{width:100%;background:var(--foam);font-weight:600;color:var(--ink)}
+#workspace #drive .flex{margin-bottom:13px}
+#workspace #inputs details{padding:0;border-bottom:0}
+#workspace #diskOptions,#workspace #mediaOptions{border:none}
+#workspace #deck #tapePlay:enabled{color:var(--ink);background:var(--foam)}
+#workspace #deck #tapeRecord:enabled{background:#a83624}
+#workspace #deck .flex button{padding:7px}
+#workspace #deck .flex{gap:7px}
+#workspace #deck #tapeName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#workspace #deck #cassette{overflow:hidden}
+#workspace #deck #cassette:hover{border-color:var(--foam)}
+#videoPanel #chipTitle{margin-top:0}
+#monitor:has(#playback[aria-pressed=true]) #running:before{background:#847f71;box-shadow:none}
+#monitor #tube canvas{cursor:default}
+#videoPanel:has(#chips:not([hidden])) #notice{margin-top:9px}
+@media(min-width:801px) and (max-width:1070px),(max-width:610px){
+#monitor .transport button{font-size:.77rem;gap:4px}
+#monitor .transport button:before,#monitor .transport button svg{display:none}
+#monitor .transport{gap:5px;grid-template-columns:1fr 1.33fr 1fr 1fr 38px}
+}
+@media(max-width:510px){
+#monitor .transport{grid-template-columns:1fr 1.2fr 1fr 1fr 37px;gap:4px}
+#monitor .transport button:not(#cinema){display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:.68rem;letter-spacing:-.2px;line-height:1.1;padding:7px 0}
+#monitor .transport #playback:before,#monitor .transport #enableAudio:before,#monitor .transport button svg{display:block;width:17px;height:17px}
+#videoPanel .mediaBar button{font-size:.76rem}
+#videoPanel .mediaBar{gap:4px}
+}
+
+#debugArea #debug{padding:18px;border-radius:12px;background:#d9d7cb;border:1px solid #bab8ac;font-size:.92rem}
+#debugArea .flex{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+#debugArea .flex>*{flex:1 0 auto;min-width:0}
+#debugArea #debug button,#debugArea #debug select,#debugArea #debug input{font:600 .88rem/1.35 Segoe UI,sans-serif;letter-spacing:normal;color:var(--ink);background:var(--cream);padding:8px 11px;border:1px solid #b9b8ad;border-radius:5px;max-width:100%;min-height:40px;white-space:nowrap}
+#debugArea #debug button:hover{background:white;border-color:#898879}
+#debugArea #debug input{font:bold 1rem var(--mono);width:7ch}
+#debugArea #debug #continue{background:#244534;color:var(--foam)}
+#debugArea #debug #swatches i{display:block;width:100%;height:18px}
+#debugArea #debug #swatches button{min-width:0;padding:3px}
+#debugArea #debug pre{max-width:100%;overflow:auto}
+#debugArea .debuggrid>div{min-width:0}
+#workspace #statePass{color:var(--ink)}
+#workspace #statePass p{color:var(--ink)}
+#workspace #statePass #passError{color:#a52c18}
+#videoPanel #workspace #statePass input{min-width:0;width:100%;font-size:16px}
+#videoPanel #workspace #statePass button{white-space:normal}
+#monitor #dock:not([data-mode=off]){position:relative}
+#monitor .transport .padToggle[aria-pressed=true]:hover{background:#394e40;color:var(--foam)}
+#videoPanel #tabs button:focus-visible,#monitor button:focus-visible{outline-offset:-3px}
+#videoPanel .mediaBar button{min-width:0}
+#videoPanel #workspace #deck #tapeRecord:disabled{background:#414f48}
+#videoPanel #workspace #deck #tapeRecord[aria-pressed=true]{background:#cf321c}
+#videoPanel #workspace #deck #tapePlay:disabled{background:#414f48;color:white}
+#videoPanel :is(#romDetails,#pending,#diskName,#chipInfo){overflow-wrap:anywhere}
+#videoPanel #workspace #confirmBox .flex{flex-wrap:wrap}
+#videoPanel #workspace #confirmBox button{flex:auto}
+@media(max-width:600px){
+#debugArea #debug{padding:10px}
+#debugArea #swatches{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+#debugArea .debuggrid{display:block}
+#debugArea .flex>*{max-width:100%}
+#debugArea #debug pre{font-size:.77rem}
+#videoPanel #workspace .strip button{min-width:0}
+#videoPanel #workspace .subnav button{font-size:.8rem}
+#videoPanel #startOptions .pair button{white-space:normal;padding-inline:5px}
+#videoPanel #chips details .flex{flex-wrap:wrap}
+#videoPanel #chips details .flex button{flex:auto}
+#videoPanel #chips #homebrew{margin-bottom:10px}
+#videoPanel #drive .flex button{font-size:.84rem;padding:6px}
+#videoPanel #workspace .strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+header #labs .labMenu{max-width:calc(100vw - 54px);min-width:0}
+}
+
+#videoPanel #workspace #statePass{background:var(--cream);padding:22px;border:none;box-shadow:0 12px 40px #10151044}
+#videoPanel #passForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#videoPanel #passForm>*{grid-column:1/-1;margin:0}
+#videoPanel #passForm button{grid-column:auto}
+#videoPanel #passForm strong{font-size:1.22rem;font-weight:650}
+#videoPanel #passForm input{background:#fff;margin-top:6px;min-height:44px}
+#videoPanel #passForm #passError:empty{display:none}
+#videoPanel #passForm #okPass{color:white;background:#274535}
+#videoPanel #passForm :focus-visible{outline:2px solid #1979dc}
+#videoPanel #passForm button{padding:9px 5px}
+#playback{--ico:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgYXJpYS1oaWRkZW49InRydWUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgY2xhc3M9InN5bWJvbCI+PHBhdGggZD0iTTggNVYxOU0xNiA1VjE5Ii8+PC9zdmc+)}
+#enableAudio{--ico:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgYXJpYS1oaWRkZW49InRydWUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgY2xhc3M9InN5bWJvbCI+PHBhdGggZD0iTTMgOUg3TDEyIDVWMTlMNyAxNUgzWk0xNiA5UTE5IDEyIDE2IDE1TTE5IDZRMjUgMTIgMTkgMTgiLz48L3N2Zz4=)}
+#cinema{--ico:url(data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMiIgYXJpYS1oaWRkZW49InRydWUiIHZpZXdCb3g9IjAgMCAyNCAyNCIgY2xhc3M9InN5bWJvbCI+PHBhdGggZD0iTTMgOVYzSDlNMTUgM0gyMVY5TTIxIDE1VjIxSDE1TTkgMjFIM1YxNSIvPjwvc3ZnPg==)}
+</style></head>
 <body>
   <header>
     <div class="brand"><i aria-hidden="true"></i>Flo-<span>EMU</span></div>
     <div class="vent" aria-hidden="true"></div>
-    <span class="edition">VERSIONE BETA</span>
-  </header>
-  <main>
-    <div class="topbar"><h1 id="modelName">Olivetti Prodest PC128</h1><button id="update" hidden>Aggiorna</button>
-<nav aria-label="Navigazione">
-      <button data-panel="video">Emulatore</button><details id="labs"><summary>Laboratorio</summary><div class="labMenu">
+    <nav aria-label="Navigazione">
+      <button data-panel="video"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M2 4H22V17H2ZM8 21H16M12 17V21"/></svg>Emulatore</button><details id="labs"><summary><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M9 3H15M10 3V10L4 20Q4 21 5 21H19Q20 21 20 20L14 10V3M8 14H16"/></svg>Laboratorio</summary><div class="labMenu">
       <button data-panel="mem">Memoria</button>
       <button data-panel="reg">Registri I/O</button>
       <button data-panel="matrixLab">Matrice tasti</button>
       <button data-panel="bus">Bus</button>
       <button data-panel="cpu">CPU</button>
-    </div></details><dl id="specs" hidden></dl></nav></div>
-    <details id="systems"><summary>Cambia sistema o apri un altro emulatore</summary>
+    </div></details><dl id="specs" hidden></dl><a class="manual" href="https://github.com/Alexander291938937/Flo-EMU/blob/main/docs/guida.md" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Guida</a></nav>
+  </header>
+  <main>
+    <div class="topbar"><h1 id="modelName">Olivetti Prodest PC128</h1><button id="update" hidden>Aggiorna</button>
+</div>
+    <details id="systems"><summary><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 8H20L16 4M21 16H4L8 20"/></svg>Cambia sistema</summary>
 <div class="modelActions"><select id="pickModel" aria-label="Modello di computer"></select><button id="switchModel">Apri qui</button><a id="newModel" target="_blank" rel="noopener">Nuova scheda ↗</a></div>
 <p id="modelHelp"></p></details>
 <noscript>Attiva JavaScript per esplorare l’atlante.</noscript>
     <section id="video" aria-label="Laboratorio video">
       <article id="monitor">
-        <div class="viewSwitch" role="group" aria-label="Aspetto dello schermo"><span>Schermo</span><button id="flatView">Piatto</button><button id="vintageView">Vintage</button></div>
+        <div class="viewSwitch" role="group" aria-label="Aspetto dello schermo"><span class="badge"><span id="running"></span><span id="frameNo" hidden></span></span><button id="flatView">Piatto</button><button id="vintageView">Vintage</button></div>
         <div class="shell">
           <div id="tube" tabindex="0" aria-label="Monitor PC128. Digita qui. F11 o doppio clic per lo schermo intero.">
             <canvas id="gpu" aria-label="Schermo PC128 WebGL2"></canvas>
@@ -548,7 +783,7 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
             <button id="leaveCinema" hidden>Esci · Esc</button>
           </div>
         </div>
-        <div class="mediaBar"><button id="openTape">Apri cassetta <small>K7 / WAV</small></button><button id="floppyLink">Floppy <small>FD / SAP</small></button><button id="recorderLink">Registratore <small>Play / Stop</small></button></div><div id="dock">
+        <div id="dock">
           <div id="modes" role="group" aria-label="Comandi sullo schermo">
             <button data-mode="joy">Joystick</button><button data-mode="keys">Tastiera</button><button data-mode="off" aria-label="Nascondi comandi">Nascondi</button>
           </div>
@@ -562,41 +797,79 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
           </div>
         </div>
         <div class="transport">
-          <div class="readout"><span id="running"></span><span id="frameNo" hidden></span></div>
+
           <button id="playback" title="Metti in pausa o riprendi l’emulazione">Pausa</button>
-          
+
           <button id="enableAudio" aria-pressed="false">Attiva audio</button>
-          <button id="cinema">Schermo intero</button>
+          <button class="padToggle" data-input="keys" aria-controls="keys"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M2 5H22V19H2ZM6 9H6.5M10 9H10.5M14 9H14.5M18 9H18.5M6 12H6.5M10 12H10.5M14 12H14.5M18 12H18.5M8 15H16"/></svg>Tastiera</button><button class="padToggle" data-input="joy" aria-controls="joy"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M7 6H17Q21 6 22 17Q22 21 18 18L15 15H9L6 18Q2 21 2 17Q3 6 7 6ZM6 10H10M8 8V12M15 11H15.2M18 9H18.2"/></svg>Joystick</button><button id="cinema" title="Schermo intero (F11)" aria-label="Schermo intero">Schermo intero</button>
         </div>
       </article>
       <aside id="videoPanel">
-        <div class="caption"><h2>Pannello di controllo</h2><small id="rendererName" hidden></small></div>
+        <small id="rendererName" hidden></small>
         <div class="studioTools">
-          <div class="choices" id="rack">
-            <button data-rack="chips" aria-pressed="true">Avvio</button>
-            <button data-rack="display" aria-pressed="false">Video</button>
-            <button data-rack="sound" aria-pressed="false">Volume</button>
-          </div>
+<div id="tabs" role="group" aria-label="Pannello di controllo"><button data-tab="chips" data-rack="chips" aria-controls="chips" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M5 5H19V19H5ZM9 9H15V15H9ZM9 2V5M15 2V5M9 19V22M15 19V22M2 9H5M2 15H5M19 9H22M19 15H22"/></svg>Avvio</button><button data-tab="media" aria-controls="media" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M2 5H22V19H2ZM8 14H16M8 10A2 2 0 1 0 8 14A2 2 0 1 0 8 10M16 10A2 2 0 1 0 16 14A2 2 0 1 0 16 10M6 19L7 17H17L18 19"/></svg>Supporti</button><button data-tab="states" aria-controls="states" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 11A9 9 0 1 1 5 18M3 5V11H9M12 7V12L16 14"/></svg>Stati</button><button data-tab="preferences" aria-controls="preferences" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 6H7M11 6H21M3 12H14M18 12H21M3 18H7M11 18H21M7 4H11V8H7ZM14 10H18V14H14ZM7 16H11V20H7Z"/></svg>Opzioni</button></div>
           <div id="chips">
             <h3 id="chipTitle">Avvio in corso</h3>
-            <div id="setup"><p id="romIntro"></p><ol><li><a id="romSource" target="_blank" rel="noopener noreferrer">Scarica lo ZIP da DCMOTO ↗</a></li><li>Estrai <b id="romFile"></b> e aprilo qui.</li></ol></div>
+            <div id="setup"><p id="romIntro"></p><ol><li><a id="romSource" target="_blank" rel="noopener noreferrer">Scarica lo ZIP da DCMOTO ↗</a></li><li>Estrai <b id="romFile"></b> dallo ZIP.</li></ol></div>
 <button id="loadSystem">Apri ROM del PC128</button>
 <div id="startOptions" hidden><div class="pair"><button id="basic128">Avvia BASIC 128</button><button id="basic1">Avvia BASIC 1.0</button></div><button id="power" disabled>Riavvia PC128</button></div>
 <p id="chipInfo"></p>
 <button id="homebrew">Prova la demo senza ROM</button>
-<details id="mediaOptions"><summary>Gestisci ROM e cartucce</summary>
+<button id="cartLink">Gestisci ROM e cartucce</button><details id="mediaOptions" open><summary>ROM, cartucce e BigRom</summary>
 <label for="kind">Tipo di file</label>
             <select id="kind"><option value="firmware">Sistema · 64 KiB o 2 × 32 KiB</option><option value="cart">Cartuccia standard</option><option value="flash">BigRom · flash</option><option value="cpu">BigRom · ordine CPU</option></select>
             <input id="chipFile" type="file" multiple hidden accept=".state,.txt,.rom,.bin,.iw01,.iw02,.m5,.m7,.bigrom">
             <button id="drop">Scegli o trascina i file</button>
             <div id="confirmBox" hidden><p id="pending"></p><div class="flex"><button id="accept">Usa comunque</button><button id="decline">Annulla</button></div></div>
-            <button id="eject" disabled>Rimuovi dalla memoria locale</button></details>
+            <button id="eject" disabled>Rimuovi ROM di sistema</button></details>
             <details><summary>Diagnostica e dati locali</summary>
               <p id="romDetails"></p>
               <div class="flex"><button id="diag">Avvia diagnostica</button><button id="exportDiag">Scarica ROM test</button></div>
             </details>
           </div>
-          <div id="sound" hidden>
+          <div id="workspace">
+<div id="media" hidden><div class="subnav"><button data-media="tapeControls">Cassetta</button><button data-media="diskOptions">Floppy</button><button data-media="cartControls">ROM / BigRom</button></div>
+<div id="tapeControls"><div id="deck">
+
+            <div class="panelTitle"><h2>Registratore</h2><b id="tapeTime">00:00</b></div>
+            <button id="cassette" aria-label="Apri o trascina una cassetta K7 o WAV">
+              <strong id="tapeName">Apri cassetta K7 o WAV</strong><span class="reels"><i></i><i></i></span>
+            </button>
+            <input id="tapeFile" hidden type="file" accept=".k7,.k5,.wav">
+            <div class="flex"><button id="tapeBack" aria-label="Riavvolgi il nastro" title="Riavvolgi dall’inizio">⏮ Riavvolgi</button><button id="tapePlay">▶ Play</button><button id="tapeStop">■ Stop</button><button id="tapeRecord">● Registra</button></div>
+            <div class="flex"><button id="tryTape">Prova nastro</button><button id="k7">Esporta K7</button><button id="unloadTape" aria-label="Espelli nastro">⏏</button></div>
+            <label>Modalità di Play <select id="boot"><option value="auto">Automatico · BIN o BASIC</option><option value="fast">Avvio rapido BIN</option><option value="slow">Nastro per 3 s, poi avvio BIN</option><option value="basic">Invia comando BASIC</option><option value="manual">Manuale · solo nastro</option></select></label>
+            <details><summary>Comandi BASIC e registrazione</summary>
+              <label>Comando BASIC <input id="command" maxlength="80" value='RUN"CASS:"'></label>
+              <p>Per SAVE o SAVEM premi Rec prima del comando, poi Stop. Solo blocchi MO standard.</p>
+            </details>
+            <p id="tapeInfo" role="status">Nastro dimostrativo incluso · Spettro</p>
+          </div></div><details class="diskInfo" id="diskOptions"><summary>Floppy disk · FD / SAP</summary><div id="drive">
+<div id="cdHelp"><p>Per il lettore serve anche <b>cd90-640.rom</b>. <a href="https://dcmoto.pages-perso.free.fr/emulateur/rom/cd90-640-rom.zip" target="_blank" rel="noopener noreferrer">Scarica lo ZIP da DCMOTO ↗</a>, estrailo e apri il file ROM.</p><button id="loadCD">Apri cd90-640.rom</button><input id="cdFile" type="file" hidden accept=".rom,.bin"></div>
+<p id="cdStatus" role="status"></p><button id="forgetCD" hidden>Rimuovi controller</button>
+              <div class="panelTitle"><h2>Floppy disk</h2><b>CD90-640</b></div>
+              <input id="diskFile" type="file" accept=".fd,.sap" hidden>
+              <button id="insertDisk">Inserisci o trascina FD / SAP</button>
+              <p id="diskName">Lettore vuoto</p>
+              <div class="flex"><button id="newDisk">Nuovo</button><button id="diskDir" disabled>Elenca file</button><button id="diskSave" disabled>Esporta FD</button><button id="diskOut" aria-label="Espelli floppy" title="Espelli floppy" disabled>⏏</button></div>
+              <label><input id="diskLock" type="checkbox" checked disabled> Proteggi da scrittura</label>
+              <p id="diskStatus">L’inserimento avvia BASIC 128. Esporta il disco per conservare le modifiche.</p></div></details><div id="cartControls" hidden><h3>ROM e cartucce</h3><p>Seleziona il tipo di file prima di caricare una ROM di sistema o una cartuccia.</p></div></div>
+<div id="states" hidden><h3>Stato della sessione</h3><p>Salva una copia nel browser per riprendere da qui.</p><div class="strip flex">
+          <button id="back">↶ Indietro di 1 s</button><button id="save">Salva stato</button><button id="restore">Ripristina stato</button>
+          </div><h3>File .state</h3><div class="strip flex" id="stateTools">
+          <button id="import">Apri .state</button><button id="export">Esporta .state</button>
+          <button id="secureExport">Esporta con password</button>
+<dialog id="statePass"><form id="passForm">
+<strong id="passTitle"></strong>
+<p id="passHelp"></p>
+<label>Password <input id="pass1" type="password" required autocomplete="off"></label>
+<label id="repeatPass">Ripeti password <input id="pass2" type="password" autocomplete="off"></label>
+<p id="passError" role="alert"></p>
+<button type="button" id="cancelPass">Annulla</button> <button type="submit" id="okPass">Continua</button>
+</form></dialog><input type="file" id="stateFile" accept=".state,.txt" hidden>
+          <small id="stateMessage" role="status">Trascina un file .state di Flo-EMU sulla pagina. Mantieni la stessa ROM. I nuovi salvataggi includono il nastro.</small>
+          </div></div>
+<div id="preferences" hidden><div class="subnav"><button data-option="display">Video</button><button data-option="sound">Audio</button><button data-option="inputs">Comandi</button></div><div id="sound" hidden>
             <h3>Altoparlante</h3>
             <p>La demo Tramonto suona una melodia a 6 bit. La scena Raster è silenziosa.</p>
             <label>Volume <input type="range" min="0" max="100" value="34" id="volume"></label>
@@ -631,30 +904,7 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
         </fieldset>
         <p id="videoNote"></p>
           </div>
-          <p id="notice" role="status">Demo · Tramonto</p>
-        </div>
-      </aside>
-      <article id="workspace">
-        <div class="strip flex">
-          <button id="back">↶ Indietro di 1 s</button><button id="save">Salva stato</button><button id="restore">Ripristina stato</button>
-          </div><div class="strip flex" id="stateTools">
-          <button id="import">Apri .state</button><button id="export">Esporta .state</button>
-          <button id="secureExport">Esporta con password</button>
-<dialog id="statePass"><form id="passForm">
-<strong id="passTitle"></strong>
-<p id="passHelp"></p>
-<label>Password <input id="pass1" type="password" required autocomplete="off"></label>
-<label id="repeatPass">Ripeti password <input id="pass2" type="password" autocomplete="off"></label>
-<p id="passError" role="alert"></p>
-<button type="button" id="cancelPass">Annulla</button> <button type="submit" id="okPass">Continua</button>
-</form></dialog><input type="file" id="stateFile" accept=".state,.txt" hidden>
-          <small id="stateMessage" role="status">Trascina un file .state di Flo-EMU sulla pagina. Mantieni la stessa ROM. I nuovi salvataggi includono il nastro.</small>
-          </div><details id="extras"><summary>File, catture e strumenti avanzati</summary><div class="strip flex">
-          <button id="png">Foto PNG</button><button id="movie">Registra video</button><button id="gif">Registra GIF</button><button id="nextFrame">Avanza di un fotogramma</button><button id="tools">Debug · F12</button>
-        </div>
-        <div id="timeline" class="flex"><label for="travel">Riavvolgi</label><input type="range" id="travel" min="0" max="0" value="0"><output id="seconds" for="travel">0 s</output></div>
-        </details><div id="debug" hidden></div>
-        <div class="workbench">
+          <div id="inputs" hidden><div class="workbench">
           <div>
             <details id="keyboardSettings"><summary>Impostazioni tastiera</summary><label>Disposizione <select id="mapping" aria-label="Mappatura tastiera"><option value="pc">PC128 · lettere dirette</option><option value="sym">Simbolica</option><option value="pos">Posizionale</option></select></label>
             <label>Risposta dei tasti <select id="response"><option value="auto">Automatica</option><option value="text">Scrittura BASIC</option><option value="game">Gioco immediato</option></select></label><p class="keyHelp">Usa la tastiera del computer oppure premi Tastiera sotto lo schermo. Shift scrive in minuscolo.</p></details>
@@ -674,33 +924,16 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
               <p id="padInfo"></p>
             </details>
           </div>
-          <div id="deck">
-            <details class="diskInfo" id="diskOptions"><summary>Floppy disk · FD / SAP</summary><div id="drive">
-<div id="cdHelp"><p>Per il lettore serve anche <b>cd90-640.rom</b>. <a href="https://dcmoto.pages-perso.free.fr/emulateur/rom/cd90-640-rom.zip" target="_blank" rel="noopener noreferrer">Scarica lo ZIP da DCMOTO ↗</a>, estrailo e apri il file ROM.</p><button id="loadCD">Apri cd90-640.rom</button><input id="cdFile" type="file" hidden accept=".rom,.bin"></div>
-<p id="cdStatus" role="status"></p><button id="forgetCD" hidden>Rimuovi controller</button>
-              <div class="panelTitle"><h2>Floppy disk</h2><b>CD90-640</b></div>
-              <input id="diskFile" type="file" accept=".fd,.sap" hidden>
-              <button id="insertDisk">Inserisci o trascina FD / SAP</button>
-              <p id="diskName">Lettore vuoto</p>
-              <div class="flex"><button id="newDisk">Nuovo</button><button id="diskDir" disabled>Elenca file</button><button id="diskSave" disabled>Esporta FD</button><button id="diskOut" aria-label="Espelli floppy" title="Espelli floppy" disabled>⏏</button></div>
-              <label><input id="diskLock" type="checkbox" checked disabled> Proteggi da scrittura</label>
-              <p id="diskStatus">L’inserimento avvia BASIC 128. Esporta il disco per conservare le modifiche.</p></div></details>
-            <div class="panelTitle"><h2>Registratore</h2><b id="tapeTime">00:00</b></div>
-            <button id="cassette" aria-label="Apri o trascina una cassetta K7 o WAV">
-              <strong id="tapeName">Inserisci K7 o WAV</strong><span class="reels"><i></i><i></i></span>
-            </button>
-            <input id="tapeFile" hidden type="file" accept=".k7,.k5,.wav">
-            <div class="flex"><button id="tapeBack" aria-label="Riavvolgi il nastro" title="Riavvolgi dall’inizio">⏮ Riavvolgi</button><button id="tapePlay">▶ Play</button><button id="tapeStop">■ Stop</button><button id="tapeRecord">● Registra</button></div>
-            <div class="flex"><button id="tryTape">Prova nastro</button><button id="k7">Esporta K7</button><button id="unloadTape" aria-label="Espelli nastro">⏏</button></div>
-            <label>Modalità di Play <select id="boot"><option value="auto">Automatico · BIN o BASIC</option><option value="fast">Avvio rapido BIN</option><option value="slow">Nastro per 3 s, poi avvio BIN</option><option value="basic">Invia comando BASIC</option><option value="manual">Manuale · solo nastro</option></select></label>
-            <details><summary>Comandi BASIC e registrazione</summary>
-              <label>Comando BASIC <input id="command" maxlength="80" value='RUN"CASS:"'></label>
-              <p>Per SAVE o SAVEM premi Rec prima del comando, poi Stop. Solo blocchi MO standard.</p>
-            </details>
-            <p id="tapeInfo" role="status">Nastro dimostrativo incluso · Spettro</p>
-          </div>
+          </div></div><details id="extras"><summary>Catture e debug</summary><div class="strip flex">
+          <button id="png">Foto PNG</button><button id="movie">Registra video</button><button id="gif">Registra GIF</button><button id="nextFrame">Avanza di un fotogramma</button><button id="tools">Debug · F12</button>
         </div>
-      </article>
+        <div id="timeline" class="flex"><label for="travel">Riavvolgi</label><input type="range" id="travel" min="0" max="0" value="0"><output id="seconds" for="travel">0 s</output></div>
+        </details></div></div>
+<p id="notice" role="status">Demo · Tramonto</p><div class="mediaBar"><button id="openTape" title="Apri una cassetta K7, K5 o WAV"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 18V5H10L12 8H21V11M3 19L6 11H22L19 19Z"/></svg>Apri nastro <small>K7 / WAV</small></button><button id="floppyLink"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 3H18L21 6V21H3ZM7 3V10H16V3M7 21V14H17V21M13 6V7"/></svg>Floppy <small>FD / SAP</small></button><button id="recorderLink"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M2 5H22V19H2ZM8 14H16M8 10A2 2 0 1 0 8 14A2 2 0 1 0 8 10M16 10A2 2 0 1 0 16 14A2 2 0 1 0 16 10M6 19L7 17H17L18 19"/></svg>Registratore <small>Play / Stop</small></button></div>
+        </div>
+      </aside>
+      <div id="debugArea"><div id="debug" hidden></div>
+        </div>
     </section>
     <section id="mem" aria-label="Mappa della memoria" hidden>
       <article>
@@ -804,5 +1037,62 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
     <footer><span>Flo-EMU Web &nbsp; / &nbsp; beta</span><span>Modello di riferimento · In attesa di verifica su hardware reale</span></footer>
   </main>
 
+
+<script>
+(()=>{
+const id=k=>document.getElementById(k);
+const panel=id("videoPanel"), mobile=()=>matchMedia("(max-width:800px)").matches;
+function choose(key,value){
+ for(const button of panel.querySelectorAll("[data-"+key+"]")){
+  const selected=button.dataset[key]===value;
+  button.setAttribute("aria-pressed",selected);
+  id(button.dataset[key]).hidden=!selected;
+ }
+}
+function go(tab,focus=false){
+ choose("tab",tab);
+ panel.querySelector(".mediaBar").hidden=tab!=="chips";
+ if(focus && mobile()) panel.scrollIntoView({block:"start"});
+}
+function medium(name,focus=false){
+ go("media",focus);
+ choose("media",name);
+ if(name==="diskOptions")id(name).open=true;
+ if(name==="cartControls"){
+
+   id("mediaOptions").open=true;
+ }
+}
+for(const button of panel.querySelectorAll("[data-tab]"))button.addEventListener("click",e=>go(button.dataset.tab,e.isTrusted));
+for(const button of panel.querySelectorAll("[data-option]"))button.onclick=()=>choose("option",button.dataset.option);
+for(const button of panel.querySelectorAll("[data-media]"))button.onclick=()=>medium(button.dataset.media);
+id("cartControls").append(id("mediaOptions"));
+const cartLink=id("cartLink");
+cartLink.onclick=()=>medium("cartControls",true);
+id("floppyLink").addEventListener("click",()=>medium("diskOptions",true),true);
+id("recorderLink").addEventListener("click",()=>medium("tapeControls",true),true);
+id("tapeFile").addEventListener("change",()=>{if(id("tapeFile").files.length)medium("tapeControls",true)},true);
+id("systems").addEventListener("toggle",()=>id("systems").querySelector("summary").setAttribute("aria-expanded",id("systems").open));
+document.addEventListener("click",e=>{if(!id("systems").contains(e.target))id("systems").open=false});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")id("systems").open=id("labs").open=false});
+go("chips");
+choose("media","tapeControls");
+choose("option","display");
+window.showMedium=medium;
+window.showStart=()=>go("chips");
+
+const buttons=document.querySelectorAll(".padToggle");
+function sync(){
+ for(const button of buttons)button.setAttribute("aria-pressed",id("dock").dataset.mode===button.dataset.input);
+}
+for(const button of buttons)button.onclick=()=>{
+ const next=button.getAttribute("aria-pressed")==="true"?"off":button.dataset.input;
+ document.querySelector('#modes [data-mode="'+next+'"]').click();
+ if(next!=="off"&&mobile())id("dock").scrollIntoView({block:"nearest"});
+};
+new MutationObserver(sync).observe(id("dock"),{attributes:true,attributeFilter:["data-mode"]});
+sync();
+})();
+</script>
 </body>
 </html>
