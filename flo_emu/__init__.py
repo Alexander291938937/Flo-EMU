@@ -9,7 +9,7 @@ from .bus import Bus
 from .profiles import PROFILES, CONTACTS
 from .cpu import Cpu6809
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 ROM_SHA256 = "73bd613fe171d6486a1a0ae50d526a643c0201a904081d215cd4646876a0e038"
 
 

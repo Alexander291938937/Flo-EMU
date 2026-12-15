@@ -1,5 +1,12 @@
 # Versioni di Flo-EMU
 
+## 0.3.1 · Console desktop
+
+- Finestra Python ridimensionabile con le schede Avvio, Supporti, Stati e Opzioni.
+- Demo Tramonto con la stessa grafica del sito e modalità Vintage iniziale quando è disponibile Pillow.
+- Accesso diretto a joystick, tastiera e laboratori. F10 apre tutti i menu.
+- Apertura guidata dei nastri e indicatore del tempo di lettura.
+
 ## 0.3.0 · Desktop e supporti PC128
 
 - Finestra Tkinter, uscita RGB, tastiera e controllo dei fotogrammi.

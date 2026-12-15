@@ -1,6 +1,7 @@
 """Programma 6809 della demo, sincronizzato con il periodo video."""
 
 from .bus import FRAME
+from functools import lru_cache
 
 
 def setup(bus, cpu):
@@ -51,45 +52,30 @@ def setup(bus, cpu):
 
     # Paesaggio a 16 colori nelle due pagine alternate dal programma demo.
     colors = (
-        0x211,
-        0x423,
-        0x536,
-        0x659,
-        0x86C,
-        0xA7E,
-        0xB9F,
-        0xCEF,
-        0x222,
-        0x432,
-        0x653,
-        0x984,
-        0xBA7,
-        0xED9,
-        0xFFD,
-        0xFFF,
+        274,
+        549,
+        1078,
+        1880,
+        2904,
+        3960,
+        4007,
+        4056,
+        4092,
+        257,
+        291,
+        582,
+        872,
+        1451,
+        2541,
+        4078,
     )
     for i, c in enumerate(colors):
-        bus.palette[2 * i : 2 * i + 2] = c.to_bytes(2, "little")
-    for frame in range(2):
-        for y in range(200):
-            for x in range(160):
-                color = min(6, y // 15)
-                if (x - 82) ** 2 + ((y - 86) * 0.6) ** 2 < 21**2:
-                    color = 7
-                ridge = abs(x - 80) // 2 + abs((x % 31) - 15)
-                if y > 119 - ridge:
-                    color = 2
-                if y > 126 - abs(x - 76) // 2 - abs((x % 21) - 10):
-                    color = 0
-                if y >= 123:
-                    ripple = (y * 43 + x // 4 + frame * 7) % 17
-                    color = 9 + (200 - y) // 19
-                    if abs(x - 82) < (y - 108) // 5 + ripple and ripple < 8:
-                        color = 7 if ripple < 4 else 6
-                pos = (
-                    (2 + frame) * 16384 + y * 40 + x // 4 + (8192 if x % 4 >= 2 else 0)
-                )
-                bus.ram[pos] |= color << (4 if x % 2 == 0 else 0)
+        bus.palette[i * 2 : i * 2 + 2] = bytes([(c & 240) | (c >> 8), c & 15])
+    if bus.demo_mode == 123:
+        for frame in range(2):
+            for plane, data in enumerate(sunset(frame)):
+                start = (2 + frame) * 16384 + plane * 8192
+                bus.ram[start : start + 8000] = data
 
     bus.mode = bus.demo_mode
     if bus.mode != 123:
@@ -99,3 +85,149 @@ def setup(bus, cpu):
                     offset = page * 16384 + 40 * y + x
                     bus.ram[offset] = (x * 7 + y + page * 8) & 255
                     bus.ram[offset + 8192] = ((x // 3) << 4) | (y // 14)
+
+
+def noise(x, y):
+    v = ((x + 185) * 1664525) ^ ((y + 83) * 335447)
+    v = ((v ^ (v >> 12)) * 73244475) & 0xFFFFFFFF
+    return (v ^ (v >> 16)) & 255
+
+
+def ridge(x, heights):
+    i, k = divmod(x, 8)
+    return (heights[i] * (8 - k) + heights[i + 1] * k) // 8
+
+
+@lru_cache(maxsize=2)
+def sunset(frame):
+    """Tramonto della versione web in due piani da 8 KiB."""
+    pixels = bytearray(32000)
+
+    def pine(cx, base, h, color):
+        for j in range(h):
+            y = base - h + j
+            if not 0 <= y < 200:
+                continue
+            w = 0 if j * 10 > h * 9 else j * (13 - (j * 24 // h & 3)) // 100
+            for x in range(max(0, cx - w), min(160, cx + w + 1)):
+                if x != cx and abs(x - cx) == w and noise(x, y) < 70:
+                    continue
+                pixels[y * 160 + x] = color
+
+    for x in range(160):
+        far = (
+            ridge(
+                x,
+                [
+                    74,
+                    66,
+                    79,
+                    72,
+                    49,
+                    63,
+                    76,
+                    71,
+                    82,
+                    92,
+                    95,
+                    89,
+                    84,
+                    71,
+                    65,
+                    56,
+                    70,
+                    53,
+                    66,
+                    74,
+                    78,
+                ],
+            )
+            + noise(x, 11) % 4
+            - 2
+        )
+        near = (
+            ridge(
+                x,
+                [
+                    67,
+                    78,
+                    79,
+                    91,
+                    85,
+                    80,
+                    89,
+                    98,
+                    105,
+                    110,
+                    111,
+                    102,
+                    96,
+                    98,
+                    92,
+                    82,
+                    72,
+                    79,
+                    83,
+                    75,
+                    74,
+                ],
+            )
+            + noise(x, 22) % 3
+        )
+        shore = int(114 - abs(x - 80) * 0.26) + noise(x, 0) % 5
+        dx = abs(x - 81)
+        for y in range(200):
+            t = y - 114
+            if t >= 0:
+                wave = noise((x + (noise(frame, y) & 7)) >> 2, y + frame)
+                color = 13 if t < 17 else 12 if t < 38 else 11 if t < 60 else 10
+                if wave < 45 and t > 5:
+                    color -= 1
+                if dx < 10 + noise(y, frame) % 17 - t // 9 and wave < 196:
+                    color = 7 if t < 20 else 6 if t < 48 else 5
+                elif wave > 231:
+                    color = 14 if t < 55 else 12
+                if dx > 47 - t * 0.08 + noise(y, 7) % 8 and t < 21:
+                    color = 10
+                if dx > 77 - t * 0.56 + noise(y, 5) % 4:
+                    color = 9
+            elif y >= shore:
+                color = 10
+            elif y >= near:
+                color = 11 if 92 < x < 118 or 32 < x < 53 else 1
+            elif y >= far:
+                color = 3 if x % 16 < 8 else 2
+                if far < 71 and y - far < 4 + noise(x, 6) % 10:
+                    color += 2
+            elif 4 * dx**2 + (y - 79) ** 2 <= 1521:
+                color = 8 if y < 60 else 7 if y < 72 else 6 if y < 84 else 5
+                if y > 69 and y % 6 < (3 if y > 88 else 2 if y > 79 else 1):
+                    color = 4
+            else:
+                level = y + (2 if (x ^ y) & 1 else -1)
+                color = 1 + sum(level >= cut for cut in (14, 30, 46, 62, 77, 94))
+                if y < 43 and noise(x, y) < 3:
+                    color = 14 if noise(x + frame, y) < 128 else 15
+                    if 1 < y < 36 and 2 < x < 157 and noise(x, y) == 0:
+                        pixels[y * 160 + x - 1] = pixels[(y - 1) * 160 + x] = 3
+            pixels[y * 160 + x] = color
+        if shore < 107:
+            pine(x, shore + 4, 5 + noise(x, 2) % 10, 10)
+    for tree in [
+        (4, 158, 130),
+        (14, 158, 101),
+        (22, 166, 83),
+        (30, 177, 54),
+        (141, 173, 92),
+        (153, 167, 134),
+        (132, 177, 57),
+        (159, 169, 94),
+        (7, 188, 119),
+        (40, 197, 47),
+        (121, 199, 53),
+    ]:
+        pine(*tree, 9)
+    return tuple(
+        bytes((a << 4) | b for a, b in zip(pixels[k::4], pixels[k + 1 :: 4]))
+        for k in (0, 2)
+    )

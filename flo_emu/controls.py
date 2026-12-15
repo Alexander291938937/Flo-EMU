@@ -38,7 +38,7 @@ class DesktopTools:
             [
                 (
                     "Nuova finestra",
-                    lambda: subprocess.Popen([sys.executable, "-m", "flo_emu"]),
+                    self.new_window,
                 ),
                 ("Ricorda percorso ROM", self.remember),
                 ("Dimentica ROM", lambda: self.bookmark.unlink(missing_ok=True)),
@@ -100,6 +100,7 @@ class DesktopTools:
         if not getattr(self, "rom_paths", None) or len(self.rom_paths) != 1:
             raise ValueError("Apri prima una ROM da un singolo file")
         self.bookmark.write_text(str(self.rom_paths[0]), encoding="utf8")
+        self.console.announce("Percorso ROM memorizzato")
 
     def demo(self, mode):
         if self.replace(None):
@@ -140,10 +141,12 @@ class DesktopTools:
             temp = path.with_suffix(".tmp")
             self.pc.save_state(temp)
             temp.replace(path)
+            self.console.announce("Stato salvato sul computer")
         else:
             if not path.exists():
                 raise ValueError("Nessuno stato locale per questa configurazione")
             self.pc.load_state(path)
+            self.console.announce("Stato locale ripristinato")
             self.cancel_input()
 
     def back(self, frames=5):
@@ -184,7 +187,8 @@ class DesktopTools:
 
     def settings(self):
         win = tk.Toplevel(self.root)
-        win.title("Video, audio e gamepad")
+        win.title("Flo-EMU | Video, audio e gamepad")
+        win.configure(background="#eeede6", padx=14, pady=10)
         for idx, (title, maximum) in enumerate(
             zip(
                 (
@@ -210,6 +214,11 @@ class DesktopTools:
                 from_=int(idx == 9),
                 to=maximum,
                 length=250,
+                bg="#eeede6",
+                fg="#232b27",
+                troughcolor="#c5ccbf",
+                highlightthickness=0,
+                activebackground="#bcf6cb",
             ).grid(row=idx, column=1)
         ttk.Button(win, text="Applica", command=lambda: self.action(win.destroy)).grid(
             row=10, column=1, pady=8
@@ -235,19 +244,65 @@ class DesktopTools:
             return
         win = self.keyboard_window = tk.Toplevel(self.root)
         win.title("Tastiera | " + PROFILES[self.pc.model]["short"])
-        joy = ttk.Frame(win)
-        joy.pack(pady=5)
-        for text, button in zip(
-            ("Sinistra", "Su", "Giu", "Destra", "Fuoco", "B"),
-            ("left", "up", "down", "right", "fire", "second"),
-        ):
-            key = ttk.Button(joy, text=text)
-            key.pack(side="left")
+        ttk.Button(win, text="Joystick", command=self.joystick_window).pack(pady=5)
+        labs.matrix(win, self.pc.model, self.pc.key)
+
+    def new_window(self):
+        subprocess.Popen([sys.executable, "-m", "flo_emu"])
+
+    def joystick_window(self):
+        if getattr(self, "joystick_win", None) and self.joystick_win.winfo_exists():
+            self.joystick_win.lift()
+            return
+        win = self.joystick_win = tk.Toplevel(self.root)
+        win.title("Flo-EMU | Joystick")
+        win.configure(bg="#242c29")
+        tk.Label(
+            win,
+            text="Joystick   /   Porta 1",
+            font=("Segoe UI", 14, "bold"),
+            bg="#242c29",
+            fg="#bcf6cb",
+        ).pack(anchor="w", padx=20, pady=14)
+        joy = tk.Frame(win, bg="#242c29")
+        joy.pack(padx=18, pady=4)
+        for text, button, row, col in [
+            ("Su", "up", 0, 1),
+            ("Sinistra", "left", 1, 0),
+            ("Destra", "right", 1, 2),
+            ("Gi\u00f9", "down", 2, 1),
+            ("A", "fire", 1, 5),
+            ("B", "second", 1, 4),
+        ]:
+            key = tk.Button(
+                joy,
+                text=text,
+                width=8,
+                height=2,
+                relief="flat",
+                font=("Segoe UI", 10, "bold"),
+                fg="#232b27",
+                bg="#bcf6cb" if col > 3 else "#faf9f2",
+            )
+            key.grid(row=row, column=col, padx=(18 if col == 4 else 3, 3), pady=3)
             key.bind(
                 "<ButtonPress-1>", lambda e, b=button: self.pc.joystick(**{b: True})
             )
             key.bind("<ButtonRelease-1>", lambda e: self.pc.joystick())
-        labs.matrix(win, self.pc.model, self.pc.key)
+        tk.Checkbutton(
+            win,
+            variable=self.joy,
+            command=self.clear_keys,
+            text="Usa frecce, Spazio e Ctrl sul monitor",
+            bg="#242c29",
+            fg="#faf9f2",
+            selectcolor="#36413c",
+            activebackground="#242c29",
+            activeforeground="#bcf6cb",
+        ).pack(pady=14)
+        win.bind(
+            "<FocusOut>", lambda e: self.pc.joystick() if not self.pc._closed else None
+        )
 
     def mapping(self, char):
         char = {" ": "Spazio", "\n": "Invio"}.get(char, char.upper())
@@ -312,11 +367,19 @@ class DesktopTools:
     def debug(self):
         self.running = False
         win = tk.Toplevel(self.root)
-        win.title("Debug Motorola 6809")
+        win.title("Flo-EMU | Debug Motorola 6809")
+        win.configure(background="#eeede6", padx=12, pady=12)
         addr = tk.StringVar(value="3000")
         value = tk.StringVar(value="00")
         regs = tk.StringVar()
-        ttk.Label(win, textvariable=regs, font=("Consolas", 11), padding=14).pack()
+        ttk.Label(
+            win,
+            textvariable=regs,
+            font=("Consolas", 11),
+            background="#242c29",
+            foreground="#bcf6cb",
+            padding=14,
+        ).pack(fill="x")
         bar = ttk.Frame(win)
         bar.pack(pady=10)
 

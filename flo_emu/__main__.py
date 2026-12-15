@@ -37,53 +37,11 @@ class Desktop(DesktopTools):
         self.title = tk.StringVar()
         self.status = tk.StringVar()
         root.title("Flo-EMU | Florenzi Emulator " + __version__)
-        root.configure(bg="#182421")
-        root.resizable(False, False)
-        bar = tk.Frame(root, bg="#182421")
-        bar.pack(fill="x", padx=16, pady=12)
-        tk.Label(
-            bar,
-            text="///  Flo-EMU",
-            font=("Segoe UI", 17, "bold"),
-            fg="#b8f5cb",
-            bg="#182421",
-        ).pack(side="left")
-        tk.Label(
-            bar,
-            textvariable=self.title,
-            font=("Segoe UI", 10),
-            fg="#ddd9cd",
-            bg="#182421",
-        ).pack(side="right")
-        self.screen = tk.Label(root, bg="black", borderwidth=0)
-        self.screen.pack(padx=16)
-        actions = tk.Frame(root, bg="#182421")
-        actions.pack(fill="x", padx=16, pady=12)
+        self.tape_name = ""
+        from .console import Console
 
-        def button(title, func):
-            widget = ttk.Button(actions, text=title, command=lambda: self.action(func))
-            widget.pack(side="left", padx=2)
-            return widget
-
-        button("Apri ROM", self.open_rom)
-        button("BASIC 128", self.basic)
-        self.pause = button("Pausa", self.toggle)
-        button("Un frame", self.single)
-        button("Reset", self.restart)
-        button("Apri stato", self.restore)
-        button("Salva stato", self.save)
-        tk.Label(
-            root,
-            textvariable=self.status,
-            font=("Consolas", 10),
-            anchor="w",
-            bg="#101916",
-            fg="#b8f5cb",
-            padx=16,
-            pady=8,
-        ).pack(fill="x")
         self.joy = tk.BooleanVar(value=True)
-        menus = tk.Menu(root)
+        menus = tk.Menu(root, tearoff=False)
 
         def menu(title, items):
             group = tk.Menu(menus, tearoff=False)
@@ -98,7 +56,7 @@ class Desktop(DesktopTools):
             [
                 ("Apri ROM di sistema", self.open_rom),
                 ("Demo", lambda: self.replace(None)),
-                ("Espelli supporti e riavvia", lambda: self.pc.eject()),
+                ("Espelli supporti e riavvia", self.eject),
                 ("Esci", self.close),
             ],
         )
@@ -156,12 +114,18 @@ class Desktop(DesktopTools):
         controls.add_command(label="Schermo intero (F11)", command=self.fullscreen)
         root.bind("<F11>", self.fullscreen)
         self.setup_tools(menus)
-        root.config(menu=menus)
+        try:
+            from PIL import ImageTk
+        except ImportError:
+            pass
+        else:
+            self.fx.set(True)
+        self.console = Console(self, menus)
         root.bind("<KeyPress>", self.press)
         root.bind("<KeyRelease>", self.release)
         root.bind("<FocusOut>", lambda event: self.clear_keys())
         root.protocol("WM_DELETE_WINDOW", self.close)
-        self.screen.bind("<Button-1>", lambda event: root.focus_set())
+
         self.draw()
         root.after(10, self.tick)
 
@@ -182,7 +146,9 @@ class Desktop(DesktopTools):
             self.image.write(path, format="png")
 
     def fullscreen(self, event=None):
-        self.root.attributes("-fullscreen", not self.root.attributes("-fullscreen"))
+        self.console.full = not self.console.full
+        self.root.attributes("-fullscreen", self.console.full)
+        self.console.render()
         return "break"
 
     def update_joystick(self):
@@ -198,6 +164,9 @@ class Desktop(DesktopTools):
             )
 
     def press(self, event):
+        if self.console.focus >= 0 and event.keysym in ("space", "Return", "KP_Enter"):
+            self.console.invoke(self.console.focus)
+            return "break"
         if self.busy or event.keycode in self.held:
             return
         key = event.keysym.lower() if len(event.keysym) == 1 else event.keysym
@@ -249,7 +218,8 @@ class Desktop(DesktopTools):
         try:
             func()
             if not self.pc._closed and self.root.winfo_exists():
-                self.root.focus_set()
+                if self.root.focus_get() is None:
+                    self.root.focus_set()
                 self.draw()
         except (OSError, ValueError, RuntimeError, EmulatorError) as exc:
             messagebox.showerror("Flo-EMU", str(exc), parent=self.root)
@@ -325,6 +295,7 @@ class Desktop(DesktopTools):
         pc = PC128(path)
         self.pc.close()
         self.pc = pc
+        self.tape_name = ""
         self.cancel_input()
         if self.keyboard_window and self.keyboard_window.winfo_exists():
             self.keyboard_window.destroy()
@@ -361,7 +332,15 @@ class Desktop(DesktopTools):
     def k7(self, direct):
         path = self.choose("Cassetta", "*.k7 *.k5 *.wav")
         if path:
+            if direct is None:
+                direct = messagebox.askyesnocancel(
+                    "Apri nastro",
+                    "Avvia subito il programma BIN?\nScegli No per inserire il nastro e usare Play o BASIC.",
+                )
+                if direct is None:
+                    return
             self.pc.load_k7(path, direct=direct)
+            self.tape_name = Path(path).name
             self.cancel_input()
             self.source = Path(path).name
             self.running = True
@@ -378,7 +357,17 @@ class Desktop(DesktopTools):
             self.source = Path(path).name
             self.running = True
 
+    def eject(self):
+        self.pc.eject()
+        self.cancel_input()
+        self.tape_name = ""
+        self.source = PROFILES[self.pc.model]["short"] if self.pc._rom else "Demo"
+
     def disk(self):
+        if not self.pc._rom:
+            self.open_rom()
+            if not self.pc._rom:
+                return
         controller = self.choose("Controller cd90-640.rom", "*.rom")
         if not controller:
             return
@@ -399,6 +388,7 @@ class Desktop(DesktopTools):
         )
         if path:
             self.pc.export_fd(path)
+            self.console.announce("Floppy esportato")
 
     def save(self, secure=False):
         password = None
@@ -417,6 +407,7 @@ class Desktop(DesktopTools):
         )
         if path:
             self.pc.save_state(path, password=password)
+            self.console.announce("File .state esportato")
 
     def restore(self):
         path = self.choose("Stato", "*.state *.state.txt")
@@ -429,6 +420,8 @@ class Desktop(DesktopTools):
                 if password is None:
                     return
         self.pc.load_state(path, password=password)
+        self.console.announce("Stato ripristinato")
+        self.tape_name = ""
         self.cancel_input()
         self.source = Path(path).name
         self.running = True
@@ -444,11 +437,11 @@ class Desktop(DesktopTools):
             self.image = tk.PhotoImage(data=data, format="PPM")
         else:
             self.image = tk.PhotoImage(data=data, format="PPM").zoom(1, 2)
-        self.screen.configure(image=self.image)
-        self.pause.configure(text="Pausa" if self.running else "Riprendi")
+        self.frame_size = (640, 400 if self.fx.get() else 200)
+        self.frame = data.split(b"\n", 3)[3]
         regs = self.pc.registers()
         self.status.set(
-            f"{self.source[:28]:28}   PC ${regs['pc']:04X}   Frame {regs['frames']}   {regs['cycles']} cicli"
+            f"{self.source[:28]}   PC ${regs['pc']:04X}   Frame {regs['frames']}   {regs['cycles']} cicli"
         )
         bus = self.pc._bus
         flags = (
@@ -462,6 +455,7 @@ class Desktop(DesktopTools):
             )
         )
         self.status.set(self.status.get() + flags)
+        self.console.render()
         self.last = perf_counter()
 
     def tick(self):
@@ -478,6 +472,7 @@ class Desktop(DesktopTools):
                 self.running = False
                 self.draw()
                 self.status.set(str(exc))
+                self.console.render()
         self.root.after(
             max(1, 20 - int((perf_counter() - start) * 1000)) if self.running else 50,
             self.tick,

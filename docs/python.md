@@ -1,23 +1,38 @@
 # Flo-EMU per Python
 
-[Scarica Flo-EMU](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.3.0) · [API](#api) · [Guida browser](guida.md)
+[Scarica Flo-EMU](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.3.1) · [API](#api) · [Guida browser](guida.md)
 
 ## Aprire la finestra
 
 1. Installa Python 3.10 o successivo con Tkinter. Verifica la disponibilità con `python -m tkinter`. Su Linux può servire il pacchetto di sistema `python3-tk`.
-2. Scarica **Flo-EMU-Desktop-0.3.0.zip** dalla release ed estrai la cartella intera. Su Windows apri **Flo-EMU.pyw** con un doppio clic. Da terminale, nella cartella estratta, esegui `python -m flo_emu`.
-3. Compare una demo animata a 16 colori. **Pausa** e **Un frame** permettono di fermarla e avanzare di un fotogramma. In basso leggi PC, fotogrammi e cicli.
+2. Scarica **Flo-EMU-Desktop-0.3.1.zip** dalla release ed estrai la cartella intera. Su Windows apri **Flo-EMU.pyw** con un doppio clic. Da terminale, nella cartella estratta, esegui `python -m flo_emu`.
+3. Compare una demo animata a 16 colori. **Pausa** e **Opzioni → Un fotogramma** permettono di fermarla e avanzare di un fotogramma. In basso leggi PC, fotogrammi e cicli.
 4. Scegli **Apri ROM** e seleziona il file estratto `pc128.rom` da 65.536 byte. Premi **BASIC 128** per riavviare e selezionare automaticamente il BASIC. Attendi il prompt prima di usare la tastiera.
 5. Fai clic sul monitor e prova `PRINT 21+21`, seguito da Invio. Il risultato atteso è 42. Usa Shift per i simboli della matrice PC128. Home corrisponde a BASIC, Esc a RAZ e Backspace a EFF.
 
-Il pulsante **Reset** riavvia la macchina. **Sistema → Espelli supporti e riavvia** rimuove anche i supporti. Per cambiare ROM usa **Apri ROM**. **Strumenti → Ricorda percorso ROM** salva il percorso di un singolo file in `~/.flo-emu-rom`. **Dimentica ROM** cancella il riferimento.
+Il pulsante **Riavvia PC128** riavvia la macchina. **Supporti → ROM / BigRom → Espelli supporti e riavvia** rimuove anche i supporti. Per cambiare ROM usa **Cambia sistema**. **Avvio → Ricorda ROM** salva il percorso di un singolo file in `~/.flo-emu-rom`. **Dimentica ROM** cancella il riferimento.
+
+## La console desktop
+
+La finestra si adatta alle dimensioni dello schermo. Premi **Tab** o **Maiusc+Tab** per spostarti tra i pulsanti, poi **Invio** per attivare il comando. Un clic sul monitor restituisce la tastiera al computer emulato.
+
+| Scheda | Operazioni |
+| --- | --- |
+| Avvio | Carica una ROM, scegli il BASIC oppure esplora le scene della demo. |
+| Supporti | Premi sulla cassetta per aprire un nastro. Seleziona Floppy per i dischi o ROM / BigRom per le cartucce. |
+| Stati | Salva sul computer, torna indietro o esporta un file trasferibile. |
+| Opzioni | Regola video, audio e comandi. Cattura foto e video o apri il debugger. |
+
+**Altri comandi** o **F10** apre i menu completi. I riferimenti ai menu Sistema, Cassetta, Cartuccia, Floppy, Stato, Controlli, Strumenti, Audio e video e Demo nella guida indicano questo elenco. **Cambia sistema** permette anche di aprire una seconda finestra. **Guida** apre la documentazione online nel browser.
+
+Con Pillow installato il monitor parte in modalità **Vintage**. Usa **Piatto** per disattivare il filtro. Senza Pillow la finestra parte in modalità piatta. Sotto il monitor trovi pausa, audio, tastiera, joystick e schermo intero. Premi **F11** per entrare e **Esc** per uscire.
 
 ## Installare la libreria
 
 Per usare Flo-EMU nei tuoi progetti, installa il wheel o usa `python -m pip install .` dalla radice dei sorgenti. Poi puoi avviare la finestra con `python -m flo_emu` anche da un'altra cartella. Per gli script basta la libreria standard. L'interfaccia importa Tkinter solo all'avvio della finestra.
 
 ```sh
-python -m pip install https://github.com/Alexander291938937/Flo-EMU/releases/download/v0.3.0/flo_emu-0.3.0-py3-none-any.whl
+python -m pip install https://github.com/Alexander291938937/Flo-EMU/releases/download/v0.3.1/flo_emu-0.3.1-py3-none-any.whl
 python -m flo_emu
 ```
 
@@ -55,7 +70,7 @@ with PC128("pc128.rom") as pc:
 
 Usa la ROM PC128 da 64 KiB riconosciuta da Flo-EMU. L’avvio diretto sostituisce la sessione con un BIN compatibile su nastro MO. Per i nastri dati usa `pc.load_k7(percorso)` e `pc.play()` quando il programma è pronto a leggere. Il tempo emulato avanza solo chiamando le funzioni di esecuzione o di accesso al bus.
 
-Nel menu **Cassetta** scegli **Avvia BIN da K7** per il caricamento rapido. Attendi che il firmware completi l'avvio. Per i nastri dati scegli **Inserisci K7** e poi **Play** quando il programma chiede la lettura. Usa **Stop** e **Riavvolgi** per tornare all'inizio.
+Usa **Avvio → Apri nastro**. Scegli **Sì** per avviare subito un BIN oppure **No** per montare la cassetta. Nel menu **Cassetta** scegli **Avvia BIN da K7** per il caricamento rapido. Attendi che il firmware completi l'avvio. Per i nastri dati scegli **Inserisci K7 / WAV** e poi **Play** quando il programma chiede la lettura. Usa **Stop** e **Riavvolgi** per tornare all'inizio.
 
 ## Cartucce e BigRom
 
@@ -82,8 +97,8 @@ Il selettore usa l'indirizzo di scrittura da $FFE0 a $FFFF per scegliere il banc
 
 ## Floppy FD e SAP
 
-1. Apri **pc128.rom**, poi **Floppy → Apri FD / SAP**. Seleziona prima `cd90-640.rom` da 1.984 byte, poi l'immagine del disco.
-2. Scegli se consentire scritture nella copia in memoria. Premi **BASIC 128**, attendi il prompt e digita `DIR` seguito da Invio.
+1. Apri **pc128.rom**, poi **Supporti → Floppy → Apri floppy FD / SAP**. Seleziona prima `cd90-640.rom` da 1.984 byte, poi l'immagine del disco.
+2. Scegli se consentire scritture nella copia in memoria. Attendi il prompt di BASIC 128 e digita `DIR` seguito da Invio.
 3. Per conservare le modifiche scegli **Floppy → Esporta FD** e salva una nuova copia. Rimonta quella copia per riprendere uno stato associato al disco modificato.
 
 Sono previsti FD da 160, 320, 640 e 1280 KiB e SAP standard a doppia densità da 40 o 80 tracce. Il controller gestisce le operazioni a settori del monitor DKCO. Programmi che controllano direttamente l'hardware del lettore possono risultare incompatibili.
@@ -101,7 +116,7 @@ Caricare un disco sostituisce la cartuccia e viceversa. `pc.disk_dirty` indica s
 
 ## Salvataggi .state
 
-Scegli **Salva stato** o **Apri stato**. Per trasferire una sessione tra Python e browser usa lo stesso modello PC128, la stessa ROM e gli stessi file di cartuccia o floppy. I nuovi stati includono la cassetta. Gli stati precedenti possono richiedere il montaggio dello stesso nastro. Per uno stato della demo apri prima la demo.
+Nella scheda **Stati**, **Salva stato** e **Ripristina stato** usano la memoria locale. Scegli **Esporta .state** o **Apri .state** per selezionare un file. Per trasferire una sessione tra Python e browser usa lo stesso modello PC128, la stessa ROM e gli stessi file di cartuccia o floppy. I nuovi stati includono la cassetta. Gli stati precedenti possono richiedere il montaggio dello stesso nastro. Per uno stato della demo apri prima la demo.
 
 ```python
 from flo_emu import PC128
@@ -185,7 +200,7 @@ In **Strumenti**, il salvataggio rapido dura fino alla chiusura della finestra. 
 
 **F12** mette in pausa la macchina. Digita un indirizzo esadecimale e scegli **Leggi** per vedere la memoria. **Scrivi** modifica un byte sul bus. **Passo** esegue un'istruzione. **Fino a PC** cerca l'indirizzo indicato entro 100.000 passi. Premi **Riprendi** nella finestra principale per continuare.
 
-**Strumenti → Laboratori** contiene cinque schede. Cerca un indirizzo nella mappa della memoria, esamina i registri I/O e scegli un tasto per vedere riga e colonna. Nel laboratorio Bus confronta Leggi e Ispeziona sulla palette, poi cambia banco BigRom. Nel laboratorio CPU seleziona Somma e avanza con Passo fino a vedere il risultato a $2100. Queste prove usano macchine separate dalla sessione principale.
+**Laboratorio** contiene cinque schede. Cerca un indirizzo nella mappa della memoria, esamina i registri I/O e scegli un tasto per vedere riga e colonna. Nel laboratorio Bus confronta Leggi e Ispeziona sulla palette, poi cambia banco BigRom. Nel laboratorio CPU seleziona Somma e avanza con Passo fino a vedere il risultato a $2100. Queste prove usano macchine separate dalla sessione principale.
 
 ## Limiti della beta
 
