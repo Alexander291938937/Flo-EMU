@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nH6bJ2rpYBAivUSGZaPLrHhIySuJW1kyBPg0S9KG3Wo=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9B9erIFe16J2V2Rxxjam24JqCDPQRAf1B2JvzTkH79Q=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23d6d2c4'/%3E%3Cpath d='M4 25L10 7M12 25L18 7M20 25L26 7' stroke='%23ab351e' stroke-width='5'/%3E%3C/svg%3E">
   
   <meta name="theme-color" content="#242b28">
@@ -241,7 +241,7 @@ const cryptState=async(data,encrypt)=>{
 const openState=async files=>{
  try{
 
-  const states=files.filter(f=>/[.]state$/i.test(f.name))
+  const states=files.filter(f=>/[.]state(?:[.]txt)?$/i.test(f.name))
   if(states.length>1)throw Error("Hai selezionato più salvataggi. Aprine uno alla volta.")
   const file=states[0]
   if(!file)throw Error("Seleziona un salvataggio con estensione .state.")
@@ -260,19 +260,19 @@ En("import","stateFile",openState)
 document.addEventListener("dragover",ev=>{if(ev.dataTransfer?.types.includes("Files"))ev.preventDefault()})
 document.addEventListener("drop",ev=>{
  const files=Array.from(ev.dataTransfer?.files??[])
- if(!files.some(f=>/[.]state$/i.test(f.name)))return
+ if(!files.some(f=>/[.]state(?:[.]txt)?$/i.test(f.name)))return
  ev.preventDefault();ev.stopPropagation()
  document.querySelectorAll(".hot").forEach(el=>el.classList.remove("hot"))
  openState(files)
 },true)
 J("chipFile").addEventListener("change",ev=>{
  const files=Array.from(ev.target.files)
- if(files.some(f=>/[.]state$/i.test(f.name))){ev.stopImmediatePropagation();ev.target.value="";openState(files)}
+ if(files.some(f=>/[.]state(?:[.]txt)?$/i.test(f.name))){ev.stopImmediatePropagation();ev.target.value="";openState(files)}
 },true)
 const exportFile=async secure=>{
  try{
  const name=profile.short+"-"+new Date().toISOString().slice(0,19).replace(/:/g,"-")+".state"
- const bytes=await this.snapshot();W(name,secure?await cryptState(bytes,true):bytes)
+ const bytes=await this.snapshot();W(name,new Blob([secure?await cryptState(bytes,true):bytes],{type:"application/octet-stream"}))
  reportState((secure?"File cifrato ":"Esportato ")+name+" · ROM escluse"+(this.tapeFile?" · cassetta inclusa":"")+"")
  }catch(err){reportState(err.message)}
 };
@@ -579,7 +579,7 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
 <details id="mediaOptions"><summary>Gestisci ROM e cartucce</summary>
 <label for="kind">Tipo di file</label>
             <select id="kind"><option value="firmware">Sistema · 64 KiB o 2 × 32 KiB</option><option value="cart">Cartuccia standard</option><option value="flash">BigRom · flash</option><option value="cpu">BigRom · ordine CPU</option></select>
-            <input id="chipFile" type="file" multiple hidden accept=".state,.rom,.bin,.iw01,.iw02,.m5,.m7,.bigrom">
+            <input id="chipFile" type="file" multiple hidden accept=".state,.txt,.rom,.bin,.iw01,.iw02,.m5,.m7,.bigrom">
             <button id="drop">Scegli o trascina i file</button>
             <div id="confirmBox" hidden><p id="pending"></p><div class="flex"><button id="accept">Usa comunque</button><button id="decline">Annulla</button></div></div>
             <button id="eject" disabled>Rimuovi dalla memoria locale</button></details>
@@ -639,7 +639,7 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
 <label id="repeatPass">Ripeti password <input id="pass2" type="password" autocomplete="off"></label>
 <p id="passError" role="alert"></p>
 <button type="button" id="cancelPass">Annulla</button> <button type="submit" id="okPass">Continua</button>
-</form></dialog><input type="file" id="stateFile" accept=".state" hidden>
+</form></dialog><input type="file" id="stateFile" accept=".state,.txt" hidden>
           <small id="stateMessage" role="status">Trascina un file .state di Florenzi sulla pagina. Mantieni la stessa ROM. I nuovi salvataggi includono il nastro.</small>
           </div><details id="extras"><summary>File, catture e strumenti avanzati</summary><div class="strip flex">
           <button id="png">Foto PNG</button><button id="movie">Registra video</button><button id="gif">Registra GIF</button><button id="nextFrame">Avanza di un fotogramma</button><button id="tools">Debug · F12</button>
