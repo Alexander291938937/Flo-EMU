@@ -1,4 +1,4 @@
-[← Florenzi 128](../README.md) · [Apri l’emulatore](https://alexander291938937.github.io/Florenzi-128-PC128-Studio/)
+[← Flo-EMU](../README.md) · [Apri l’emulatore](https://alexander291938937.github.io/Flo-EMU/)
 
 # Guida all’uso
 
@@ -57,7 +57,7 @@ I profili del gruppo **DCMOTO per Windows** aprono sessioni esterne al browser. 
 2. Apri l’avviatore, verifica il modello e seleziona **Scegli DCMOTO e avvia**.
 3. Indica l’eseguibile sul PC e conferma il riavvio richiesto da DCMOTO.
 
-L’avviatore usa una copia temporanea dell’eseguibile. Salva i tuoi file fuori dalla cartella temporanea. Gli stati di Florenzi 128 e quelli nativi di DCMOTO hanno formati diversi.
+L’avviatore usa una copia temporanea dell’eseguibile. Salva i tuoi file fuori dalla cartella temporanea. Gli stati di Flo-EMU e quelli nativi di DCMOTO hanno formati diversi.
 
 ## Risoluzione dei problemi
 
@@ -70,4 +70,4 @@ L’avviatore usa una copia temporanea dell’eseguibile. Salva i tuoi file fuor
 | Il browser ha aggiunto `.txt` | Il lettore riconosce anche `.state.txt` se il contenuto binario originale è intatto. |
 | Manca l’audio | Premi **Attiva audio** e verifica il volume nel pannello di controllo. |
 
-Se il problema persiste, [apri una segnalazione](https://github.com/Alexander291938937/Florenzi-128-PC128-Studio/issues/new/choose) indicando i passaggi per riprodurlo.
+Se il problema persiste, [apri una segnalazione](https://github.com/Alexander291938937/Flo-EMU/issues/new/choose) indicando i passaggi per riprodurlo.

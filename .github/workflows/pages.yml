@@ -1,4 +1,4 @@
-name: Pubblica Florenzi 128 beta
+name: Pubblica Flo-EMU beta
 on:
   push:
     branches: [main]
@@ -26,10 +26,14 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Prepara la versione browser
+        run: |
+          mkdir public
+          cp index.html public/
       - name: Carica sito
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: public
       - name: Pubblica sito
         id: deployment
         uses: actions/deploy-pages@v4

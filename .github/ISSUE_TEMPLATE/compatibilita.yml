@@ -9,6 +9,7 @@ body:
     attributes:
       label: Sistema
       options:
+        - Flo-EMU Python
         - Olivetti Prodest PC128
         - Thomson MO6
         - Thomson MO5NR

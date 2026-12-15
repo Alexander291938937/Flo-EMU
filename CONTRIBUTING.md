@@ -1,12 +1,16 @@
-# Come contribuire a Florenzi 128
+# Come contribuire a Flo-EMU
 
 ## Segnalare un problema
 
-Cerca prima tra le [segnalazioni aperte](https://github.com/Alexander291938937/Florenzi-128-PC128-Studio/issues). Se non trovi lo stesso problema, descrivi una sequenza breve che lo riproduca partendo da una nuova scheda.
+Cerca prima tra le [segnalazioni aperte](https://github.com/Alexander291938937/Flo-EMU/issues). Se non trovi lo stesso problema, descrivi una sequenza breve che lo riproduca partendo da una nuova scheda.
 
 Indica il modello, il browser, il sistema operativo e se usi GitHub Pages o una copia locale. Per un problema di caricamento aggiungi formato, dimensione del file e modalità di avvio. Riporta il messaggio di errore esatto. Non pubblicare password, ROM o stati di memoria.
 
-## Provare una modifica
+## Motore Python
+
+Dalla radice esegui `python -m pip install .` e poi `python examples/somma.py`. Il risultato atteso è 42. Descrivi il programma usato e indica i valori attesi di PC, cicli e registri.
+
+## Versione web
 
 La copia pubblica contiene il file HTML già pronto. Apri `index.html` in un browser recente oppure esegui dalla radice del repository, con Python 3 installato, il comando seguente.
 
