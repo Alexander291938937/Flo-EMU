@@ -44,6 +44,10 @@ Il menu **Cambia sistema o apri un altro emulatore** consente di aprire un secon
 
 La compatibilità è in beta e varia in base alla ROM, al supporto e al programma. La [guida](docs/guida.md) spiega come ripristinare una sessione, gestire i file e riconoscere gli errori più comuni.
 
+## Florenzi 128 per Python
+
+La [libreria Python](python/README.md) consente di controllare il PC128 da script, caricare cassette K7, eseguire istruzioni 6809 e ispezionare memoria e registri. Usa il motore della versione web tramite Node.js. Per iniziare prova [il programma di esempio](python/examples/somma.py) senza ROM.
+
 ## Codice e contributi
 
 La versione web è contenuta in [index.html](index.html). Per provarla localmente basta un browser recente. Il [workflow di GitHub Pages](.github/workflows/pages.yml) pubblica le modifiche apportate a `main`.
