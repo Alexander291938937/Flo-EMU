@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9VdPDQ4eh09Jwdh4wXsyh3OXGEcZNrAB1VvR+LfacsE=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-O4iy7kEzlbDyYZawpuaVYNx+H7EltiUumBrFT2TxWUI='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nH6bJ2rpYBAivUSGZaPLrHhIySuJW1kyBPg0S9KG3Wo=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23d6d2c4'/%3E%3Cpath d='M4 25L10 7M12 25L18 7M20 25L26 7' stroke='%23ab351e' stroke-width='5'/%3E%3C/svg%3E">
   
   <meta name="theme-color" content="#242b28">
@@ -203,11 +203,55 @@ Chiamate stimate `+this.calls.map(e=>G(e)).join(` → `);let s=[];for(let e=0;e<
 `);let c=parseInt(q(`offset`).value,16)||0,l=[];for(let e=0;e<4;e++){let e=G(c&65535)+`  `;for(let t=0;t<8;t++)e+=G(this.byte(c++),2)+` `;l.push(e)}q(`bytes`).textContent=l.join(`
 `),q(`ioLive`).replaceChildren();for(let e of Object.keys(f)){let t=document.createElement(`p`),r=n.peek(f[e]);t.textContent=G(f[e])+` · `+r.toString(2).padStart(8,`0`)+` · `+yn[e][0]+` · `+yn[e][1],q(`ioLive`).append(t)}let u=q(`planesView`).getContext(`2d`),d=u.createImageData(640,200),p=q(`planeView`).value;for(let e=0;e<200;e++){let t=4*((10+e)*704+32);if(p===`Composito`)d.data.set(r.pixels.subarray(t,t+2560),e*2560);else for(let t=0;t<640;t++){let r=n.ram[n.gate.videoPage*16384+(p===`Forma`?0:8192)+e*40+(t>>4)],i=(e*640+t)*4;d.data.fill(r&128>>(t>>1&7)?255:24,i,i+3),d.data[i+3]=255}}u.putImageData(d,0,0),q(`swatches`).querySelectorAll(`i`).forEach((e,t)=>{let r=n.gate.colors[t];e.style.backgroundColor=`#`+G(r,3).split(``).reverse().join(``)});let m=q(`raster`).getContext(`2d`);m.fillStyle=`#19251e`,m.fillRect(0,0,312,55),m.fillStyle=`#baf9c7`,this.lines.forEach((e,t)=>{e&&m.fillRect(t,55,1,-Math.min(54,e*10))}),q(`counts`).textContent=this.lines.reduce((e,t)=>e+t,0)+` scritture · riga `+n.gate.line+` · ciclo `+n.gate.column}}}));w();var J=e=>document.getElementById(e),Y=e=>{J(`notice`).textContent=e},Tn=e=>Y(e instanceof Error?e.message:String(e)),X=e=>{J(`tapeInfo`).textContent=e};function Z(e,t){J(e).onclick=async()=>{try{await t()}catch(e){Tn(e)}}}function En(e,t,n){let r=e=>{e?.length&&n(Array.from(e)).catch(Tn)};Z(e,()=>J(t).click()),J(t).onchange=()=>{r(J(t).files),J(t).value=``},J(e).ondragover=t=>{t.preventDefault(),J(e).classList.add(`hot`)},J(e).ondragleave=()=>J(e).classList.remove(`hot`),J(e).ondrop=t=>{t.preventDefault(),J(e).classList.remove(`hot`),r(t.dataTransfer?.files??null)}}var Dn=class{run;refresh;machine=new wt(h.bitmap16);audio=new jt;capture=new Qt(Y);input=new Vt(Y);store=new an;pending;localHashes=new Set(profile.hashes);controller;waitingTape=false;firmware;cart;tapeFile;floppy;diskName=``;diskHash=``;mediaRevision=0;tapeHash=``;askedInstantLoad;program=`demo.123`;delay=0;loader=``;debugger;dragging=!1;revision=0;get screen(){return this.machine.screen}get bus(){return this.machine.bus}get key(){if(this.machine.disk?.dirty)throw Error(`Esporta e ricarica il disco modificato prima di usare gli stati.`);return this.program+`.`+this.tapeHash+(this.machine.disk?`.`+this.diskHash:``)}get audioClock(){return J(`sync`).value===`audio`&&this.audio.enabled}get format(){return Number(J(`videoMode`).value)}constructor(e,t){this.run=e,this.refresh=t;for(let e of document.querySelectorAll(`[data-rack]`))e.onclick=()=>{for(let t of document.querySelectorAll(`[data-rack]`))J(t.dataset.rack).hidden=e!==t,t.setAttribute(`aria-pressed`,String(e===t))};En(`drop`,`chipFile`,async e=>{this.revision++,J(`confirmBox`).hidden=!0,this.pending=void 0;let t;try{t=await rn(e,J("kind").value)}catch(err){const other=Object.values(profiles).find(p=>String(err).includes(p.title));if(other){pick.value=Object.keys(profiles).find(k=>profiles[k]===other);updateModelLink();J("systems").open=true;J("modelHelp").textContent="La ROM selezionata è per "+other.title+". Apri il modello e scegli di nuovo il file.";J("systems").scrollIntoView({block:"nearest"})}throw err}t.known?await this.install(t):(J("mediaOptions").open=true,this.pending=t,J(`pending`).textContent=`ROM non riconosciuta · `+t.name+(t.hint?` · Coppia compatibile con `+t.hint:``)+` · SHA-256 `+t.hash,J(`confirmBox`).hidden=!1)}),Z(`accept`,async()=>{this.pending&&await this.install(this.pending)}),Z(`decline`,()=>{this.pending=void 0,J(`confirmBox`).hidden=!0}),Z("loadSystem",()=>{J("kind").value="firmware";J("chipFile").click()}),Z(`power`,()=>this.boot()),Z(`diag`,async()=>this.boot(await nn(`Test`,kt(),`firmware`),!0)),Z(`exportDiag`,()=>W(`Studio-test.rom`,kt())),Z(`eject`,async()=>{let e=J(`kind`).value===`firmware`?`firmware`:`cart`;this.revision++,e===`firmware`?this.firmware=void 0:this.cart=void 0,this.chips(),this.demo(),await this.store.put(e,null),Y(`Immagine rimossa dallo slot locale.`)}),Z(`homebrew`,()=>this.demo()),Z(`enableAudio`,async()=>{let e=J(`enableAudio`);e.disabled=!0;try{this.audio.enabled?this.audio.mute():await this.audio.start(),this.adjust(),e.setAttribute(`aria-pressed`,String(this.audio.enabled)),e.textContent=this.audio.enabled?`Disattiva audio`:`Attiva audio`,Y(this.audio.enabled?`Audio attivo · 48 kHz`:`Audio disattivato`),this.audio.enabled&&this.run(!0)}finally{e.disabled=!1}});for(let e of[`volume`,`speaker`,`hiss`])J(e).oninput=()=>this.adjust();Z(`back`,()=>this.rewind(50)),J(`travel`).oninput=()=>{this.dragging=!0,J(`seconds`).textContent=(Number(J(`travel`).value)*.019968).toFixed(2)+` s`},J(`travel`).onchange=()=>{this.dragging=!1,this.rewind(Number(J(`travel`).value))},Z(`save`,async()=>{let e=this.key;await this.store.put("state."+e,await this.snapshot()),await this.store.put("lastStateKey",e),Y(`Stato salvato in questo browser.`)}),Z(`restore`,async()=>{let e=await this.store.get(`state.`+this.key);if(!e&&!this.tapeFile&&!this.machine.disk){const last=await this.store.get("lastStateKey");if(last&&(last.startsWith("bin.ram.")||last.split(".").includes(this.firmware?.hash??"ram")))e=await this.store.get("state."+last)}if(!e)throw Error("Nessuna partita salvata per questa configurazione.");await this.restore(e,true);Y("Partita ripresa");J("stateMessage").textContent="Partita ripresa";J("tube").focus({preventScroll:true})}),
 (()=>{const reportState=msg=>{Y(msg);J("stateMessage").textContent=msg}
+
+const askPass=encrypt=>new Promise((resolve,reject)=>{
+ const dialog=J("statePass"),form=J("passForm")
+ if(dialog.open)return reject(Error("Completa prima la richiesta di password."))
+ form.reset();J("passError").textContent=""
+ J("passTitle").textContent=encrypt?"Proteggi il file .state":"Apri il salvataggio protetto"
+ J("passHelp").textContent=encrypt?"Usa almeno 8 caratteri. Senza la password non potrai recuperare il file.":"Inserisci la password usata per esportare il file."
+ J("repeatPass").hidden=!encrypt
+ J("pass2").disabled=!encrypt
+ J("pass1").minLength=encrypt?8:1
+ let result
+ form.onsubmit=event=>{
+  event.preventDefault()
+  const value=J("pass1").value
+  if(encrypt&&(value.length<8||value!==J("pass2").value)){J("passError").textContent="Controlla lunghezza e conferma della password.";return}
+  result=value;dialog.close()
+ }
+ J("cancelPass").onclick=()=>dialog.close()
+ dialog.onclose=()=>{form.reset();result?resolve(result):reject(Error("Operazione annullata."))}
+ dialog.showModal();J("pass1").focus()
+})
+const cryptState=async(data,encrypt)=>{
+ const header=encrypt?crypto.getRandomValues(new Uint8Array(35)):data.slice(0,35)
+ if(encrypt)header.set([80,67,49,50,56,69,1])
+ if(header.length!==35||header[6]!==1)throw Error("Formato cifrato incompleto o non supportato.")
+ const api=crypto.subtle,op=encrypt?"encrypt":"decrypt"
+ const material=await api.importKey("raw",new TextEncoder().encode(await askPass(encrypt)),"PBKDF2",false,["deriveKey"])
+ const key=await api.deriveKey({name:"PBKDF2",hash:"SHA-256",iterations:600000,salt:header.slice(7,23)},material,{name:"AES-GCM",length:256},false,[op])
+ const params={name:"AES-GCM",iv:header.slice(23),additionalData:header}
+ if(!encrypt){
+  try{return new Uint8Array(await api.decrypt(params,key,data.subarray(35)))}catch{throw Error("Password errata o file danneggiato.")}
+ }
+ const body=new Uint8Array(await api.encrypt(params,key,data)),result=new Uint8Array(35+body.length)
+ result.set(header);result.set(body,35);return result
+}
 const openState=async files=>{
  try{
-  const file=files[0]
-  if(files.length!==1||!file||file.size>2600000||!/[.]state$/i.test(file.name))throw Error("Scegli un solo file .state di Florenzi.")
-  await this.restore(new Uint8Array(await file.arrayBuffer()),true)
+
+  const states=files.filter(f=>/[.]state$/i.test(f.name))
+  if(states.length>1)throw Error("Hai selezionato più salvataggi. Aprine uno alla volta.")
+  const file=states[0]
+  if(!file)throw Error("Seleziona un salvataggio con estensione .state.")
+  if(!file.size)throw Error("Il file .state è vuoto.")
+  const signature=new TextDecoder().decode(await file.slice(0,6).arrayBuffer())
+  if(!["PC128E","PC128S"].includes(signature))throw Error("Formato sconosciuto. Servono file .state creati da Florenzi 128.")
+  if(file.size>2600000)throw Error("File troppo grande per questo formato .state (massimo 2,6 MB).")
+  let bytes=new Uint8Array(await file.arrayBuffer())
+  if(signature==="PC128E")bytes=await cryptState(bytes,false)
+  await this.restore(bytes,true)
   reportState(file.name+" · Partita ripresa")
   J("tube").focus({preventScroll:true})
  }catch(err){reportState(err.message)}
@@ -225,13 +269,14 @@ J("chipFile").addEventListener("change",ev=>{
  const files=Array.from(ev.target.files)
  if(files.some(f=>/[.]state$/i.test(f.name))){ev.stopImmediatePropagation();ev.target.value="";openState(files)}
 },true)
-Z("export",async()=>{
+const exportFile=async secure=>{
  try{
  const name=profile.short+"-"+new Date().toISOString().slice(0,19).replace(/:/g,"-")+".state"
- W(name,await this.snapshot())
- reportState("Esportato "+name+" · ROM escluse"+(this.tapeFile?" · cassetta inclusa":"")+"")
+ const bytes=await this.snapshot();W(name,secure?await cryptState(bytes,true):bytes)
+ reportState((secure?"File cifrato ":"Esportato ")+name+" · ROM escluse"+(this.tapeFile?" · cassetta inclusa":"")+"")
  }catch(err){reportState(err.message)}
-});
+};
+Z("export",()=>exportFile(false));Z("secureExport",()=>exportFile(true));
 })(),Z(`png`,()=>this.capture.png(this.screen.pixels)),Z(`movie`,()=>this.capture.movie(this.audio.enabled?this.audio.stream:void 0)),Z(`gif`,()=>this.capture.gif());let n=async([e])=>{if(!e||!/\.(fd|sap)$/i.test(e.name)||e.size>1310720)throw Error(`Scegli un file FD o SAP.`);let t=new Uint8Array(await e.arrayBuffer());await this.insertDisk(/\.sap$/i.test(e.name)?D(t):t,e.name)};
 
 const sendLine=()=>{
@@ -463,7 +508,7 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
 #keyboardSettings select{width:100%;margin-top:5px}
 #workspace #deck{max-width:none}
 @media(max-width:760px){#workspace .workbench{grid-template-columns:minmax(0,1fr);gap:10px}#workspace #deck{grid-row:1}#systems summary{font-size:.86rem;padding:10px}#systems{margin-bottom:10px}.modelActions>*{flex:auto;font-size:.88rem}.modelActions select{font-size:16px;flex-basis:100%}.topbar h1{font-size:1.04rem}.topbar{margin-bottom:6px}}
-#stateMessage{overflow-wrap:anywhere;flex:1 1 200px;line-height:1.45}#stateTools{flex-wrap:wrap}</style>
+#stateMessage{overflow-wrap:anywhere;flex:1 1 200px;line-height:1.45}#stateTools{flex-wrap:wrap}#statePass{border:1px solid #999;border-radius:12px;width:min(390px,90vw);padding:20px;color:#24312d}#statePass::backdrop{background:#121e23aa}#statePass label{display:block;margin:12px 0}#statePass label[hidden]{display:none}#statePass input{display:block;width:100%;padding:10px;font-size:16px}#passError{color:#982420}</style>
 </head>
 <body>
   <header>
@@ -586,7 +631,15 @@ header{height:56px}.topbar{display:flex;align-items:center;justify-content:space
           <button id="back">↶ Indietro di 1 s</button><button id="save">Salva partita</button><button id="restore">Carica partita</button>
           </div><div class="strip flex" id="stateTools">
           <button id="import">Apri .state</button><button id="export">Esporta .state</button>
-          <input type="file" id="stateFile" accept=".state" hidden>
+          <button id="secureExport">Esporta con password</button>
+<dialog id="statePass"><form id="passForm">
+<strong id="passTitle"></strong>
+<p id="passHelp"></p>
+<label>Password <input id="pass1" type="password" required autocomplete="off"></label>
+<label id="repeatPass">Ripeti password <input id="pass2" type="password" autocomplete="off"></label>
+<p id="passError" role="alert"></p>
+<button type="button" id="cancelPass">Annulla</button> <button type="submit" id="okPass">Continua</button>
+</form></dialog><input type="file" id="stateFile" accept=".state" hidden>
           <small id="stateMessage" role="status">Trascina un file .state di Florenzi sulla pagina. Mantieni la stessa ROM. I nuovi salvataggi includono il nastro.</small>
           </div><details id="extras"><summary>File, catture e strumenti avanzati</summary><div class="strip flex">
           <button id="png">Foto PNG</button><button id="movie">Registra video</button><button id="gif">Registra GIF</button><button id="nextFrame">Avanza di un fotogramma</button><button id="tools">Debug · F12</button>
