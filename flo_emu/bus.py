@@ -1,5 +1,7 @@
 """PC128 address space, keyboard matrix and frame timing."""
 
+from .output import Sound
+
 FRAME = 312 * 64
 
 
@@ -30,11 +32,19 @@ class Bus:
 
     def __init__(self, firmware):
         self.firmware = firmware
+        self.model = "pc128"
+        self.recorder = None
+        self.sound = Sound()
+        self.demo_mode = 123
+        self.cartridge = self.disk = None
+        self.tape_data = b""
+        self.direct_hash = ""
         self.ram = bytearray(128 * 1024)
         self.port_a, self.port_b, self.game_a, self.game_b = self.ports = [
             Port() for _ in range(4)
         ]
         self.keys = [0] * 9
+        self.directions = self.buttons = 255
         self.cycles = self.frames = self.phase = 0
         self.palette = bytearray(32)
         self.index = self.sys1 = self.sys2 = self.cart = self.legacy = self.page = 0
@@ -49,6 +59,10 @@ class Bus:
 
     def idle(self):
         self.cycles += 1
+        if self.sound.enabled:
+            self.sound.tick(self)
+        if self.recorder:
+            self.recorder.sample(self.cycles, self.port_a.pins & 64)
         self.phase += 1
         if self.phase == FRAME:
             self.phase = 0
@@ -70,13 +84,27 @@ class Bus:
         page = self.page & 7 if self.sys1 & 16 else 0
         return page * 16384 + (address & 0x3FFF)
 
+    @property
+    def legacy_cart(self):
+        return (
+            not self.sys1 & 64
+            and self.legacy & 4
+            and self.cartridge
+            and self.cartridge.banks == 4
+        )
+
     def cart_offset(self, address, writing=False):
         if self.sys1 & 64:
             if not self.cart & 32 or writing and not self.cart & 64:
                 return None
             bank = self.cart & 7
         else:
-            if not self.legacy & 4 or writing and not self.legacy & 8:
+            if (
+                self.legacy_cart
+                or not self.legacy & 4
+                or writing
+                and not self.legacy & 8
+            ):
                 return None
             bank = 4 | (self.legacy & 3)
         return bank * 16384 + (address & 0x3FFF)
@@ -86,13 +114,16 @@ class Bus:
             port = self.ports[(addr & 1) + (2 if addr >= 0xCC else 0)]
             if addr & 2:
                 return port.control | port.pending
-            external = 255
+            external = self.directions if addr == 0xCC else self.buttons
             if addr == 0xC0:
                 external = 0x7D | (self.signal << 7)
             elif addr == 0xC1:
                 pins = port.pins
                 row = (
-                    (pins >> 1) & 7 if (self.port_a.pins | ~self.port_a.ddr) & 8 else 8
+                    (pins >> 1) & 7
+                    if self.model == "mo5nr"
+                    or (self.port_a.pins | ~self.port_a.ddr) & 8
+                    else 8
                 )
                 external = 0 if self.keys[row] & (1 << ((pins >> 4) & 7)) else 128
             return port.read(external, effects)
@@ -153,6 +184,8 @@ class Bus:
         if address < 0xA000:
             return self.ram[self.ram_offset(address)]
         if address < 0xB000:
+            if self.disk and address < 0xA7C0:
+                return self.disk.expansion[address - 0xA000]
             if 0xA7C0 <= address <= 0xA7FF:
                 return self.port_read(address & 255, effects)
             return 255
@@ -162,6 +195,10 @@ class Bus:
         offset = self.cart_offset(address)
         if offset is not None:
             return self.ram[offset]
+        if self.legacy_cart:
+            return self.cartridge.read(address, effects, self.legacy & 3)
+        if self.cartridge and not self.sys2 & 32:
+            return self.cartridge.read(address, effects)
         if self.firmware and self.sys2 & 32:
             if self.sys2 & 16:
                 return self.firmware[0x8000 + base + address - 0xB000]
@@ -185,4 +222,14 @@ class Bus:
             offset = self.cart_offset(address, True)
             if offset is not None:
                 self.ram[offset] = value
+            elif (
+                self.cartridge
+                and self.cartridge.kind == "cart"
+                and not self.legacy_cart
+                and not self.sys2 & 32
+                and address <= 0xCFFF
+            ):
+                self.cartridge.bank = (address & 3) % self.cartridge.banks
+        elif address >= 0xFFE0 and self.cartridge and self.cartridge.kind != "cart":
+            self.cartridge.bank = address - 0xFFE0
         self.idle()

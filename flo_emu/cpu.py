@@ -146,6 +146,8 @@ class Cpu6809:
         self.vector(vector)
 
     def step(self):
+        if self.pc == 0xA004 and self.bus.disk and self.wait == "running":
+            self.bus.disk.service(self.bus, self)
         before = self.bus.cycles
         irq = self.irq or self.bus.irq
         firq = self.firq or self.bus.firq

@@ -48,3 +48,54 @@ def setup(bus, cpu):
     bus.frames = 0
     while not bus.frames:
         cpu.step()
+
+    # Paesaggio a 16 colori nelle due pagine alternate dal programma demo.
+    colors = (
+        0x211,
+        0x423,
+        0x536,
+        0x659,
+        0x86C,
+        0xA7E,
+        0xB9F,
+        0xCEF,
+        0x222,
+        0x432,
+        0x653,
+        0x984,
+        0xBA7,
+        0xED9,
+        0xFFD,
+        0xFFF,
+    )
+    for i, c in enumerate(colors):
+        bus.palette[2 * i : 2 * i + 2] = c.to_bytes(2, "little")
+    for frame in range(2):
+        for y in range(200):
+            for x in range(160):
+                color = min(6, y // 15)
+                if (x - 82) ** 2 + ((y - 86) * 0.6) ** 2 < 21**2:
+                    color = 7
+                ridge = abs(x - 80) // 2 + abs((x % 31) - 15)
+                if y > 119 - ridge:
+                    color = 2
+                if y > 126 - abs(x - 76) // 2 - abs((x % 21) - 10):
+                    color = 0
+                if y >= 123:
+                    ripple = (y * 43 + x // 4 + frame * 7) % 17
+                    color = 9 + (200 - y) // 19
+                    if abs(x - 82) < (y - 108) // 5 + ripple and ripple < 8:
+                        color = 7 if ripple < 4 else 6
+                pos = (
+                    (2 + frame) * 16384 + y * 40 + x // 4 + (8192 if x % 4 >= 2 else 0)
+                )
+                bus.ram[pos] |= color << (4 if x % 2 == 0 else 0)
+
+    bus.mode = bus.demo_mode
+    if bus.mode != 123:
+        for page in (2, 3):
+            for y in range(200):
+                for x in range(40):
+                    offset = page * 16384 + 40 * y + x
+                    bus.ram[offset] = (x * 7 + y + page * 8) & 255
+                    bus.ram[offset + 8192] = ((x // 3) << 4) | (y // 14)

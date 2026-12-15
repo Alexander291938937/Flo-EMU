@@ -1,5 +1,14 @@
 # Versioni di Flo-EMU
 
+## 0.3.0 · Desktop e supporti PC128
+
+- Finestra Tkinter, uscita RGB, tastiera e controllo dei fotogrammi.
+- Cartucce standard e BigRom, floppy FD/SAP con controller CD90-640 e uscita FD.
+- Salvataggi .state interoperabili con il PC128 web e cifratura facoltativa.
+- Laboratori, debug 6809, ingresso WAV, registratore K7, joystick e riconoscimento sperimentale MO6 e MO5NR.
+- Extra desktop per audio, gamepad, CRT, GIF, WebM e cifratura.
+- [Guida desktop e API](docs/python.md).
+
 ## 0.2.0 · Python puro
 
 - Motore PC128 in Python 3.10+ con CPU 6809E, memoria, I/O, tastiera e cassette K7.
