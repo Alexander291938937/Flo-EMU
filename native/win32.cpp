@@ -1,3 +1,4 @@
+#include "resources.h"
 #include "machine.hpp"
 #include "audio_win.hpp"
 #include "state.hpp"
@@ -28,7 +29,7 @@ namespace {
 using Clock=std::chrono::steady_clock;
 constexpr auto period=std::chrono::microseconds(19968);
 constexpr wchar_t windowClass[]=L"FloEMU.Native";
-constexpr wchar_t title[]=L"Flo-EMU 0.4.1 | Florenzi Emulator";
+constexpr wchar_t title[]=L"Flo-EMU 0.4.2 | Florenzi Emulator";
 enum Command { Demo=100, Rom, Basic128, Basic10, LoadBin, MountTape, RunTape, Play,
     Stop, Rewind, Cart, Flash, BigCpu, OpenDisk, ExportDisk, Eject, Pause,
     Fullscreen, Debug, Quit, ToggleAudio, SaveState, SaveEncrypted, LoadState, QuickSave, QuickLoad,
@@ -194,6 +195,38 @@ void launchWindows(const std::filesystem::path& path) {
         throw std::runtime_error("Impossibile avviare il programma selezionato.");
     CloseHandle(process.hThread); CloseHandle(process.hProcess);
 }
+// Il buffer GDI viene riutilizzato finché la dimensione non cambia.
+struct PaintBuffer {
+    HDC dc{};
+    HBITMAP image{};
+    HGDIOBJ original{};
+    int width{}, height{};
+    PaintBuffer()=default;
+    PaintBuffer(const PaintBuffer&)=delete;
+    PaintBuffer& operator=(const PaintBuffer&)=delete;
+    ~PaintBuffer() { reset(); }
+    void reset() {
+        if (!dc) return;
+        SelectObject(dc,original);
+        DeleteObject(image);
+        DeleteDC(dc);
+        dc=nullptr;
+    }
+    bool fit(HDC target,int w,int h) {
+        if (dc && width==w && height==h) return true;
+        const HDC next=CreateCompatibleDC(target);
+        if (!next) return false;
+        const HBITMAP bmp=CreateCompatibleBitmap(target,w,h);
+        if (!bmp) { DeleteDC(next); return false; }
+        const HGDIOBJ stock=SelectObject(next,bmp);
+        if (!stock || stock==HGDI_ERROR) {
+            DeleteObject(bmp); DeleteDC(next); return false;
+        }
+        reset();
+        dc=next; image=bmp; original=stock; width=w; height=h;
+        return true;
+    }
+};
 struct App {
     flo::Machine machine;
     flo::WaveOutput speaker;
@@ -205,7 +238,8 @@ struct App {
     flo::CrtDisplay crt;
     flo::CrtOptions crtOptions;
     std::vector<std::filesystem::path> romPaths;
-    unsigned paintCount{};
+    unsigned paintCount{}, bufferedCount{};
+    PaintBuffer paintBuffer;
     int keyboardDirections{255}, keyboardButtons{255};
     int soundVolume{45}, tapeVolume{10};
     bool crtOn{}, joystickKeys{};
@@ -249,13 +283,29 @@ struct App {
         GetClientRect(window,&r);
         const int sw=r.right, sh=r.bottom;
         if (sw>0 && sh>0) {
-            FillRect(dc,&r,static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
-            const int w=std::min(sw,sh*16/10), h=std::min(sh,sw*10/16);
-            SetStretchBltMode(dc,COLORONCOLOR);
+            const int w=std::max(1,std::min(sw,sh*16/10)), h=std::max(1,std::min(sh,sw*10/16));
+            const int x=(sw-w)/2, y=(sh-h)/2;
             const auto& shown=crtOn?crt.draw(pixels,crtOptions):pixels;
             const int height=crtOn?400:200;
             bitmap.bmiHeader.biHeight=-height;
-            StretchDIBits(dc,(sw-w)/2,(sh-h)/2,w,h,0,0,640,height,shown.data(),&bitmap,DIB_RGB_COLORS,SRCCOPY);
+            const auto black=static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH));
+            const auto draw=[&](HDC out) {
+                SetStretchBltMode(out,COLORONCOLOR);
+                const int lines=StretchDIBits(out,x,y,w,h,0,0,640,height,
+                    shown.data(),&bitmap,DIB_RGB_COLORS,SRCCOPY);
+                return lines!=0 && lines!=static_cast<int>(GDI_ERROR);
+            };
+            // Componi bande e immagine fuori schermo: la finestra riceve
+            // il fotogramma finito, senza passare da un riempimento nero.
+            if (paintBuffer.fit(dc,sw,sh) && FillRect(paintBuffer.dc,&r,black) &&
+                draw(paintBuffer.dc) && BitBlt(dc,0,0,sw,sh,paintBuffer.dc,0,0,SRCCOPY)) {
+                ++bufferedCount;
+            } else {
+                // In caso di risorse GDI esaurite, cancella solo i bordi.
+                const RECT bars[]={{0,0,sw,y},{0,y+h,sw,sh},{0,y,x,y+h},{x+w,y,sw,y+h}};
+                for(const auto& bar:bars) FillRect(dc,&bar,black);
+                draw(dc);
+            }
             ++paintCount;
         }
         EndPaint(window,&ps);
@@ -753,11 +803,15 @@ void addMenu(HMENU root,const wchar_t* label,std::initializer_list<std::pair<int
 int run(HINSTANCE instance,int show,bool smoke) {
     auto app=std::make_unique<App>();
     SetProcessDPIAware();
-    WNDCLASSW cls{};
+    WNDCLASSEXW cls{sizeof(WNDCLASSEXW)};
     cls.hInstance=instance; cls.lpszClassName=windowClass; cls.lpfnWndProc=procedure;
     cls.hCursor=LoadCursorW(nullptr,IDC_ARROW);
-    cls.hIcon=LoadIconW(nullptr,IDI_APPLICATION);
-    if (!RegisterClassW(&cls)) throw std::runtime_error("Impossibile registrare la finestra");
+    const auto icon=MAKEINTRESOURCEW(IDI_FLO_EMU);
+    cls.hIcon=LoadIconW(instance,icon);
+    cls.hIconSm=static_cast<HICON>(LoadImageW(instance,icon,IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON),GetSystemMetrics(SM_CYSMICON),LR_SHARED));
+    if (smoke && (!cls.hIcon || !cls.hIconSm)) return 8;
+    if (!RegisterClassExW(&cls)) throw std::runtime_error("Impossibile registrare la finestra");
     app->menu=CreateMenu();
     addMenu(app->menu,L"&Avvio",{{Demo,L"Demo Tramonto"},{Rom,L"Apri ROM..."},{RomPair,L"Apri due chip ROM..."},
         {Basic128,L"BASIC 128"},{Basic10,L"BASIC 1.0"},{Restart,L"Riavvia"},{LoadBin,L"Carica BIN a $3000..."},
@@ -819,11 +873,20 @@ int run(HINSTANCE instance,int show,bool smoke) {
                     flo::decodeState(app->machine,protectedState,"CI-Flo-EMU");
                     if (app->machine.cpu.pc!=pc || !flo::smokeTestDebugger(app->window) ||
                         !flo::smokeTestLabs(app->window) || !flo::testDesktopTools()) return 4;
-                    if(app->paintCount<8) return 7;
+                    if(app->paintCount<8 || app->bufferedCount<8) return 7;
+                    const auto beforeCrt=app->bufferedCount;
                     app->crtOn=true;
                     app->frame();
-                    if(app->paintCount<9 || app->bitmap.bmiHeader.biHeight!=-400) return 7;
+                    if(app->bufferedCount<=beforeCrt || app->bitmap.bmiHeader.biHeight!=-400) return 7;
                     app->crtOn=false;
+                    const auto previousWidth=app->paintBuffer.width;
+                    const auto buffered=app->bufferedCount;
+                    if (!SetWindowPos(app->window,nullptr,0,0,720,520,SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)) return 7;
+                    app->frame();
+                    RECT resized{};
+                    GetClientRect(app->window,&resized);
+                    if (app->bufferedCount<=buffered || app->paintBuffer.width==previousWidth ||
+                        app->paintBuffer.width!=resized.right || app->paintBuffer.height!=resized.bottom) return 7;
                     const bool audioOpened=app->speaker.open();
                     if (app->speaker.active()!=audioOpened) return 5;
                     if (audioOpened) app->runFrame();

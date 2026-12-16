@@ -1,5 +1,10 @@
 # Versioni di Flo-EMU
 
+## v0.4.2 · Video e icona Windows
+
+- Corretto il passaggio al nero durante il ridisegno: la finestra Windows mostra il fotogramma già composto, anche con il filtro CRT.
+- L’eseguibile e la finestra Windows usano la stessa icona del sito.
+
 ## v0.4.1 · Distribuzione solo C++ e web
 
 - Rimossi sorgenti, test e pacchetti Python dal ramo principale e dalla distribuzione corrente. I test eseguono ora codice nativo.

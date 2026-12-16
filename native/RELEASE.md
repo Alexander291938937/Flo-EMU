@@ -1,3 +1,9 @@
+## Cosa cambia nella v0.4.2
+
+- **Video Windows:** il fotogramma è composto fuori schermo e mostrato in un solo passaggio, eliminando il riempimento nero fra i ridisegni.
+- **Icona Windows:** il file `.exe` e la finestra mostrano il logo della scheda del sito.
+- **Prova consigliata:** apri la stessa ROM della v0.4.1 e confronta l’immagine a finestra ferma, con e senza filtro CRT. Se vedi ancora lampeggi, indica ROM, visualizzazione e versione di Windows.
+
 ## Scarica Flo-EMU per Windows
 
 **Flo-EMU-Windows-x64.exe** è il desktop nativo per Windows 10/11 a 64 bit: non serve installare Python, Visual Studio, un compilatore C++ o FFmpeg. Il file non è firmato digitalmente.

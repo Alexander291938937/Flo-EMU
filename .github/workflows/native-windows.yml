@@ -1,11 +1,11 @@
 name: Flo-EMU release portable Windows
 on:
   push:
-    branches: [native-release-0-4-1]
+    branches: [native-release-0-4-2]
 permissions:
   contents: read
 concurrency:
-  group: flo-emu-native-v041
+  group: flo-emu-native-v042
   cancel-in-progress: false
 
 jobs:
@@ -91,20 +91,20 @@ jobs:
           set -euo pipefail
           mkdir -p dist/full
           cp Flo-EMU-Windows-x64.exe dist/
-          cp index.html dist/Flo-EMU-Web-0.4.1.html
+          cp index.html dist/Flo-EMU-Web-0.4.2.html
           {
             cat LICENSE
             for n in native/notices/*; do printf '\n\n===== %s =====\n' "$(basename "$n")"; cat "$n"; done
           } > dist/Third-party-LICENSES.txt
-          cp dist/{Flo-EMU-Windows-x64.exe,Flo-EMU-Web-0.4.1.html,Third-party-LICENSES.txt} dist/full/
+          cp dist/{Flo-EMU-Windows-x64.exe,Flo-EMU-Web-0.4.2.html,Third-party-LICENSES.txt} dist/full/
           cp native/RELEASE.md dist/full/LEGGIMI.md
           (cd dist/full && zip -q -r ../Flo-EMU-Windows-x64-Completo.zip .)
           (cd dist && sha256sum *.exe *.html *.zip Third-party-LICENSES.txt > SHA256SUMS.txt)
-      - name: Pubblica v0.4.1 dopo i test nativi
+      - name: Pubblica v0.4.2 dopo i test nativi
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.4.1 dist/*.exe dist/*.html dist/*.zip \
+          gh release create v0.4.2 dist/*.exe dist/*.html dist/*.zip \
             dist/Third-party-LICENSES.txt dist/SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --latest --title 'Flo-EMU v0.4.1 · Distribuzione C++ e web' \
+            --target "$GITHUB_SHA" --prerelease --latest=false --title 'Flo-EMU v0.4.2 · Video e icona Windows' \
             --notes-file native/RELEASE.md
