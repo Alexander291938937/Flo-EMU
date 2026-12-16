@@ -179,8 +179,8 @@ void Machine::loadTape(const Bytes& data,bool direct) {
         }
         cpu.s=0x5fff;
         for (const auto& b:program) loadProgram(b.second,b.first);
-        cpu.pc=entry; bus.frames=0;
+        cpu.pc=entry; bus.frames=0; bus.directTape=true;
     }
-    bus.wave=std::move(wave); bus.position=0; bus.playing=false;
+    bus.wave=std::move(wave); bus.tapeData=data; bus.position=0; bus.playing=false;
 }
 }

@@ -1,5 +1,6 @@
 #include "bus.hpp"
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
@@ -15,6 +16,7 @@ void Port::write(int value) {
 }
 Cartridge::Cartridge(Bytes bytes, CartKind type) : data(std::move(bytes)), kind(type) {
     const auto size = data.size();
+    originalSize = size;
     if (kind == CartKind::standard ? (size < 33 || size > 65536 || (size > 16384 && size % 16384))
                                    : size != 524288)
         throw std::runtime_error("Dimensione della cartuccia non valida");
@@ -60,8 +62,23 @@ Disk::Disk(Bytes bytes, Bytes controller, bool write)
     side=std::min<int>(data.size(),327680);
     expansion[4]=0x39;
 }
+void AudioMixer::tick(int dac, int buzzer, int tape) {
+    samplePhase += sampleRate;
+    if (samplePhase < clockRate) return;
+    samplePhase -= clockRate;
+    const double level = dac * 0.018 + buzzer * 0.36 + tape * tapeLevel;
+    dc += (level - dc) * 0.004;
+    if (pcm.size() >= sampleRate) return;
+    const double sample = std::clamp((level - dc) * volume * 32767.0, -32768.0, 32767.0);
+    // Python round() resolves halfway cases to the even integer.
+    const auto floor = static_cast<int>(std::floor(sample));
+    const double fraction = sample - floor;
+    pcm.push_back(static_cast<std::int16_t>(floor + (fraction > 0.5 || (fraction == 0.5 && floor % 2))));
+}
 void Bus::idle() {
     ++cycles;
+    if (audio.enabled)
+        audio.tick((ports[0].pins() & 4) ? 0 : (ports[3].pins() & 63), ports[1].pins() & 1, signal);
     if (++phase == frameCycles) { phase=0; ++frames; ports[1].pending=128; }
     if (playing) {
         const auto pulse=position++ * (firmware.empty() ? 2 : 4) / 833;

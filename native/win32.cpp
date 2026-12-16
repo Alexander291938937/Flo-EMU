@@ -1,4 +1,7 @@
 #include "machine.hpp"
+#include "audio_win.hpp"
+#include "state.hpp"
+#include "debugger.hpp"
 #include <windows.h>
 #include <bcrypt.h>
 #include <commdlg.h>
@@ -10,6 +13,7 @@
 #include <fstream>
 #include <initializer_list>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -20,9 +24,92 @@ constexpr wchar_t windowClass[]=L"FloEMU.Native";
 constexpr wchar_t title[]=L"Flo-EMU | PC128 | Anteprima C++";
 enum Command { Demo=100, Rom, Basic128, Basic10, LoadBin, MountTape, RunTape, Play,
     Stop, Rewind, Cart, Flash, BigCpu, OpenDisk, ExportDisk, Eject, Pause,
-    Fullscreen, Debug, Quit };
+    Fullscreen, Debug, Quit, ToggleAudio, SaveState, SaveEncrypted, LoadState, QuickSave, QuickLoad };
+struct Password {
+    std::string utf8;
+    ~Password() { if (!utf8.empty()) SecureZeroMemory(utf8.data(),utf8.size()); }
+};
+struct PasswordRequest {
+    Password* value;
+    bool saving;
+};
+INT_PTR CALLBACK passwordProcedure(HWND dialog,UINT msg,WPARAM wp,LPARAM lp) {
+    constexpr int primary=1001, confirmation=1002;
+    auto* context=reinterpret_cast<PasswordRequest*>(GetWindowLongPtrW(dialog,DWLP_USER));
+    if (msg==WM_INITDIALOG) {
+        context=reinterpret_cast<PasswordRequest*>(lp);
+        SetWindowLongPtrW(dialog,DWLP_USER,lp);
+        SetWindowTextW(dialog,context->saving?L"Proteggi il salvataggio":L"Apri il salvataggio protetto");
+        const auto font=GetStockObject(DEFAULT_GUI_FONT);
+        auto control=[&](const wchar_t* type,const wchar_t* text,DWORD style,int x,int y,int w,int h,int id) {
+            RECT r{x,y,x+w,y+h};
+            MapDialogRect(dialog,&r);
+            HWND child=CreateWindowExW(id==primary||id==confirmation?WS_EX_CLIENTEDGE:0,type,text,
+                WS_CHILD|WS_VISIBLE|style,r.left,r.top,r.right-r.left,r.bottom-r.top,dialog,
+                reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),GetModuleHandleW(nullptr),nullptr);
+            SendMessageW(child,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);
+            return child;
+        };
+        control(L"STATIC",L"Password",0,8,7,130,12,0);
+        const auto input=control(L"EDIT",L"",WS_TABSTOP|ES_PASSWORD|ES_AUTOHSCROLL,8,20,184,15,primary);
+        SendMessageW(input,EM_SETLIMITTEXT,256,0);
+        const int y=context->saving?68:42;
+        if (context->saving) {
+            control(L"STATIC",L"Conferma password (minimo 8 caratteri)",0,8,36,184,12,0);
+            const auto confirm=control(L"EDIT",L"",WS_TABSTOP|ES_PASSWORD|ES_AUTOHSCROLL,8,49,184,15,confirmation);
+            SendMessageW(confirm,EM_SETLIMITTEXT,256,0);
+        }
+        control(L"BUTTON",L"OK",WS_TABSTOP|BS_DEFPUSHBUTTON,86,y,50,14,IDOK);
+        control(L"BUTTON",L"Annulla",WS_TABSTOP|BS_PUSHBUTTON,142,y,50,14,IDCANCEL);
+        SetFocus(input);
+        return FALSE;
+    }
+    if (!context) return FALSE;
+    if (msg==WM_CLOSE || (msg==WM_COMMAND && LOWORD(wp)==IDCANCEL)) {
+        EndDialog(dialog,IDCANCEL);
+        return TRUE;
+    }
+    if (msg==WM_COMMAND && LOWORD(wp)==IDOK) {
+        wchar_t value[257]{}, echoed[257]{};
+        const int length=GetDlgItemTextW(dialog,primary,value,257);
+        if (context->saving) GetDlgItemTextW(dialog,confirmation,echoed,257);
+        int characters=0;
+        for (int i=0;i<length;++i) if (value[i]<0xdc00 || value[i]>0xdfff) ++characters;
+        const bool good=length>0 && (!context->saving || (characters>=8 && std::wcscmp(value,echoed)==0));
+        const int needed=good?WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,value,length,nullptr,0,nullptr,nullptr):0;
+        if (needed>0) {
+            context->value->utf8.resize(needed);
+            WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,value,length,context->value->utf8.data(),needed,nullptr,nullptr);
+        }
+        SecureZeroMemory(value,sizeof value);
+        SecureZeroMemory(echoed,sizeof echoed);
+        if (needed>0) {
+            SetDlgItemTextW(dialog,primary,L"");
+            if (context->saving) SetDlgItemTextW(dialog,confirmation,L"");
+            EndDialog(dialog,IDOK);
+        } else {
+            MessageBoxW(dialog,context->saving?L"Usa almeno 8 caratteri e ripeti la stessa password.":
+                L"Inserisci la password.",L"Flo-EMU",MB_OK|MB_ICONWARNING);
+        }
+        return TRUE;
+    }
+    return FALSE;
+}
+bool requestPassword(HWND parent,Password& password,bool saving) {
+    struct alignas(DWORD) { DLGTEMPLATE header; WORD menu, cls, title; } layout{};
+    layout.header.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;
+    layout.header.cx=200;
+    layout.header.cy=saving?90:64;
+    PasswordRequest req{&password,saving};
+    const auto result=DialogBoxIndirectParamW(GetModuleHandleW(nullptr),&layout.header,parent,
+                                              passwordProcedure,reinterpret_cast<LPARAM>(&req));
+    if (result==-1) throw std::runtime_error("Impossibile aprire la finestra password.");
+    return result==IDOK;
+}
 struct App {
     flo::Machine machine;
+    flo::WaveOutput speaker;
+    flo::Bytes quickState;
     std::vector<std::uint32_t> pixels=std::vector<std::uint32_t>(640*200);
     BITMAPINFO bitmap{};
     HWND window{};
@@ -37,8 +124,13 @@ struct App {
         bitmap.bmiHeader.biBitCount=32;
         bitmap.bmiHeader.biCompression=BI_RGB;
     }
+    void resetSoundQueue() {
+        speaker.flush();
+        machine.bus.audio.pcm.clear();
+    }
     void modal(bool active) {
         dialog=active;
+        if (active) resetSoundQueue();
         machine.bus.keys.fill(0);
         machine.bus.directions=machine.bus.buttons=255;
     }
@@ -61,19 +153,49 @@ struct App {
         }
         EndPaint(window,&ps);
     }
-    std::filesystem::path choose(const wchar_t* filter,bool save=false) {
+    std::filesystem::path choose(const wchar_t* filter,const wchar_t* extension=nullptr) {
+        const bool save=extension!=nullptr;
         wchar_t file[4096]{};
         OPENFILENAMEW p{};
         p.lStructSize=sizeof p; p.hwndOwner=window; p.lpstrFilter=filter;
         p.lpstrFile=file; p.nMaxFile=4096;
         p.Flags=OFN_EXPLORER|OFN_NOCHANGEDIR|(save?OFN_OVERWRITEPROMPT:OFN_FILEMUSTEXIST);
-        p.lpstrDefExt=save?L"fd":nullptr;
+        p.lpstrDefExt=extension;
         if (save?GetSaveFileNameW(&p):GetOpenFileNameW(&p)) return file;
         return {};
     }
     void cleanDisk() const {
         if (machine.bus.disk && machine.bus.disk->dirty)
             throw std::runtime_error("Esporta prima il floppy modificato.");
+    }
+    void runFrame() {
+        auto& audio=machine.bus.audio;
+        audio.enabled=speaker.active();
+        machine.runFrame();
+        if (speaker.active()) {
+            speaker.submit(audio.pcm);
+            if (!speaker.active()) {
+                audio.enabled=false;
+                CheckMenuItem(menu,ToggleAudio,MF_BYCOMMAND|MF_UNCHECKED);
+            }
+        }
+        audio.pcm.clear();
+    }
+    static void writeStateFile(const std::filesystem::path& path,const flo::Bytes& data) {
+        // Keep the previous save intact if writing or the final replacement fails.
+        auto temp=path;
+        temp+=L".tmp-"+std::to_wstring(GetCurrentProcessId())+L"-"+std::to_wstring(GetTickCount64());
+        const HANDLE h=CreateFileW(temp.c_str(),GENERIC_WRITE,0,nullptr,CREATE_NEW,
+                                   FILE_ATTRIBUTE_NORMAL,nullptr);
+        if(h==INVALID_HANDLE_VALUE) throw std::runtime_error("Impossibile creare il salvataggio.");
+        DWORD count=0;
+        const auto size=static_cast<DWORD>(data.size());
+        const bool written=WriteFile(h,data.data(),size,&count,nullptr) && count==size && FlushFileBuffers(h);
+        const bool closed=CloseHandle(h);
+        if (!written || !closed || !MoveFileExW(temp.c_str(),path.c_str(),MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)) {
+            DeleteFileW(temp.c_str());
+            throw std::runtime_error("Impossibile scrivere il salvataggio.");
+        }
     }
     void fullscreen() {
         if (!full) {
@@ -132,8 +254,10 @@ struct App {
         auto disk=std::move(m.bus.disk);
         auto cart=std::move(m.bus.cartridge);
         auto wave=std::move(m.bus.wave);
+        auto tape=std::move(m.bus.tapeData);
         m.reset(m.bus.firmware,m.bus.model);
         m.bus.disk=std::move(disk); m.bus.cartridge=std::move(cart); m.bus.wave=std::move(wave);
+        m.bus.tapeData=std::move(tape);
         for (int i=0;i<100;++i) {
             m.bus.keys[7]=(i>=83&&i<89)?(button==1?32:16):0;
             m.runFrame();
@@ -223,7 +347,7 @@ struct App {
         }
         case ExportDisk: {
             if (!m.bus.disk) throw std::runtime_error("Nessun floppy inserito.");
-            auto path=choose(L"Floppy (*.fd)\0*.fd\0",true);
+            auto path=choose(L"Floppy (*.fd)\0*.fd\0",L"fd");
             if (path.empty()) break;
             auto& data=m.bus.disk->data;
             std::ofstream out(path,std::ios::binary);
@@ -233,18 +357,41 @@ struct App {
             break;
         }
         case Eject: cleanDisk(); m.bus.disk.reset(); m.bus.cart=0; m.bus.cartridge.reset();
-                    m.bus.wave.clear(); m.bus.playing=false; m.bus.position=0; break;
-        case Pause: paused=!paused; CheckMenuItem(menu,Pause,MF_BYCOMMAND|(paused?MF_CHECKED:MF_UNCHECKED)); break;
-        case Fullscreen: fullscreen(); break;
-        case Debug: {
-            auto& c=m.cpu;
-            wchar_t info[300]{};
-            std::swprintf(info,300,L"PC %04X  A %02X  B %02X  CC %02X\nX %04X  Y %04X  U %04X  S %04X  DP %02X\nCicli %llu\nFotogrammi %llu",
-                c.pc,c.a,c.b,c.cc,c.x,c.y,c.u,c.s,c.dp,
-                static_cast<unsigned long long>(m.bus.cycles),static_cast<unsigned long long>(m.bus.frames));
-            MessageBoxW(window,info,L"Registri 6809E",MB_OK|MB_ICONINFORMATION);
+                    m.bus.wave.clear(); m.bus.tapeData.clear(); m.bus.directTape=false;
+                    m.bus.playing=false; m.bus.position=0; break;
+        case ToggleAudio:
+            if (speaker.active()) speaker.close();
+            else if (!speaker.open()) throw std::runtime_error("Nessuna uscita audio Windows disponibile.");
+            m.bus.audio.enabled=speaker.active();
+            CheckMenuItem(menu,ToggleAudio,MF_BYCOMMAND|(speaker.active()?MF_CHECKED:MF_UNCHECKED));
+            break;
+        case SaveState: case SaveEncrypted: {
+            auto path=choose(L"Stato Flo-EMU (*.state)\0*.state\0",L"state");
+            if (path.empty()) break;
+            Password password;
+            if (id==SaveEncrypted && !requestPassword(window,password,true)) break;
+            writeStateFile(path,flo::encodeState(m,password.utf8));
             break;
         }
+        case LoadState: {
+            auto path=choose(L"Stato Flo-EMU (*.state)\0*.state\0");
+            if (path.empty()) break;
+            auto data=flo::readFile(path,flo::stateMaxSize);
+            Password password;
+            const bool encrypted=data.size()>=6 && std::equal(data.begin(),data.begin()+6,"PC128E");
+            if (encrypted && !requestPassword(window,password,false)) break;
+            flo::decodeState(m,data,password.utf8);
+            break;
+        }
+        case QuickSave: quickState=flo::encodeState(m); break;
+        case QuickLoad:
+            if (quickState.empty()) throw std::runtime_error("Nessun salvataggio rapido.");
+            flo::decodeState(m,quickState); break;
+        case Pause: paused=!paused; CheckMenuItem(menu,Pause,MF_BYCOMMAND|(paused?MF_CHECKED:MF_UNCHECKED)); break;
+        case Fullscreen: fullscreen(); break;
+        case Debug:
+            flo::openDebugger(window,m);
+            break;
         }
         frame();
     }
@@ -267,8 +414,8 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp) {
     case WM_ERASEBKGND: return 1;
     case WM_COMMAND: runAction(*a,LOWORD(wp)); return 0;
     case WM_KEYDOWN: case WM_SYSKEYDOWN:
-        if (wp==VK_F11 || wp==VK_F12 || wp==VK_PAUSE || (wp==VK_ESCAPE && a->full)) {
-            if (!(lp & (1L<<30))) runAction(*a,wp==VK_F12?Debug:wp==VK_PAUSE?Pause:Fullscreen);
+        if (wp==VK_F9 || wp==VK_F10 || wp==VK_F11 || wp==VK_F12 || wp==VK_PAUSE || (wp==VK_ESCAPE && a->full)) {
+            if (!(lp & (1L<<30))) runAction(*a,wp==VK_F9?QuickSave:wp==VK_F10?QuickLoad:wp==VK_F12?Debug:wp==VK_PAUSE?Pause:Fullscreen);
             return 0;
         }
         a->key(wp,true);
@@ -309,8 +456,10 @@ int run(HINSTANCE instance,int show,bool smoke) {
         {Play,L"Riproduci cassetta"},{Stop,L"Ferma cassetta"},{Rewind,L"Riavvolgi cassetta"},
         {Cart,L"Inserisci cartuccia..."},{Flash,L"BigRom (flash)..."},{BigCpu,L"BigRom (CPU)..."},
         {OpenDisk,L"Inserisci floppy..."},{ExportDisk,L"Esporta floppy..."},{Eject,L"Espelli supporti"}});
+    addMenu(app->menu,L"S&tati",{{SaveState,L"Salva stato..."},{SaveEncrypted,L"Salva con password..."},{LoadState,L"Carica stato..."},
+        {QuickSave,L"Salva in memoria\tF9"},{QuickLoad,L"Ripristina dalla memoria\tF10"}});
     addMenu(app->menu,L"&Visualizza",{{Pause,L"Pausa\tPause"},{Fullscreen,L"Schermo intero\tF11"},
-        {Debug,L"Registri 6809E\tF12"}});
+        {ToggleAudio,L"Audio"},{Debug,L"Debugger 6809E\tF12"}});
     app->window=CreateWindowExW(0,windowClass,title,WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,CW_USEDEFAULT,960,640,nullptr,app->menu,instance,app.get());
     if (!app->window) throw std::runtime_error("Impossibile creare la finestra");
@@ -328,14 +477,32 @@ int run(HINSTANCE instance,int show,bool smoke) {
         auto now=Clock::now();
         if (now>=due) {
             if (!app->paused && !app->dialog && !IsIconic(app->window)) {
-                try { app->machine.runFrame(); }
+                try { app->runFrame(); }
                 catch (const std::exception& ex) {
                     if (smoke) return 3;
                     runAction(*app,Pause);
                     MessageBoxA(app->window,ex.what(),"Flo-EMU",MB_ICONWARNING|MB_OK);
                 }
                 app->frame();
-                if (smoke && ++painted>=8) { DestroyWindow(app->window); return flo::selfTest(); }
+                if (smoke && ++painted>=8) {
+                    const auto pc=app->machine.cpu.pc;
+                    const auto state=flo::encodeState(app->machine);
+                    app->machine.cpu.pc^=1;
+                    flo::decodeState(app->machine,state);
+                    if (app->machine.cpu.pc!=pc) return 4;
+                    const auto protectedState=flo::encodeState(app->machine,"CI-Flo-EMU");
+                    app->machine.cpu.pc^=1;
+                    flo::decodeState(app->machine,protectedState,"CI-Flo-EMU");
+                    if (app->machine.cpu.pc!=pc || !flo::smokeTestDebugger(app->window)) return 4;
+                    const bool audioOpened=app->speaker.open();
+                    if (app->speaker.active()!=audioOpened) return 5;
+                    if (audioOpened) app->runFrame();
+                    app->speaker.flush();
+                    app->speaker.close();
+                    if (app->speaker.active()) return 5;
+                    DestroyWindow(app->window);
+                    return flo::selfTest();
+                }
             }
             due+=period;
             if (due<=now) due=now+period;

@@ -19,6 +19,7 @@ struct Cartridge {
     Bytes data;
     CartKind kind;
     int banks{}, bank{};
+    std::size_t originalSize{};
     Cartridge(Bytes bytes, CartKind kind);
     int read(int address, bool effects, int legacyBank = -1);
 };
@@ -28,6 +29,16 @@ struct Disk {
     bool writable{}, dirty{};
     Disk(Bytes bytes, Bytes controller, bool writable);
 };
+struct AudioMixer {
+    static constexpr int sampleRate = 48000;
+    static constexpr int clockRate = 1000000;
+    int samplePhase{};
+    double dc{};
+    double tapeLevel{0.1}, volume{0.45};
+    bool enabled{};
+    std::vector<std::int16_t> pcm;
+    void tick(int dac, int buzzer, int tape);
+};
 struct Bus {
     Bytes firmware, wave;
     std::array<std::uint8_t, 128 * 1024> ram{};
@@ -36,6 +47,10 @@ struct Bus {
     std::array<Port, 4> ports{};
     std::optional<Cartridge> cartridge;
     std::optional<Disk> disk;
+    AudioMixer audio;
+    Bytes tapeData;
+    bool directTape{};
+    int demoMode{123};
     Model model{Model::pc128};
     std::uint64_t cycles{}, frames{}, position{};
     int phase{}, index{}, sys1{}, sys2{}, cart{}, legacy{}, page{}, mode{}, pen{}, signal{};

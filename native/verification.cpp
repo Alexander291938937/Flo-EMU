@@ -1,10 +1,40 @@
 #include "machine.hpp"
+#include "debug6809.hpp"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
 #include <stdexcept>
 namespace flo {
+namespace {
+void audioTest() {
+    // Reference PCM collected from Python's Sound/Bus pair, 100 ticks per row.
+    constexpr int levels[][4]={{0,1,63,0},{4,1,63,1},{0,0,0,0},{0,0,63,1}};
+    const std::vector<std::int16_t> expected{
+        21941,21853,21766,21679,6407,6381,6356,6330,6305,-476,
+        -474,-472,-470,-468,17656,17585,17515,17445,17375
+    };
+    Bus bus;
+    for (int i=0;i<100;++i) bus.idle();
+    if (!bus.audio.pcm.empty() || bus.audio.samplePhase!=0) throw std::runtime_error("Audio disattivato");
+    bus.audio.enabled=true;
+    bus.ports[0].ddr=bus.ports[1].ddr=bus.ports[3].ddr=255;
+    for (const auto& channel:levels) {
+        bus.ports[0].latch=channel[0];
+        bus.ports[1].latch=channel[1];
+        bus.ports[3].latch=channel[2];
+        bus.wave={static_cast<std::uint8_t>(channel[3])};
+        bus.playing=true; bus.position=0; bus.signal=channel[3];
+        for (int i=0;i<100;++i) bus.idle();
+    }
+    if (bus.audio.pcm!=expected) throw std::runtime_error("Audio PCM differisce dalla versione Python");
+    AudioMixer mixer;
+    for (int i=0;i<AudioMixer::clockRate*2;++i) mixer.tick(63,1,1);
+    if (mixer.pcm.size()!=AudioMixer::sampleRate || mixer.samplePhase!=0)
+        throw std::runtime_error("Campionamento audio 48 kHz o limite PCM");
+}
+}
 int selfTest() {
+    audioTest();
     Machine m;
     auto require=[](bool pass,const char* text) { if (!pass) throw std::runtime_error(text); };
     m.loadProgram({0x10,0xCE,0x50,0x00,0x86,21,0x8B,21,0xB7,0x21,0x00,0x13},0x3000);
@@ -27,6 +57,7 @@ int selfTest() {
     require(std::any_of(pixels.begin(),pixels.end(),[&](auto v){return v!=pixels[0];}),"Demo image");
     m.runFrame();
     require(m.bus.frames==2,"Video clock");
+    require(testDebuggerCore(),"Debugger 6809E");
     return 0;
 }
 void benchmark() {

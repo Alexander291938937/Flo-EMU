@@ -12,4 +12,6 @@ cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 ```
 
-Con Visual Studio, apri `build/Release/Flo-EMU.exe`. Il flag `--smoke-test` apre la finestra, disegna otto fotogrammi e verifica il motore prima di uscire. Su Linux si costruisce solo `flo_verify`: `build/flo_verify --benchmark` misura separatamente emulazione e conversione RGB, senza attesa del fotogramma o presentazione a schermo.
+Su Linux servono inoltre gli header di OpenSSL per leggere e scrivere gli stati; su Windows si usa la crittografia del sistema.
+
+Con Visual Studio, apri `build/Release/Flo-EMU.exe`. Il flag `--smoke-test` apre la finestra, disegna otto fotogrammi e verifica il debugger, il salvataggio e il motore prima di uscire. Su Linux si costruisce solo `flo_verify`: `build/flo_verify --benchmark` misura separatamente emulazione e conversione RGB, senza attesa del fotogramma o presentazione a schermo.
