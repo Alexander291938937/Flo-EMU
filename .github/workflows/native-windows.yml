@@ -1,0 +1,55 @@
+name: Flo-EMU C++ for Windows
+on:
+  push:
+    branches: [native-windows-alpha-1]
+permissions:
+  contents: read
+concurrency:
+  group: flo-emu-native-alpha-1
+  cancel-in-progress: false
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Avvia la finestra Windows e verifica otto fotogrammi
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath build/Release/Flo-EMU.exe -ArgumentList '--smoke-test' -PassThru
+          if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Timeout di avvio' }
+          if ($p.ExitCode -ne 0) { throw "Smoke test: $($p.ExitCode)" }
+          Copy-Item build/Release/Flo-EMU.exe Flo-EMU-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: Flo-EMU-Windows-x64
+          path: Flo-EMU-Windows-x64.exe
+          if-no-files-found: error
+  prerelease:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Flo-EMU-Windows-x64
+      - name: Pubblica anteprima, lasciando invariata la release stabile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=v0.4.0-alpha.1
+          sha256sum Flo-EMU-Windows-x64.exe > SHA256SUMS.txt
+          gh release create "$tag" Flo-EMU-Windows-x64.exe SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --latest=false \
+            --title "Flo-EMU v0.4.0-alpha.1 · Anteprima C++ per Windows" \
+            --notes-file native/RELEASE.md
