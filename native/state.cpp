@@ -266,6 +266,7 @@ void copyCpu(Cpu& dst,const Cpu& src) {
 }
 
 Bytes encodeState(const Machine& m,std::string_view password) {
+    if (m.bus.tapeRecorder) error("Ferma la registrazione.");
     // At least eight Unicode code points, as in the Python API, when encrypting.
     if (!password.empty() && std::count_if(password.begin(),password.end(),
         [](unsigned char ch){return (ch&0xc0)!=0x80;})<8) error("Usa almeno 8 caratteri.");
@@ -300,6 +301,7 @@ Bytes encodeState(const Machine& m,std::string_view password) {
 }
 
 void decodeState(Machine& m,const Bytes& saved,std::string_view password) {
+    if (m.bus.tapeRecorder) error("Ferma la registrazione.");
     if (m.bus.disk && m.bus.disk->dirty) error("Esporta e rimonta il floppy modificato.");
     if (saved.size()>stateMaxSize) error("Stato troppo grande.");
     Bytes data=starts(saved,"PC128E")?crypt(saved,password,false):saved;

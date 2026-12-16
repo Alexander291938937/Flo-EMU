@@ -1,0 +1,90 @@
+// Labels and lesson programs ported from flo_emu/profiles.py.
+static constexpr const wchar_t* mo5nr[9][8]={
+    {L"N",L", <",L". >",L"@ ^",L"Spazio",L"X",L"W",L"Shift"},
+    {L"EFF",L"INS",L"Home",L"\u2192",L"\u2193",L"\u2190",L"\u2191",L"BASIC"},
+    {L"J",L"K",L"L",L"M",L"B",L"V",L"C",nullptr},
+    {L"H",L"G",L"F",L"D",L"S",L"Q",L"RAZ",nullptr},
+    {L"U",L"I",L"O",L"P",L"/ ?",L"* :",L"Invio",nullptr},
+    {L"Y",L"T",L"R",L"E",L"Z",L"A",L"CNT",nullptr},
+    {L"7 '",L"8 (",L"9 )",L"0",L"- =",L"+ ;",L"ACC",nullptr},
+    {L"6 &",L"5 %",L"4 $",L"3 #",L"2 \"",L"1 !",L"STOP",nullptr},
+};
+static constexpr const wchar_t* mo6[9][8]={
+    {L"N",L", ?",L"; .",L"# @",L"Spazio",L"X",L"W",L"Shift"},
+    {L"EFF",L"INS",L"> <",L"\u2192",L"\u2193",L"\u2190",L"\u2191",L"BASIC"},
+    {L"J",L"K",L"L",L"M",L"B",L"V",L"C",L"Caps"},
+    {L"H",L"G",L"F",L"D",L"S",L"Q",L"RAZ",L"F1 F6"},
+    {L"U",L"I",L"O",L"P",L": /",L"$ &",L"Invio",L"F2 F7"},
+    {L"Y",L"T",L"R",L"E",L"Z",L"A",L"CNT",L"F3 F8"},
+    {L"7 \u00e8",L"8 !",L"9 \u00e7",L"0 \u00e0",L"- \\",L"= +",L"ACC",L"F4 F9"},
+    {L"6 _",L"5 (",L"4 '",L"3 \"",L"2 \u00e9",L"1 *",L"STOP",L"F5 F10"},
+    {L"[ {",L"] }",L") \u00b0",L"^ \u00a8",L"\u00f9 %",nullptr,nullptr,nullptr},
+};
+static constexpr const wchar_t* pc128[9][8]={
+    {L"N",L"M",L", ;",L"[ {",L"Spazio",L"X",L"Z",L"Shift"},
+    {L"EFF",L"INS",L"- _",L"\u2192",L"\u2193",L"\u2190",L"\u2191",L"BASIC"},
+    {L"J",L"K",L"L",L"\u00d1",L"B",L"V",L"C",L"Caps"},
+    {L"H",L"G",L"F",L"D",L"S",L"A",L"RAZ",L"F1 F6"},
+    {L"U",L"I",L"O",L"P",L". :",L"+ *",L"Invio",L"F2 F7"},
+    {L"Y",L"T",L"R",L"E",L"W",L"Q",L"CNT",L"F3 F8"},
+    {L"7 /",L"8 (",L"9 )",L"0 =",L"' \u00a3",L"] }",L"ACC",L"F4 F9"},
+    {L"6 &",L"5 %",L"4 $",L"3 \u00a7",L"2 \"",L"1 !",L"STOP",L"F5 F10"},
+    {L"> <",L"# \u2191",L"\u00e7 ?",L"\u00bf @",L"\u00a1 \u00a8",nullptr,nullptr,nullptr},
+};
+const Region regions[8]={
+    {0x0000,0x1FFF,L"Memoria video",L"Il bit PA0 seleziona il piano visibile alla CPU. Ogni piano occupa 8 KiB della pagina fisica 0."},
+    {0x2000,0x5FFF,L"RAM fissa",L"La CPU vede sempre la pagina 1. Nella disposizione fisica adottata la met\u00e0 alta della pagina viene prima di quella bassa."},
+    {0x6000,0x9FFF,L"RAM commutabile",L"Con il bit 4 di SYS1 attivo, i tre bit bassi di $A7E5 selezionano una delle otto pagine. Cambia pagina per seguire lo stesso indirizzo in RAM."},
+    {0xA000,0xA7BF,L"ROM di espansione",L"Finestra riservata alla ROM di un eventuale controller esterno. Il valore letto in assenza di periferica resta da misurare."},
+    {0xA7C0,0xA7FF,L"Registri I/O",L"Le due PIA e il Gate Array condividono questa zona con eventuali espansioni. Una lettura CPU pu\u00f2 cambiare lo stato interno."},
+    {0xA800,0xAFFF,L"Area non assegnata",L"Il profilo di base non associa dispositivi a questo intervallo. Il livello del bus libero \u00e8 ancora incerto."},
+    {0xB000,0xEFFF,L"BASIC / cartuccia",L"La finestra pu\u00f2 esporre BASIC, una cartuccia esterna o RAM. Nel profilo a quattro banchi le letture da $BFFC a $BFFF possono cambiare banco."},
+    {0xF000,0xFFFF,L"Monitor e vettori",L"ROM di sistema selezionata tramite PA5. Gli ultimi due byte, $FFFE e $FFFF, contengono il vettore di reset del 6809E."},
+};
+const Register registers[17]={
+    {0xA7C0,L"PIA \u00b7 Porta A",L"Pulsante penna su PA1 e ingresso nastro su PA7.",L"PA0 piano video, PA2 mute, PA3 tastiera, PA4 LED, PA5 ROM, PA6 nastro."},
+    {0xA7C1,L"PIA \u00b7 Porta B",L"PB7 vale 0 quando il contatto selezionato \u00e8 chiuso.",L"PB0 buzzer, PB1\u20133 riga, PB4\u20136 colonna."},
+    {0xA7C2,L"PIA \u00b7 CRA",L"Controllo e flag della porta A.",L"Il bit 2 seleziona DDRA (0) o dati A (1)."},
+    {0xA7C3,L"PIA \u00b7 CRB",L"Controllo e flag della porta B.",L"Il bit 2 seleziona DDRB (0) o dati B (1)."},
+    {0xA7CB,L"Estensione MO5",L"Valore di ritorno da verificare.",L"Selezione compatibile MO5 per cartuccia o espansione RAM."},
+    {0xA7CC,L"Giochi \u00b7 Porta A",L"Direzioni joystick secondo la configurazione PIA.",L"Uscite condivise con la stampante."},
+    {0xA7CD,L"Giochi \u00b7 Porta B",L"Pulsanti dei joystick secondo la direzione dei pin.",L"Sei bit bassi per il DAC."},
+    {0xA7CE,L"Giochi \u00b7 CRA",L"Controllo e flag A.",L"Selezione DDRA o porta dati A con il bit 2."},
+    {0xA7CF,L"Giochi \u00b7 CRB",L"Controllo e flag B.",L"Selezione DDRB o porta dati B con il bit 2."},
+    {0xA7DA,L"Palette \u00b7 Dati",L"Restituisce un byte e incrementa l\u2019indice modulo 32.",L"Prima verde e rosso, poi blu. Ogni byte fa avanzare l\u2019indice."},
+    {0xA7DB,L"Palette \u00b7 Indice",L"Indice del prossimo byte da leggere o scrivere.",L"Imposta i cinque bit bassi. Il colore n inizia all\u2019indice 2 \u00d7 n."},
+    {0xA7DC,L"Modo video",L"Nessun ritorno affidabile del modo corrente.",L"Seleziona il formato dei pixel. Es. $21 per bitmap a quattro colori."},
+    {0xA7DD,L"Sistema 2",L"I quattro bit alti sono osservabili su $A7E4 con penna disabilitata.",L"Bit 7\u20136 pagina video, 5 ROM interna, 4 BASIC 128, 3\u20130 bordo."},
+    {0xA7E4,L"Penna ottica",L"SYS2 alto oppure byte alto del contatore della penna.",L"Il bit 0 commuta il significato delle letture del Gate Array."},
+    {0xA7E5,L"Pagina RAM",L"Registro RAM basso o contatore basso con conferma dell\u2019interrupt della penna.",L"Con SYS1.4 attivo, i bit 2\u20130 selezionano la pagina RAM."},
+    {0xA7E6,L"Cartuccia",L"Registro cartuccia o segnali temporali della penna.",L"Con SYS1.6 attivo, il bit 5 seleziona RAM, il 6 abilita scrittura e 2\u20130 scelgono la pagina."},
+    {0xA7E7,L"Sistema 1",L"Stato video e penna. Il valore letto pu\u00f2 differire da quello scritto.",L"Il bit 4 abilita la paginazione RAM e il bit 6 la gestione cartuccia tramite $A7E6."},
+};
+static const std::vector<Instruction> programPalette={
+    {0x2000,{142,167,218},L"LDX #$A7DA",L"Punta al registro dati della palette."},
+    {0x2003,{134,10},L"LDA #$0A",L"La voce 5 inizia al byte 10."},
+    {0x2005,{167,1},L"STA 1,X",L"Imposta l\u2019indice scrivendo a $A7DB."},
+    {0x2007,{204,58,7},L"LDD #$3A07",L"Prepara verde e rosso in A, blu in B."},
+    {0x200A,{167,132},L"STA ,X",L"Invia il primo byte al Gate Array."},
+    {0x200C,{231,132},L"STB ,X",L"Completa il colore e incrementa l\u2019indice."},
+    {0x200E,{19},L"SYNC",L"Ferma il programma dopo la seconda scrittura."},
+};
+static const std::vector<Instruction> programSomma={
+    {0x2000,{79},L"CLRA",L"Azzera il totale in A."},
+    {0x2001,{198,5},L"LDB #5",L"Inizia il conto alla rovescia da cinque."},
+    {0x2003,{247,33,1},L"STB $2101",L"Copia il contatore in una cella di appoggio."},
+    {0x2006,{187,33,1},L"ADDA $2101",L"Somma il contatore al totale in A."},
+    {0x2009,{90},L"DECB",L"Sottrae uno da B. Se B arriva a zero, si accende Z."},
+    {0x200A,{38,247},L"BNE $2003",L"Se Z \u00e8 spento, torna alla copia del contatore."},
+    {0x200C,{183,33,0},L"STA $2100",L"Scrive il totale in RAM."},
+    {0x200F,{19},L"SYNC",L"Attende un segnale di interrupt."},
+};
+static const std::vector<Instruction> programStack={
+    {0x2000,{16,206,80,0},L"LDS #$5000",L"Imposta lo stack di sistema e abilita il riconoscimento di NMI."},
+    {0x2004,{134,21},L"LDA #21",L"Carica il valore da raddoppiare."},
+    {0x2006,{141,4},L"BSR $200C",L"Salva sullo stack il ritorno a $2008 e salta alla subroutine."},
+    {0x2008,{183,33,0},L"STA $2100",L"Registra il valore restituito."},
+    {0x200B,{19},L"SYNC",L"Conclude la prova in attesa di un interrupt."},
+    {0x200C,{72},L"ASLA",L"Sposta A di un bit a sinistra."},
+    {0x200D,{57},L"RTS",L"Recupera dallo stack il PC di ritorno."},
+};

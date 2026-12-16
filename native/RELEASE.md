@@ -1,9 +1,18 @@
-Seconda anteprima nativa di Flo-EMU per Windows x64. Scarica e apri **Flo-EMU-Windows-x64.exe**: non serve installare Python. L’eseguibile non è firmato.
+## Scarica Flo-EMU per Windows
 
-- **Audio:** attivalo dal menu **Visualizza → Audio**. Riproduce DAC, buzzer e segnale del nastro.
-- **Salvataggi:** il menu **Stati** apre e salva i file `.state`, anche con password. Per uno stato con ROM, cartuccia o floppy, monta prima gli stessi supporti. **F9** salva in memoria e **F10** ripristina.
-- **Debugger 6809E:** **F12** mostra registri, disassemblato e memoria. Puoi leggere e scrivere byte, avanzare di un’istruzione o eseguire fino a un indirizzo.
+**Flo-EMU-Windows-x64.exe** è il desktop nativo per Windows 10/11 a 64 bit: non serve installare Python, Visual Studio, un compilatore C++ o FFmpeg. Il file non è firmato digitalmente.
 
-Come nell’anteprima precedente, include la demo Tramonto senza ROM, ROM PC128 (MO6/MO5NR sperimentali), BIN, cassette K7/K5, cartucce, BigRom, floppy FD/SAP con firmware CD90-640, tastiera e joystick su tastierino numerico. **F11** attiva lo schermo intero e **Pausa** ferma l’emulazione. Le ROM non sono incluse.
+**Flo-EMU-Windows-x64-Completo.zip** contiene lo stesso eseguibile, il file HTML offline, istruzioni e licenze. La versione browser è anche disponibile come download separato. Per script e compatibilità rimangono il pacchetto Python, il sorgente e il desktop Python precedente.
 
-Non sostituisce v0.3.1: non include ancora gamepad fisici, cassette WAV, registrazioni, laboratori o filtro CRT. L’API Python e la versione web restano disponibili. La compatibilità con programmi e periferiche reali non è stata verificata integralmente.
+## Desktop C++
+
+- PC128, supporto sperimentale MO6/MO5NR, demo senza ROM, firmware su uno o due chip, diagnostica e BIN.
+- Cassette K7/K5/WAV, registrazione K7, esportazione K7/WAV, cartucce standard e BigRom, floppy FD/SAP con controller CD90-640, creazione di floppy vuoti.
+- Audio WinMM, tastiera e joystick virtuali, gamepad fisici XInput/WinMM configurabili su due porte, incolla nella tastiera emulata.
+- Schermo intero, filtro CRT regolabile, catture PNG, GIF e registrazioni WebM con audio.
+- File .state compatibili con Python, anche protetti con password, slot locali e ritorno di 5 o 50 fotogrammi.
+- Debugger Motorola 6809E (F12), disassemblato, passo singolo, accesso alla memoria e cinque laboratori.
+
+Da **Visualizza → Audio** puoi abilitare l’altoparlante; **F11** attiva lo schermo intero. Per caricare uno stato associato a supporti, monta gli stessi ROM, cartuccia e floppy prima del ripristino.
+
+Le ROM commerciali e DCMOTO non sono inclusi. Per gli altri modelli Thomson puoi aprire una tua copia di DCMOTO e selezionare il modello nella sua finestra. MO6/MO5NR e la compatibilità con programmi e periferiche reali non sono garantiti. I test automatizzati verificano il segnale audio e il mapping gamepad, non l’ascolto o un controller fisico.

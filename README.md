@@ -1,16 +1,14 @@
 # Flo-EMU · Florenzi Emulator
 
-**Emulatore dell’Olivetti Prodest PC128 in Python puro** per chi sviluppa programmi 6809, debugger e strumenti di analisi. Controlla la CPU da uno script, leggi la memoria e riproduci una sequenza di tasti. Il motore gira nello stesso processo Python e usa solo la libreria standard.
+**Emulatore dell’Olivetti Prodest PC128.** Il desktop Windows nativo usa C++ per il motore 6809E, il bus e la finestra; restano disponibili la libreria Python e l’emulatore web.
 
-[Scarica v0.3.1](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.3.1) · [API Python](docs/python.md) · [Apri nel browser](https://alexander291938937.github.io/Flo-EMU/) · [Novità](CHANGELOG.md)
-
-![Console Python con la demo Tramonto e i comandi di avvio](docs/desktop.png)
+[Release v0.4.0](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.0) · [API Python](docs/python.md) · [Apri nel browser](https://alexander291938937.github.io/Flo-EMU/) · [Novità](CHANGELOG.md)
 
 ## Avvio desktop
 
-Scarica [Flo-EMU Desktop](https://github.com/Alexander291938937/Flo-EMU/releases/download/v0.3.1/Flo-EMU-Desktop-0.3.1.zip), estrai lo ZIP e apri **Flo-EMU.pyw** su Windows. In alternativa esegui `python -m flo_emu` dalla cartella estratta. Servono Python 3.10+ e Tkinter. Puoi provare la demo oppure aprire `pc128.rom` e scegliere **BASIC 128**.
+Scarica [Flo-EMU per Windows 64 bit](https://github.com/Alexander291938937/Flo-EMU/releases/download/v0.4.0/Flo-EMU-Windows-x64.exe) e apri il file. Non servono Python, Visual Studio, un compilatore o FFmpeg. La demo Tramonto funziona senza firmware; per BASIC apri la tua ROM PC128.
 
-La [guida Python](docs/python.md) spiega come usare cassette, cartucce standard e BigRom, floppy FD/SAP e salvataggi .state. Per audio, gamepad, filtri CRT, registrazioni e cifratura installa gli extra con `python -m pip install ".[desktop]"` dalla cartella estratta. Anche con gli extra, Flo-EMU gira senza browser e senza Node.js.
+Il desktop include cassette K7/K5/WAV, cartucce, floppy, salvataggi protetti, audio, gamepad, filtro CRT, screenshot PNG, registrazioni GIF/WebM, debugger e laboratori. Per opzioni e limiti vedi le [note della release](native/RELEASE.md). Il [desktop Python precedente](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.3.1) rimane disponibile; per avviarlo servono Python 3.10+ e Tkinter.
 
 ## Installazione
 

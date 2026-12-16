@@ -2,6 +2,13 @@
 #include "audio_win.hpp"
 #include "state.hpp"
 #include "debugger.hpp"
+#include "demo_tools.hpp"
+#include "display.hpp"
+#include "gamepad.hpp"
+#include "desktop_tools.hpp"
+#include "desktop_tools_win.hpp"
+#include "labs_win.hpp"
+#include "video_record.hpp"
 #include <windows.h>
 #include <bcrypt.h>
 #include <commdlg.h>
@@ -21,10 +28,16 @@ namespace {
 using Clock=std::chrono::steady_clock;
 constexpr auto period=std::chrono::microseconds(19968);
 constexpr wchar_t windowClass[]=L"FloEMU.Native";
-constexpr wchar_t title[]=L"Flo-EMU | PC128 | Anteprima C++";
+constexpr wchar_t title[]=L"Flo-EMU 0.4.0 | Florenzi Emulator";
 enum Command { Demo=100, Rom, Basic128, Basic10, LoadBin, MountTape, RunTape, Play,
     Stop, Rewind, Cart, Flash, BigCpu, OpenDisk, ExportDisk, Eject, Pause,
-    Fullscreen, Debug, Quit, ToggleAudio, SaveState, SaveEncrypted, LoadState, QuickSave, QuickLoad };
+    Fullscreen, Debug, Quit, ToggleAudio, SaveState, SaveEncrypted, LoadState, QuickSave, QuickLoad,
+    RomPair, Restart, StepFrame, RecordTape, ExportTape, ExportWav, AutoTape, NewDisk, Directory,
+    Demo0,Demo33,Demo36,Demo37,Demo38,Demo42,Demo123,Diagnostic,ExportDiag,ExampleTape,
+    ToggleCrt, Screenshot, OutputSettings, Pad1Settings, Pad2Settings, KeyboardJoy,
+    RememberRom, ForgetRom, NewWindow, External,
+    RecentStateSave, RecentStateLoad, Back5, Back50, Paste, Keypad, Labs,
+    RecordGif, RecordWebm, StopVideo };
 struct Password {
     std::string utf8;
     ~Password() { if (!utf8.empty()) SecureZeroMemory(utf8.data(),utf8.size()); }
@@ -106,9 +119,96 @@ bool requestPassword(HWND parent,Password& password,bool saving) {
     if (result==-1) throw std::runtime_error("Impossibile aprire la finestra password.");
     return result==IDOK;
 }
+struct IntField { const wchar_t* name; int value, maximum; };
+struct IntForm { const wchar_t* title; std::vector<IntField> fields; };
+INT_PTR CALLBACK intFormProcedure(HWND dialog,UINT msg,WPARAM wp,LPARAM lp) {
+    auto* form=reinterpret_cast<IntForm*>(GetWindowLongPtrW(dialog,DWLP_USER));
+    if(msg==WM_INITDIALOG) {
+        form=reinterpret_cast<IntForm*>(lp);
+        SetWindowLongPtrW(dialog,DWLP_USER,lp);
+        SetWindowTextW(dialog,form->title);
+        const auto font=GetStockObject(DEFAULT_GUI_FONT);
+        auto add=[&](const wchar_t* cls,const wchar_t* text,DWORD style,int x,int y,int w,int h,int id) {
+            RECT r{x,y,x+w,y+h}; MapDialogRect(dialog,&r);
+            const auto c=CreateWindowExW(cls[0]==L'E'?WS_EX_CLIENTEDGE:0,cls,text,style|WS_CHILD|WS_VISIBLE,
+                r.left,r.top,r.right-r.left,r.bottom-r.top,dialog,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),
+                GetModuleHandleW(nullptr),nullptr);
+            SendMessageW(c,WM_SETFONT,reinterpret_cast<WPARAM>(font),TRUE);
+            return c;
+        };
+        int y=8;
+        int n=100;
+        for(const auto& field:form->fields) {
+            const auto label=std::wstring(field.name)+L" (0-"+std::to_wstring(field.maximum)+L")";
+            add(L"STATIC",label.c_str(),0,8,y+2,142,14,0);
+            auto input=add(L"EDIT",std::to_wstring(field.value).c_str(),WS_TABSTOP|ES_NUMBER,156,y,45,15,n++);
+            SendMessageW(input,EM_SETLIMITTEXT,3,0);
+            y+=20;
+        }
+        add(L"BUTTON",L"OK",BS_DEFPUSHBUTTON|WS_TABSTOP,92,y,50,14,IDOK);
+        add(L"BUTTON",L"Annulla",BS_PUSHBUTTON|WS_TABSTOP,151,y,50,14,IDCANCEL);
+        return TRUE;
+    }
+    if(!form) return FALSE;
+    if(msg==WM_CLOSE || (msg==WM_COMMAND && LOWORD(wp)==IDCANCEL)) {
+        EndDialog(dialog,IDCANCEL); return TRUE;
+    }
+    if(msg==WM_COMMAND && LOWORD(wp)==IDOK) {
+        for(std::size_t n=0;n<form->fields.size();++n) {
+            BOOL valid=FALSE;
+            const auto value=GetDlgItemInt(dialog,100+static_cast<int>(n),&valid,FALSE);
+            if(!valid || value>static_cast<unsigned>(form->fields[n].maximum)) {
+                MessageBoxW(dialog,L"Inserisci i valori negli intervalli indicati.",L"Flo-EMU",MB_OK|MB_ICONWARNING);
+                return TRUE;
+            }
+        }
+        for(std::size_t n=0;n<form->fields.size();++n)
+            form->fields[n].value=static_cast<int>(GetDlgItemInt(dialog,100+static_cast<int>(n),nullptr,FALSE));
+        EndDialog(dialog,IDOK); return TRUE;
+    }
+    return FALSE;
+}
+bool editSettings(HWND parent,IntForm& form) {
+    struct alignas(DWORD) { DLGTEMPLATE header; WORD menu, cls, title; } layout{};
+    layout.header.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;
+    layout.header.cx=210;
+    layout.header.cy=static_cast<short>(30+20*form.fields.size());
+    const auto result=DialogBoxIndirectParamW(GetModuleHandleW(nullptr),&layout.header,parent,
+                                              intFormProcedure,reinterpret_cast<LPARAM>(&form));
+    if(result==-1) throw std::runtime_error("Impossibile aprire le regolazioni.");
+    return result==IDOK;
+}
+std::filesystem::path romBookmark() {
+    wchar_t root[4096]{};
+    const auto n=GetEnvironmentVariableW(L"LOCALAPPDATA",root,4096);
+    if(!n || n>=4096) throw std::runtime_error("Cartella dati utente non disponibile.");
+    return std::filesystem::path(root)/L"Flo-EMU"/L"rom.txt";
+}
+void launchWindows(const std::filesystem::path& path) {
+    if(path.empty()) return;
+    STARTUPINFOW startup{};
+    startup.cb=sizeof(startup);
+    PROCESS_INFORMATION process{};
+    const auto dir=path.parent_path();
+    if(!CreateProcessW(path.c_str(),nullptr,nullptr,nullptr,FALSE,0,nullptr,dir.c_str(),&startup,&process))
+        throw std::runtime_error("Impossibile avviare il programma selezionato.");
+    CloseHandle(process.hThread); CloseHandle(process.hProcess);
+}
 struct App {
     flo::Machine machine;
     flo::WaveOutput speaker;
+    flo::PhysicalGamepads gamepads;
+    flo::RewindHistory history;
+    flo::KeyPaste paste;
+    flo::VideoRecorder recorder;
+    flo::PadBindings pads{{{false,0,25,0,1},{false,1,25,0,1}}};
+    flo::CrtDisplay crt;
+    flo::CrtOptions crtOptions;
+    std::vector<std::filesystem::path> romPaths;
+    unsigned paintCount{};
+    int keyboardDirections{255}, keyboardButtons{255};
+    int soundVolume{45}, tapeVolume{10};
+    bool crtOn{}, joystickKeys{};
     flo::Bytes quickState;
     std::vector<std::uint32_t> pixels=std::vector<std::uint32_t>(640*200);
     BITMAPINFO bitmap{};
@@ -116,6 +216,7 @@ struct App {
     HMENU menu{};
     WINDOWPLACEMENT placement{sizeof(WINDOWPLACEMENT)};
     bool paused{}, full{}, dialog{};
+    std::uint64_t autoplayFrame{};
     App() {
         bitmap.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);
         bitmap.bmiHeader.biWidth=640;
@@ -130,8 +231,10 @@ struct App {
     }
     void modal(bool active) {
         dialog=active;
-        if (active) resetSoundQueue();
+        resetSoundQueue();
+        machine.bus.audio.enabled=false;
         machine.bus.keys.fill(0);
+        keyboardDirections=keyboardButtons=255;
         machine.bus.directions=machine.bus.buttons=255;
     }
     void frame() {
@@ -139,7 +242,7 @@ struct App {
         InvalidateRect(window,nullptr,FALSE);
         UpdateWindow(window);
     }
-    void paint() const {
+    void paint() {
         PAINTSTRUCT ps{};
         HDC dc=BeginPaint(window,&ps);
         RECT r{};
@@ -149,7 +252,11 @@ struct App {
             FillRect(dc,&r,static_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
             const int w=std::min(sw,sh*16/10), h=std::min(sh,sw*10/16);
             SetStretchBltMode(dc,COLORONCOLOR);
-            StretchDIBits(dc,(sw-w)/2,(sh-h)/2,w,h,0,0,640,200,pixels.data(),&bitmap,DIB_RGB_COLORS,SRCCOPY);
+            const auto& shown=crtOn?crt.draw(pixels,crtOptions):pixels;
+            const int height=crtOn?400:200;
+            bitmap.bmiHeader.biHeight=-height;
+            StretchDIBits(dc,(sw-w)/2,(sh-h)/2,w,h,0,0,640,height,shown.data(),&bitmap,DIB_RGB_COLORS,SRCCOPY);
+            ++paintCount;
         }
         EndPaint(window,&ps);
     }
@@ -165,17 +272,41 @@ struct App {
         return {};
     }
     void cleanDisk() const {
+        if (machine.bus.tapeRecorder) throw std::runtime_error("Ferma prima la registrazione della cassetta.");
         if (machine.bus.disk && machine.bus.disk->dirty)
             throw std::runtime_error("Esporta prima il floppy modificato.");
     }
     void runFrame() {
-        auto& audio=machine.bus.audio;
-        audio.enabled=speaker.active();
-        machine.runFrame();
+        auto& m=machine;
+        auto& audio=m.bus.audio;
+        audio.enabled=speaker.active() || recorder.needsAudio();
+        audio.volume=soundVolume/100.;
+        audio.tapeLevel=tapeVolume/100.;
+        m.bus.directions=keyboardDirections;
+        m.bus.buttons=keyboardButtons;
+        gamepads.apply(pads,m.bus.directions,m.bus.buttons);
+        flo::mergeVirtualJoystick(window,m.bus.directions,m.bus.buttons);
+        if(autoplayFrame && m.bus.frames>=autoplayFrame) {
+            autoplayFrame=0;
+            if(!m.bus.wave.empty()&&!m.bus.tapeRecorder) {
+                m.bus.playing=true;
+                paste.enqueue(m.bus.model,L"RUN\"CASS:\"\n");
+            }
+        }
+        const auto hostKeys=m.bus.keys;
+        paste.advance(m.bus);
+        try { m.runFrame(); }
+        catch (...) { m.bus.keys=hostKeys; throw; }
+        m.bus.keys=hostKeys;
+        if(!m.bus.tapeRecorder) history.capture(m);
+        if(recorder.active()) {
+            m.render(pixels.data());
+            if(recorder.submit(pixels,audio.pcm)) recorder.stop();
+        }
         if (speaker.active()) {
             speaker.submit(audio.pcm);
             if (!speaker.active()) {
-                audio.enabled=false;
+                audio.enabled=recorder.needsAudio();
                 CheckMenuItem(menu,ToggleAudio,MF_BYCOMMAND|MF_UNCHECKED);
             }
         }
@@ -237,14 +368,18 @@ struct App {
             {'6','5','4','3','2','1',VK_ESCAPE,VK_F5},
             {VK_OEM_4,VK_OEM_6,0,0,0,0,0,0}};
         const auto& contacts=machine.bus.model==flo::Model::pc128?pc128:thomson;
-        for (int r=0;r<9;++r) for (int c=0;c<8;++c)
+        const bool joyOnly=joystickKeys&&(vk==VK_UP||vk==VK_DOWN||vk==VK_LEFT||vk==VK_RIGHT||vk==VK_SPACE);
+        for (int r=0;!joyOnly&&r<9;++r) for (int c=0;c<8;++c)
             if (contacts[r][c] && WPARAM(contacts[r][c])==vk) {
                 if (down) machine.bus.keys[r]|=1<<c; else machine.bus.keys[r]&=~(1<<c);
             }
-        const int mask=vk==VK_NUMPAD8?1:vk==VK_NUMPAD2?2:vk==VK_NUMPAD4?4:vk==VK_NUMPAD6?8:0;
-        if (down) machine.bus.directions&=~mask; else machine.bus.directions|=mask;
-        if (vk==VK_NUMPAD0) {
-            if (down) machine.bus.buttons&=~64; else machine.bus.buttons|=64;
+        const int mask=vk==VK_NUMPAD8||(joystickKeys&&vk==VK_UP)?1:
+                       vk==VK_NUMPAD2||(joystickKeys&&vk==VK_DOWN)?2:
+                       vk==VK_NUMPAD4||(joystickKeys&&vk==VK_LEFT)?4:
+                       vk==VK_NUMPAD6||(joystickKeys&&vk==VK_RIGHT)?8:0;
+        if (down) keyboardDirections&=~mask; else keyboardDirections|=mask;
+        if (vk==VK_NUMPAD0||(joystickKeys&&vk==VK_SPACE)) {
+            if (down) keyboardButtons&=~64; else keyboardButtons|=64;
         }
     }
     void basic(int button) {
@@ -287,24 +422,108 @@ struct App {
         for (unsigned v:hash) { s+=hex[v>>4]; s+=hex[v&15]; }
         return s;
     }
+    static std::optional<flo::Model> identifyRom(const flo::Bytes& data) {
+        if(data.size()!=65536) return {};
+        const auto sha=digest(data);
+        if (sha=="0971e6e33c2ec6547424323bfcf9467182edd751caa4f8818d387cc80b3bdb2d") return flo::Model::mo5nr;
+        if (sha=="0260b41a21339eec156a941f6b24826891060c8b6402fcb66a4004d49138d8db" ||
+            sha=="9d387585f1df53207bafb7926053d3e541b8b8cc38aacab8fece92bc99ac95dd" ||
+            sha=="357135a8804f97148fcf30e6ea96c800005570bb0c6906b40d15ca9e30e4fc9b") return flo::Model::mo6;
+        if (sha=="73bd613fe171d6486a1a0ae50d526a643c0201a904081d215cd4646876a0e038" || data==flo::diagnosticRom())
+            return flo::Model::pc128;
+        return {};
+    }
+    void openRom(std::vector<std::filesystem::path> paths) {
+        if (paths.empty() || paths.size()>2) throw std::runtime_error("Configura una ROM oppure due chip.");
+        auto data=flo::readFile(paths.front(),paths.size()==1?65536:32768);
+        if(paths.size()==2) {
+            const auto other=flo::readFile(paths.back(),32768);
+            data.insert(data.end(),other.begin(),other.end());
+        }
+        auto model=identifyRom(data);
+        if(!model && paths.size()==2 && data.size()==65536) {
+            std::rotate(data.begin(),data.begin()+32768,data.end());
+            model=identifyRom(data);
+        }
+        if(!model) throw std::runtime_error("ROM PC128, MO6 o MO5NR non riconosciuta.");
+        cleanDisk(); machine.reset(std::move(data),*model);
+        romPaths=std::move(paths); autoplayFrame=0;
+    }
+    void restoreRomBookmark() {
+        try {
+            std::ifstream in(romBookmark());
+            std::vector<std::filesystem::path> paths;
+            for (std::string value; paths.size()<2&&std::getline(in,value);)
+                if(!value.empty()) paths.push_back(std::filesystem::u8path(value));
+            if(!paths.empty()) openRom(std::move(paths));
+        } catch (const std::exception&) { /* unavailable removable media: keep demo */ }
+    }
+    void restart() {
+        cleanDisk();
+        auto& m=machine;
+        auto firmware=std::move(m.bus.firmware); const auto model=m.bus.model;
+        auto disk=std::move(m.bus.disk); auto cart=std::move(m.bus.cartridge);
+        auto tape=std::move(m.bus.tapeData); auto wave=std::move(m.bus.wave);
+        const auto mode=m.bus.demoMode;
+        if(firmware.empty()) flo::selectDemoMode(m,mode);
+        else m.reset(std::move(firmware),model);
+        m.bus.disk=std::move(disk); m.bus.cartridge=std::move(cart);
+        m.bus.tapeData=std::move(tape); m.bus.wave=std::move(wave);
+        if(m.bus.cartridge) m.bus.cartridge->bank=0;
+        autoplayFrame=0;
+    }
     void action(int id) {
         auto& m=machine;
         switch(id) {
+        case Demo: case Demo123: case Demo0: case Demo33: case Demo36: case Demo37: case Demo38: case Demo42:
+        case Rom: case RomPair: case Restart: case Basic128: case Basic10: case LoadBin:
+        case RunTape: case MountTape: case RecordTape: case AutoTape: case Cart: case BigCpu: case Flash:
+        case OpenDisk: case Eject: case LoadState: case QuickLoad: case RecentStateLoad: case Debug: case Diagnostic:
+            history.clear(); paste.clear(); autoplayFrame=0; break;
+        default: break;
+        }
+        switch(id) {
         case Quit: SendMessageW(window,WM_CLOSE,0,0); return;
-        case Demo: cleanDisk(); m.reset(); break;
-        case Rom: {
-            auto path=choose(L"Firmware MO (*.rom;*.bin)\0*.rom;*.bin\0Tutti i file\0*.*\0");
-            if (path.empty()) break;
-            auto data=flo::readFile(path,65536);
-            const auto sha=digest(data);
-            auto model=flo::Model::pc128;
-            if (sha=="0971e6e33c2ec6547424323bfcf9467182edd751caa4f8818d387cc80b3bdb2d") model=flo::Model::mo5nr;
-            else if (sha=="0260b41a21339eec156a941f6b24826891060c8b6402fcb66a4004d49138d8db" ||
-                     sha=="9d387585f1df53207bafb7926053d3e541b8b8cc38aacab8fece92bc99ac95dd" ||
-                     sha=="357135a8804f97148fcf30e6ea96c800005570bb0c6906b40d15ca9e30e4fc9b") model=flo::Model::mo6;
-            else if (sha!="73bd613fe171d6486a1a0ae50d526a643c0201a904081d215cd4646876a0e038")
-                throw std::runtime_error("ROM PC128, MO6 o MO5NR non riconosciuta.");
-            cleanDisk(); m.reset(std::move(data),model);
+        case Demo: case Demo123: case Demo0: case Demo33: case Demo36: case Demo37: case Demo38: case Demo42: {
+            cleanDisk(); romPaths.clear(); autoplayFrame=0;
+            int mode=id==Demo0?0:id==Demo33?33:id==Demo36?36:id==Demo37?37:id==Demo38?38:id==Demo42?42:123;
+            flo::selectDemoMode(m,mode); break;
+        }
+        case Rom: case RomPair: {
+            const auto p1=choose(L"Firmware MO (*.rom;*.bin)\0*.rom;*.bin\0Tutti i file\0*.*\0");
+            if(p1.empty()) break;
+            if(id==Rom) openRom({p1});
+            else {
+                const auto p2=choose(L"Secondo chip (*.rom;*.bin)\0*.rom;*.bin\0Tutti i file\0*.*\0");
+                if(!p2.empty()) openRom({p1,p2});
+            }
+            break;
+        }
+        case Restart: restart(); break;
+        case StepFrame: paused=true; runFrame(); break;
+        case RememberRom: {
+            if(romPaths.empty()) throw std::runtime_error("Apri prima una ROM da salvare.");
+            const auto path=romBookmark();
+            std::filesystem::create_directories(path.parent_path());
+            std::string values;
+            for(const auto& rom:romPaths) values+=rom.u8string()+"\n";
+            writeStateFile(path,flo::Bytes(values.begin(),values.end())); break;
+        }
+        case ForgetRom: std::filesystem::remove(romBookmark()); break;
+        case NewWindow: {
+            wchar_t path[4096]{};
+            const auto n=GetModuleFileNameW(nullptr,path,4096);
+            if(!n||n>=4096) throw std::runtime_error("Percorso di Flo-EMU non disponibile.");
+            launchWindows(path); break;
+        }
+        case External: launchWindows(choose(L"Programma DCMOTO (*.exe)\0*.exe\0")); break;
+        case Diagnostic: cleanDisk(); m.reset(flo::diagnosticRom()); romPaths.clear(); autoplayFrame=0; break;
+        case ExportDiag: case ExampleTape: case NewDisk: {
+            const auto path=id==ExportDiag?choose(L"ROM (*.rom)\0*.rom\0",L"rom"):
+                id==ExampleTape?choose(L"Cassetta MO (*.k7)\0*.k7\0",L"k7"):
+                choose(L"Floppy (*.fd)\0*.fd\0",L"fd");
+            if(!path.empty()) writeStateFile(path,id==ExportDiag?flo::diagnosticRom():
+                                             id==ExampleTape?flo::sampleTape():flo::blankDisk());
             break;
         }
         case Basic128: basic(1); break;
@@ -315,26 +534,44 @@ struct App {
             break;
         }
         case MountTape: case RunTape: {
-            auto path=choose(L"Cassetta MO (*.k7;*.k5)\0*.k7;*.k5\0");
-            if (!path.empty()) m.loadTape(flo::readFile(path,1000000),id==RunTape);
+            auto path=choose(L"Cassetta MO (*.k7;*.k5;*.wav)\0*.k7;*.k5;*.wav\0");
+            if (!path.empty()) {
+                autoplayFrame=0;
+                m.loadTape(flo::readFile(path,flo::wavCassetteLimit),id==RunTape);
+            }
             break;
         }
         case Play:
+            if(m.bus.tapeRecorder) throw std::runtime_error("Ferma prima la registrazione.");
             if (m.bus.wave.empty()) throw std::runtime_error("Nessuna cassetta inserita.");
             m.bus.playing=true; break;
-        case Stop: m.bus.playing=false; break;
-        case Rewind: m.bus.playing=false; m.bus.position=0; break;
+        case Stop: autoplayFrame=0; m.stopTape(); break;
+        case Rewind: autoplayFrame=0; m.stopTape(); m.bus.position=0; break;
+        case RecordTape: autoplayFrame=0; m.startTapeRecording(); paused=false; break;
+        case AutoTape:
+            if(m.bus.wave.empty()) throw std::runtime_error("Nessuna cassetta inserita.");
+            basic(2); m.bus.position=0; autoplayFrame=m.bus.frames+50; paused=false; break;
+        case ExportTape: case ExportWav: {
+            const auto path=id==ExportTape?choose(L"Cassetta MO (*.k7)\0*.k7\0",L"k7"):
+                choose(L"Audio PCM (*.wav)\0*.wav\0",L"wav");
+            if(!path.empty()) {
+                if(id==ExportTape) writeStateFile(path,m.exportTape());
+                else writeStateFile(path,m.exportTapeWav());
+            }
+            break;
+        }
         case Cart: case Flash: case BigCpu: {
             auto path=choose(L"Cartuccia (*.rom;*.bin;*.m7)\0*.rom;*.bin;*.m7\0Tutti i file\0*.*\0");
             if (!path.empty()) {
                 flo::Cartridge cart(flo::readFile(path,524288),id==Cart?flo::CartKind::standard:
                                     id==Flash?flo::CartKind::flash:flo::CartKind::cpu);
-                m.bus.cartridge=std::move(cart); m.bus.sys2&=~32;
+                cleanDisk(); m.bus.disk.reset(); m.bus.cartridge=std::move(cart); restart();
             }
             break;
         }
         case OpenDisk: {
             cleanDisk();
+            if(m.bus.firmware.empty()) throw std::runtime_error("Apri prima una ROM PC128.");
             auto path=choose(L"Floppy (*.fd;*.sap)\0*.fd;*.sap\0");
             if (path.empty()) break;
             auto fw=choose(L"Firmware CD90-640 (*.rom)\0*.rom\0");
@@ -342,7 +579,8 @@ struct App {
             auto control=flo::readFile(fw,4096);
             if (digest(control)!="742cf0541e5caf683a8cc8609632b1fd1b2db58c55998b02f165c374447a3e2b")
                 throw std::runtime_error("Controller CD90-640 non riconosciuto.");
-            m.bus.disk.emplace(flo::readFile(path,1400000),std::move(control),true);
+            flo::Disk disk(flo::readFile(path,1400000),std::move(control),true);
+            m.bus.cartridge.reset(); m.bus.disk=std::move(disk); restart();
             break;
         }
         case ExportDisk: {
@@ -358,7 +596,46 @@ struct App {
         }
         case Eject: cleanDisk(); m.bus.disk.reset(); m.bus.cart=0; m.bus.cartridge.reset();
                     m.bus.wave.clear(); m.bus.tapeData.clear(); m.bus.directTape=false;
-                    m.bus.playing=false; m.bus.position=0; break;
+                    m.bus.playing=false; m.bus.position=0; restart(); break;
+        case ToggleCrt:
+            crtOn=!crtOn; CheckMenuItem(menu,ToggleCrt,MF_BYCOMMAND|(crtOn?MF_CHECKED:MF_UNCHECKED)); break;
+        case Screenshot: {
+            const auto path=choose(L"Immagine PNG (*.png)\0*.png\0",L"png");
+            if(!path.empty()) {
+                m.render(pixels.data());
+                if(crtOn) writeStateFile(path,flo::encodePng(crt.draw(pixels,crtOptions),640,400));
+                else {
+                    auto doubled=crt.draw(pixels,{0,0,0,0});
+                    writeStateFile(path,flo::encodePng(doubled,640,400));
+                }
+            }
+            break;
+        }
+        case OutputSettings: {
+            IntForm form{L"Regolazioni video e audio",{{L"Linee CRT",crtOptions.lines,200},{L"Curvatura CRT",crtOptions.curve,40},
+                {L"Bagliore",crtOptions.glow,100},{L"Maschera colore",crtOptions.mask,100},
+                {L"Volume",soundVolume,100},{L"Volume nastro",tapeVolume,100}}};
+            if(editSettings(window,form)) {
+                const auto& f=form.fields;
+                crtOptions={f[0].value,f[1].value,f[2].value,f[3].value};
+                soundVolume=f[4].value; tapeVolume=f[5].value;
+            }
+            break;
+        }
+        case KeyboardJoy:
+            joystickKeys=!joystickKeys;
+            CheckMenuItem(menu,KeyboardJoy,MF_BYCOMMAND|(joystickKeys?MF_CHECKED:MF_UNCHECKED)); break;
+        case Pad1Settings: case Pad2Settings: {
+            auto& p=pads[id==Pad1Settings?0:1];
+            IntForm form{id==Pad1Settings?L"Gamepad fisico: porta 1":L"Gamepad fisico: porta 2",
+                {{L"Abilitato",p.enabled?1:0,1},{L"Indice controller",p.controller,3},{L"Zona morta",p.deadZone,95},
+                 {L"Pulsante A",p.fire,31},{L"Pulsante B",p.second,31}}};
+            if(editSettings(window,form)) {
+                const auto& f=form.fields;
+                p={f[0].value!=0,f[1].value,f[2].value,f[3].value,f[4].value};
+            }
+            break;
+        }
         case ToggleAudio:
             if (speaker.active()) speaker.close();
             else if (!speaker.open()) throw std::runtime_error("Nessuna uscita audio Windows disponibile.");
@@ -389,9 +666,31 @@ struct App {
             flo::decodeState(m,quickState); break;
         case Pause: paused=!paused; CheckMenuItem(menu,Pause,MF_BYCOMMAND|(paused?MF_CHECKED:MF_UNCHECKED)); break;
         case Fullscreen: fullscreen(); break;
-        case Debug:
-            flo::openDebugger(window,m);
+        case RecentStateSave: {
+            auto state=flo::encodeState(m);
+            writeStateFile(flo::localStatePath(state),state); break;
+        }
+        case RecentStateLoad: {
+            auto identity=flo::encodeState(m);
+            flo::decodeState(m,flo::readFile(flo::localStatePath(identity),flo::stateMaxSize)); break;
+        }
+        case Back5: case Back50:
+            if(m.bus.tapeRecorder) throw std::runtime_error("Ferma prima la registrazione.");
+            if(!history.back(m,id==Back5?5:50)) throw std::runtime_error("Cronologia insufficiente.");
+            paste.clear(); autoplayFrame=0; paused=true; break;
+        case Paste: paste.enqueue(m.bus.model,flo::clipboardText(window)); break;
+        case Directory: paste.enqueue(m.bus.model,L"DIR\n"); break;
+        case Keypad: flo::openVirtualKeyboard(window,m); break;
+        case Labs: flo::openLabs(window,m); break;
+        case RecordGif: case RecordWebm: {
+            if(recorder.active()) throw std::runtime_error("Termina prima la registrazione video.");
+            const auto path=id==RecordGif?choose(L"Animazione GIF (*.gif)\0*.gif\0",L"gif"):
+                choose(L"Video WebM (*.webm)\0*.webm\0",L"webm");
+            if(!path.empty()) recorder.start(path);
             break;
+        }
+        case StopVideo: recorder.stop(); break;
+        case Debug: flo::openDebugger(window,m); break;
         }
         frame();
     }
@@ -414,6 +713,10 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp) {
     case WM_ERASEBKGND: return 1;
     case WM_COMMAND: runAction(*a,LOWORD(wp)); return 0;
     case WM_KEYDOWN: case WM_SYSKEYDOWN:
+        if (wp=='V' && (GetKeyState(VK_CONTROL)&0x8000)) {
+            if (!(lp & (1L<<30))) runAction(*a,Paste);
+            return 0;
+        }
         if (wp==VK_F9 || wp==VK_F10 || wp==VK_F11 || wp==VK_F12 || wp==VK_PAUSE || (wp==VK_ESCAPE && a->full)) {
             if (!(lp & (1L<<30))) runAction(*a,wp==VK_F9?QuickSave:wp==VK_F10?QuickLoad:wp==VK_F12?Debug:wp==VK_PAUSE?Pause:Fullscreen);
             return 0;
@@ -426,13 +729,19 @@ LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp) {
         if (message==WM_KEYUP) return 0;
         break;
     case WM_KILLFOCUS: a->machine.bus.keys.fill(0);
+        a->keyboardDirections=a->keyboardButtons=255;
         a->machine.bus.directions=a->machine.bus.buttons=255; return 0;
     case WM_CLOSE:
+        if (a->machine.bus.tapeRecorder &&
+            MessageBoxW(window,L"Uscire senza esportare la registrazione della cassetta?",L"Flo-EMU",
+                        MB_ICONWARNING|MB_YESNO|MB_DEFBUTTON2)!=IDYES) return 0;
         if (a->machine.bus.disk && a->machine.bus.disk->dirty &&
             MessageBoxW(window,L"Uscire senza esportare il floppy modificato?",L"Flo-EMU",
                         MB_ICONWARNING|MB_YESNO|MB_DEFBUTTON2)!=IDYES) return 0;
+        try { a->recorder.stop(); }
+        catch(const std::exception& e) { MessageBoxA(window,e.what(),"Flo-EMU",MB_OK|MB_ICONWARNING); }
         DestroyWindow(window); return 0;
-    case WM_DESTROY: PostQuitMessage(0); return 0;
+    case WM_DESTROY: flo::closeTools(window); PostQuitMessage(0); return 0;
     }
     return DefWindowProcW(window,message,wp,lp);
 }
@@ -450,20 +759,35 @@ int run(HINSTANCE instance,int show,bool smoke) {
     cls.hIcon=LoadIconW(nullptr,IDI_APPLICATION);
     if (!RegisterClassW(&cls)) throw std::runtime_error("Impossibile registrare la finestra");
     app->menu=CreateMenu();
-    addMenu(app->menu,L"&Avvio",{{Demo,L"Demo Tramonto"},{Rom,L"Apri ROM..."},{Basic128,L"BASIC 128"},
-        {Basic10,L"BASIC 1.0"},{LoadBin,L"Carica BIN a $3000..."},{Quit,L"Esci"}});
-    addMenu(app->menu,L"&Supporti",{{MountTape,L"Inserisci K7 / K5..."},{RunTape,L"Avvia BIN da K7..."},
-        {Play,L"Riproduci cassetta"},{Stop,L"Ferma cassetta"},{Rewind,L"Riavvolgi cassetta"},
-        {Cart,L"Inserisci cartuccia..."},{Flash,L"BigRom (flash)..."},{BigCpu,L"BigRom (CPU)..."},
-        {OpenDisk,L"Inserisci floppy..."},{ExportDisk,L"Esporta floppy..."},{Eject,L"Espelli supporti"}});
+    addMenu(app->menu,L"&Avvio",{{Demo,L"Demo Tramonto"},{Rom,L"Apri ROM..."},{RomPair,L"Apri due chip ROM..."},
+        {Basic128,L"BASIC 128"},{Basic10,L"BASIC 1.0"},{Restart,L"Riavvia"},{LoadBin,L"Carica BIN a $3000..."},
+        {RememberRom,L"Ricorda ROM"},{ForgetRom,L"Dimentica ROM"},{NewWindow,L"Nuova finestra"},
+        {External,L"Avvia DCMOTO esterno..."},{Quit,L"Esci"}});
+    addMenu(app->menu,L"&Cassetta",{{MountTape,L"Inserisci K7 / K5 / WAV..."},{RunTape,L"Avvia BIN da cassetta..."},
+        {AutoTape,L"Avvia nastro in BASIC 1.0"},{Play,L"Riproduci"},{Stop,L"Ferma"},{Rewind,L"Riavvolgi"},
+        {RecordTape,L"Registra cassetta"},{ExportTape,L"Esporta K7..."},{ExportWav,L"Esporta WAV..."}});
+    addMenu(app->menu,L"&Supporti",{{Cart,L"Inserisci cartuccia..."},{Flash,L"BigRom (flash)..."},{BigCpu,L"BigRom (CPU)..."},
+        {OpenDisk,L"Inserisci floppy FD / SAP..."},{ExportDisk,L"Esporta floppy..."},{NewDisk,L"Crea floppy vuoto..."},
+        {Directory,L"DIR (dal BASIC)"},{Eject,L"Espelli supporti"}});
     addMenu(app->menu,L"S&tati",{{SaveState,L"Salva stato..."},{SaveEncrypted,L"Salva con password..."},{LoadState,L"Carica stato..."},
-        {QuickSave,L"Salva in memoria\tF9"},{QuickLoad,L"Ripristina dalla memoria\tF10"}});
-    addMenu(app->menu,L"&Visualizza",{{Pause,L"Pausa\tPause"},{Fullscreen,L"Schermo intero\tF11"},
-        {ToggleAudio,L"Audio"},{Debug,L"Debugger 6809E\tF12"}});
+        {QuickSave,L"Salva in memoria\tF9"},{QuickLoad,L"Ripristina dalla memoria\tF10"},
+        {RecentStateSave,L"Salva stato locale"},{RecentStateLoad,L"Ripristina stato locale"},
+        {Back5,L"Indietro di 5 fotogrammi"},{Back50,L"Indietro di 1 secondo"}});
+    addMenu(app->menu,L"&Visualizza",{{Pause,L"Pausa\tPause"},{StepFrame,L"Avanza di un fotogramma"},
+        {Fullscreen,L"Schermo intero\tF11"},{ToggleAudio,L"Audio"},{ToggleCrt,L"Filtro CRT"},
+        {OutputSettings,L"Regolazioni video e audio..."},{Screenshot,L"Cattura PNG..."},
+        {RecordGif,L"Registra GIF..."},{RecordWebm,L"Registra WebM..."},{StopVideo,L"Termina registrazione video"}});
+    addMenu(app->menu,L"S&trumenti",{{Keypad,L"Tastiera e joystick virtuali"},{Labs,L"Laboratori"},
+        {Debug,L"Debugger 6809E\tF12"},{Paste,L"Incolla testo\tCtrl+V"},{KeyboardJoy,L"Joystick con frecce e spazio"},
+        {Pad1Settings,L"Gamepad fisico: porta 1..."},{Pad2Settings,L"Gamepad fisico: porta 2..."}});
+    addMenu(app->menu,L"&Demo",{{Demo0,L"Modo 0"},{Demo33,L"Modo 33"},{Demo36,L"Modo 36"},{Demo37,L"Modo 37"},
+        {Demo38,L"Modo 38"},{Demo42,L"Modo 42"},{Demo123,L"Modo 123: Tramonto"},
+        {Diagnostic,L"Avvia ROM diagnostica"},{ExportDiag,L"Esporta ROM diagnostica..."},{ExampleTape,L"Crea K7 di prova..."}});
     app->window=CreateWindowExW(0,windowClass,title,WS_OVERLAPPEDWINDOW,
         CW_USEDEFAULT,CW_USEDEFAULT,960,640,nullptr,app->menu,instance,app.get());
     if (!app->window) throw std::runtime_error("Impossibile creare la finestra");
     ShowWindow(app->window,smoke?SW_SHOWNOACTIVATE:show);
+    if(!smoke) app->restoreRomBookmark();
     app->frame();
     struct Timer { Timer(){timeBeginPeriod(1);} ~Timer(){timeEndPeriod(1);} } timer;
     auto due=Clock::now();
@@ -493,7 +817,13 @@ int run(HINSTANCE instance,int show,bool smoke) {
                     const auto protectedState=flo::encodeState(app->machine,"CI-Flo-EMU");
                     app->machine.cpu.pc^=1;
                     flo::decodeState(app->machine,protectedState,"CI-Flo-EMU");
-                    if (app->machine.cpu.pc!=pc || !flo::smokeTestDebugger(app->window)) return 4;
+                    if (app->machine.cpu.pc!=pc || !flo::smokeTestDebugger(app->window) ||
+                        !flo::smokeTestLabs(app->window) || !flo::testDesktopTools()) return 4;
+                    if(app->paintCount<8) return 7;
+                    app->crtOn=true;
+                    app->frame();
+                    if(app->paintCount<9 || app->bitmap.bmiHeader.biHeight!=-400) return 7;
+                    app->crtOn=false;
                     const bool audioOpened=app->speaker.open();
                     if (app->speaker.active()!=audioOpened) return 5;
                     if (audioOpened) app->runFrame();

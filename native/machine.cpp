@@ -21,6 +21,7 @@ Bytes readFile(const std::filesystem::path& path, std::size_t limit) {
 }
 Machine::Machine() { setupDemo(); }
 void Machine::reset(Bytes firmware, Model model) {
+    if (bus.tapeRecorder) throw std::runtime_error("Ferma la registrazione");
     if (!firmware.empty() && firmware.size()!=65536) throw std::runtime_error("La ROM deve essere da 64 KiB");
     bus=Bus{};
     bus.firmware=std::move(firmware);
@@ -127,7 +128,13 @@ static std::vector<Bytes> tapeBlocks(const Bytes& data) {
     if (blocks.empty()) throw std::runtime_error("Nessun blocco MO");
     return blocks;
 }
-void Machine::loadTape(const Bytes& data,bool direct) {
+void Machine::loadTape(const Bytes& input,bool direct) {
+    if (bus.tapeRecorder) throw std::runtime_error("Ferma la registrazione");
+    if (input.size()>wavCassetteLimit) throw std::runtime_error("Cassetta oltre 32 MB");
+    Bytes decoded;
+    const bool wav=isWavCassette(input);
+    if (wav) decoded=cassetteFromWav(input);
+    const auto& data=wav?decoded:input;
     const auto blocks=tapeBlocks(data);
     const bool fast=!bus.firmware.empty();
     Bytes wave;
@@ -183,4 +190,27 @@ void Machine::loadTape(const Bytes& data,bool direct) {
     }
     bus.wave=std::move(wave); bus.tapeData=data; bus.position=0; bus.playing=false;
 }
+void Machine::startTapeRecording() {
+    if (bus.tapeRecorder) throw std::runtime_error("Registrazione in corso");
+    bus.playing=false;
+    bus.tapeRecorder.emplace(!bus.firmware.empty(),bus.cycles,(bus.ports[0].pins() & 64)!=0);
+}
+void Machine::stopTape() {
+    bus.playing=false;
+    if (bus.tapeRecorder) {
+        auto recorder=std::move(*bus.tapeRecorder);
+        bus.tapeRecorder.reset();
+        loadTape(recorder.finish(),false);
+    }
+}
+const Bytes& Machine::exportTape() {
+    if (bus.tapeRecorder) stopTape();
+    if (bus.tapeData.empty()) throw std::runtime_error("Nessuna cassetta inserita");
+    return bus.tapeData;
+}
+Bytes Machine::exportTapeWav() {
+    exportTape();
+    return cassetteToWav(bus.wave,!bus.firmware.empty());
+}
+
 }

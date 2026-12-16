@@ -77,6 +77,7 @@ void AudioMixer::tick(int dac, int buzzer, int tape) {
 }
 void Bus::idle() {
     ++cycles;
+    if (tapeRecorder) tapeRecorder->sample(cycles,(ports[0].pins() & 64)!=0);
     if (audio.enabled)
         audio.tick((ports[0].pins() & 4) ? 0 : (ports[3].pins() & 63), ports[1].pins() & 1, signal);
     if (++phase == frameCycles) { phase=0; ++frames; ports[1].pending=128; }

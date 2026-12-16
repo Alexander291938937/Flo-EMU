@@ -1,5 +1,9 @@
 #include "machine.hpp"
 #include "debug6809.hpp"
+#include "desktop_tools.hpp"
+#include "display.hpp"
+#include "demo_tools.hpp"
+#include "labs_core.hpp"
 #include <algorithm>
 #include <chrono>
 #include <iostream>
@@ -58,6 +62,17 @@ int selfTest() {
     m.runFrame();
     require(m.bus.frames==2,"Video clock");
     require(testDebuggerCore(),"Debugger 6809E");
+    require(testDesktopTools(),"Strumenti desktop");
+    require(testDisplay(),"Filtro CRT e PNG");
+    require(lab::verifyLabs(),"Laboratori");
+    m.reset(diagnosticRom());
+    for(int i=0;i<8;++i) m.runFrame();
+    m.render(pixels.data());
+    require(std::any_of(pixels.begin(),pixels.end(),[&](auto v){return v!=pixels[0];}),"ROM diagnostica");
+    require(blankDisk().size()==327680,"Floppy vuoto");
+    m.reset();
+    m.loadTape(sampleTape(),true);
+    require(m.cpu.pc==0x2000,"Avvio K7");
     return 0;
 }
 void benchmark() {

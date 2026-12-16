@@ -1,4 +1,5 @@
 #pragma once
+#include "tape.hpp"
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -49,6 +50,7 @@ struct Bus {
     std::optional<Disk> disk;
     AudioMixer audio;
     Bytes tapeData;
+    std::optional<TapeRecorder> tapeRecorder;
     bool directTape{};
     int demoMode{123};
     Model model{Model::pc128};

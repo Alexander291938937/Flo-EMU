@@ -1,17 +1,19 @@
-# Flo-EMU C++ (anteprima)
+# Flo-EMU desktop C++
 
-Il motore nativo porta direttamente il codice 6809E e PC128 di `flo_emu/`; la cartella Python rimane intatta. L'eseguibile Win32 contiene la demo e non richiede un interprete. Per funzionalità incluse e limitazioni vedi [le note dell'anteprima](RELEASE.md).
+L'eseguibile rilasciato è portatile. Questa guida riguarda solo chi vuole compilarlo. Vedi le [note della release](RELEASE.md) per controlli, supporti e limiti.
 
-## Compilazione e test
+## Windows x64, Visual Studio e vcpkg
 
-Servono CMake e un compilatore C++17. Su Windows usa un terminale con Visual Studio Build Tools:
-
-```sh
-cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+```powershell
+vcpkg install libvpx:x64-windows-static opus:x64-windows-static
+cmake -S native -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
+.\build\Release\Flo-EMU.exe --smoke-test
 ```
 
-Su Linux servono inoltre gli header di OpenSSL per leggere e scrivere gli stati; su Windows si usa la crittografia del sistema.
+Per una compilazione sperimentale senza WebM usa `-DFLO_ENABLE_WEBM=OFF`. Il pacchetto ufficiale include sempre entrambi i codificatori. Vedi [notices](notices) per le relative licenze. Lo smoke test avvia la finestra e verifica fotogrammi, modalità CRT, stati, debugger, laboratori e input virtuale; non richiede ROM o periferiche fisiche.
 
-Con Visual Studio, apri `build/Release/Flo-EMU.exe`. Il flag `--smoke-test` apre la finestra, disegna otto fotogrammi e verifica il debugger, il salvataggio e il motore prima di uscire. Su Linux si costruisce solo `flo_verify`: `build/flo_verify --benchmark` misura separatamente emulazione e conversione RGB, senza attesa del fotogramma o presentazione a schermo.
+## Test del motore su Linux
+
+Installa CMake, un compilatore C++17, pkg-config e gli header OpenSSL, libvpx e libopus. Configura da questa radice con `cmake -S native -B build -DCMAKE_BUILD_TYPE=Release`, compila e lancia `ctest --test-dir build --output-on-failure`. Se è presente Python vengono aggiunti i test di parità; per quelli cifrati è necessario il pacchetto `cryptography`.

@@ -1,5 +1,14 @@
 # Versioni di Flo-EMU
 
+## v0.4.0 · Desktop nativo C++
+
+- Eseguibile Windows x64 portatile: CPU 6809E, bus PC128, finestra Win32 e rendering nativi.
+- Audio, gamepad, CRT, PNG, GIF e WebM con traccia Opus; registrazione ed esportazione di cassette K7/WAV.
+- Salvataggi compatibili con Python, cifratura, slot e ritorno nel tempo; debugger completo, tastiera virtuale e laboratori.
+- Versione web offline e distribuzione Python di compatibilità disponibili nella stessa release.
+- Test di avvio in una cartella Windows separata e verifica delle DLL importate, test incrociati C++/Python per CPU, cassette e stati.
+
+
 ## 0.3.1 · Console desktop
 
 - Finestra Python ridimensionabile con le schede Avvio, Supporti, Stati e Opzioni.

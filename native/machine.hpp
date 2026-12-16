@@ -14,6 +14,10 @@ struct Machine {
     void runFrame();
     void loadProgram(const Bytes& data, int address);
     void loadTape(const Bytes& data, bool direct);
+    void startTapeRecording();
+    void stopTape();
+    const Bytes& exportTape();
+    Bytes exportTapeWav();
     void render(std::uint32_t* pixels) const; // 640 × 200, 0x00RRGGBB
 };
 Bytes readFile(const std::filesystem::path& path, std::size_t limit);

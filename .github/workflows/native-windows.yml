@@ -1,15 +1,17 @@
-name: Flo-EMU C++ for Windows
+name: Flo-EMU release portable Windows
 on:
   push:
-    branches: [native-windows-alpha-2]
+    branches: [native-windows-stable]
 permissions:
   contents: read
 concurrency:
-  group: flo-emu-native-alpha-2
+  group: flo-emu-native-v040
   cancel-in-progress: false
+
 jobs:
   verify:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
@@ -19,24 +21,58 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install "cryptography>=42"
-      - run: cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
-      - run: cmake --build build --config Release
-      - run: ctest --test-dir build -C Release --output-on-failure
-      - name: Verifica avvio Windows, stati, audio e debugger
+      - name: Dipendenze Linux e strumenti verifica video
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libvpx-dev libopus-dev ffmpeg
+          cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Dipendenze video statiche Windows
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath build/Release/Flo-EMU.exe -ArgumentList '--smoke-test' -PassThru
-          if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Timeout di avvio' }
-          if ($p.ExitCode -ne 0) { throw "Smoke test: $($p.ExitCode)" }
-          Copy-Item build/Release/Flo-EMU.exe Flo-EMU-Windows-x64.exe
+          $root = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $root) { $root = 'C:/vcpkg' }
+          if (-not (Test-Path "$root/vcpkg.exe")) { throw 'vcpkg non disponibile' }
+          & "$root/vcpkg.exe" install libvpx:x64-windows-static opus:x64-windows-static
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake -S native -B build -A x64 -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$root/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows-static
+      - run: cmake --build build --config Release --parallel 4
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - run: python -m unittest discover -s tests
+      - name: Decodifica GIF e video WebM con traccia Opus
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ffmpeg -v error -xerror -i build/smoke.gif -map 0:v:0 -f null -
+          ffmpeg -v error -xerror -i build/smoke.webm -map 0:v:0 -map 0:a:0 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate -of json build/smoke.webm
+      - name: Avvia e prova il file esatto da pubblicare in una cartella vuota
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'Flo-EMU-portable'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+          $exe = Join-Path $work 'Flo-EMU-Windows-x64.exe'
+          Copy-Item build/Release/Flo-EMU.exe $exe
+          python native/portable_pe.py $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $originalPath = $env:Path
+          try {
+            $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+            $p = Start-Process -FilePath $exe -WorkingDirectory $work -ArgumentList '--smoke-test' -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Timeout di avvio' }
+            if ($p.ExitCode -ne 0) { throw "Smoke test Windows: $($p.ExitCode)" }
+          } finally { $env:Path = $originalPath }
+          Copy-Item $exe Flo-EMU-Windows-x64.exe
       - uses: actions/upload-artifact@v4
         if: runner.os == 'Windows'
         with:
           name: Flo-EMU-Windows-x64
           path: Flo-EMU-Windows-x64.exe
           if-no-files-found: error
-  prerelease:
+
+  release:
     needs: verify
     runs-on: ubuntu-latest
     permissions:
@@ -46,14 +82,33 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: Flo-EMU-Windows-x64
-      - name: Pubblica anteprima, lasciando invariata la release stabile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepara i pacchetti Windows, browser e Python
+        run: |
+          set -euo pipefail
+          python -m pip install build
+          python -m build --outdir dist
+          mkdir -p dist/full dist/python
+          cp Flo-EMU-Windows-x64.exe dist/
+          cp index.html dist/Flo-EMU-Web-0.4.0.html
+          {
+            cat LICENSE
+            for n in native/notices/*; do printf '\n\n===== %s =====\n' "$(basename "$n")"; cat "$n"; done
+          } > dist/Third-party-LICENSES.txt
+          cp dist/{Flo-EMU-Windows-x64.exe,Flo-EMU-Web-0.4.0.html,Third-party-LICENSES.txt} dist/full/
+          cp native/RELEASE.md dist/full/LEGGIMI.md
+          cp -r flo_emu florenzi128 pyproject.toml Flo-EMU.pyw LICENSE docs dist/python/
+          cp README.md dist/python/
+          (cd dist/full && zip -q -r ../Flo-EMU-Windows-x64-Completo.zip .)
+          (cd dist/python && zip -q -r ../Flo-EMU-Desktop-Python-compat.zip .)
+          (cd dist && sha256sum *.exe *.html *.zip *.whl *.tar.gz Third-party-LICENSES.txt > SHA256SUMS.txt)
+      - name: Pubblica v0.4.0 solo dopo il superamento dei test
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          tag=v0.4.0-alpha.2
-          sha256sum Flo-EMU-Windows-x64.exe > SHA256SUMS.txt
-          gh release create "$tag" Flo-EMU-Windows-x64.exe SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --latest=false \
-            --title "Flo-EMU v0.4.0-alpha.2 · Audio, stati e debugger C++" \
+          gh release create v0.4.0 dist/*.exe dist/*.html dist/*.zip dist/*.whl dist/*.tar.gz \
+            dist/Third-party-LICENSES.txt dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --latest --title 'Flo-EMU v0.4.0 · Desktop nativo C++' \
             --notes-file native/RELEASE.md
