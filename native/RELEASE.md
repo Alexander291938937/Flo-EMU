@@ -2,7 +2,7 @@
 
 **Flo-EMU-Windows-x64.exe** è il desktop nativo per Windows 10/11 a 64 bit: non serve installare Python, Visual Studio, un compilatore C++ o FFmpeg. Il file non è firmato digitalmente.
 
-**Flo-EMU-Windows-x64-Completo.zip** contiene lo stesso eseguibile, il file HTML offline, istruzioni e licenze. La versione browser è anche disponibile come download separato. Per script e compatibilità rimangono il pacchetto Python, il sorgente e il desktop Python precedente.
+**Flo-EMU-Windows-x64-Completo.zip** contiene lo stesso eseguibile, il file HTML offline, istruzioni e licenze. La versione browser è anche disponibile come download separato. Sorgenti e test del desktop sono in C++; le versioni storiche non sono state modificate.
 
 ## Desktop C++
 
@@ -10,7 +10,7 @@
 - Cassette K7/K5/WAV, registrazione K7, esportazione K7/WAV, cartucce standard e BigRom, floppy FD/SAP con controller CD90-640, creazione di floppy vuoti.
 - Audio WinMM, tastiera e joystick virtuali, gamepad fisici XInput/WinMM configurabili su due porte, incolla nella tastiera emulata.
 - Schermo intero, filtro CRT regolabile, catture PNG, GIF e registrazioni WebM con audio.
-- File .state compatibili con Python, anche protetti con password, slot locali e ritorno di 5 o 50 fotogrammi.
+- File .state compatibili con le versioni precedenti, anche protetti con password, slot locali e ritorno di 5 o 50 fotogrammi.
 - Debugger Motorola 6809E (F12), disassemblato, passo singolo, accesso alla memoria e cinque laboratori.
 
 Da **Visualizza → Audio** puoi abilitare l’altoparlante; **F11** attiva lo schermo intero. Per caricare uno stato associato a supporti, monta gli stessi ROM, cartuccia e floppy prima del ripristino.

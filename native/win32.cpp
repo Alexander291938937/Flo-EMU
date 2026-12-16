@@ -28,7 +28,7 @@ namespace {
 using Clock=std::chrono::steady_clock;
 constexpr auto period=std::chrono::microseconds(19968);
 constexpr wchar_t windowClass[]=L"FloEMU.Native";
-constexpr wchar_t title[]=L"Flo-EMU 0.4.0 | Florenzi Emulator";
+constexpr wchar_t title[]=L"Flo-EMU 0.4.1 | Florenzi Emulator";
 enum Command { Demo=100, Rom, Basic128, Basic10, LoadBin, MountTape, RunTape, Play,
     Stop, Rewind, Cart, Flash, BigCpu, OpenDisk, ExportDisk, Eject, Pause,
     Fullscreen, Debug, Quit, ToggleAudio, SaveState, SaveEncrypted, LoadState, QuickSave, QuickLoad,

@@ -16,4 +16,6 @@ Per una compilazione sperimentale senza WebM usa `-DFLO_ENABLE_WEBM=OFF`. Il pac
 
 ## Test del motore su Linux
 
-Installa CMake, un compilatore C++17, pkg-config e gli header OpenSSL, libvpx e libopus. Configura da questa radice con `cmake -S native -B build -DCMAKE_BUILD_TYPE=Release`, compila e lancia `ctest --test-dir build --output-on-failure`. Se è presente Python vengono aggiunti i test di parità; per quelli cifrati è necessario il pacchetto `cryptography`.
+Installa CMake, un compilatore C++17, pkg-config e gli header OpenSSL, libvpx e libopus. Configura da questa radice con `cmake -S native -B build -DCMAKE_BUILD_TYPE=Release`, compila e lancia `ctest --test-dir build --output-on-failure`.
+
+I test sono eseguibili C++. CTest verifica CPU, cassette, salvataggi, grafica, controller e registrazione senza avviare un interprete.

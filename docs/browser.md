@@ -23,7 +23,7 @@ Per l’uso offline puoi [scaricare index.html](https://github.com/Alexander2919
 | [Olivetti Prodest PC128](https://alexander291938937.github.io/Flo-EMU/) | Browser · predefinito | ROM PC128 per BASIC 128 e BASIC 1.0 |
 | [Thomson MO6](https://alexander291938937.github.io/Flo-EMU/?model=mo6) | Browser | ROM MO6, tre revisioni riconosciute |
 | [Thomson MO5NR](https://alexander291938937.github.io/Flo-EMU/?model=mo5nr) | Browser · sperimentale | BASIC locale, senza rete Nanoréseau |
-| Altri profili DCMOTO | Windows · applicazione esterna | Python 3 e DCMOTO 2026.01.01 · [Istruzioni](guida.md#dcmoto-per-windows) |
+| Altri profili DCMOTO | Windows · applicazione esterna | Desktop C++ e una copia di DCMOTO per Windows · [Istruzioni](guida.md#dcmoto-per-windows) |
 
 Il menu **Cambia sistema** consente di aprire un secondo modello in una nuova scheda senza interrompere la sessione corrente.
 

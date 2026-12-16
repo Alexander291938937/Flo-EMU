@@ -64,13 +64,13 @@ I nuovi stati includono la cassetta inserita. Gli stati precedenti possono richi
 
 ## DCMOTO per Windows
 
-I profili del gruppo **DCMOTO per Windows** aprono sessioni esterne al browser. Servono Python 3 con Tkinter e una copia locale di DCMOTO 2026.01.01.
+I profili del gruppo **DCMOTO per Windows** richiedono un emulatore esterno. Installa o prepara la tua copia di DCMOTO, quindi:
 
-1. Scegli il modello e scarica l’avviatore Python `.pyw`.
-2. Apri l’avviatore, verifica il modello e seleziona **Scegli DCMOTO e avvia**.
-3. Indica l’eseguibile sul PC e conferma il riavvio richiesto da DCMOTO.
+1. Scarica e apri il [desktop Flo-EMU per Windows](https://github.com/Alexander291938937/Flo-EMU/releases/latest/download/Flo-EMU-Windows-x64.exe).
+2. Scegli **Avvio → Avvia DCMOTO esterno** e seleziona l’eseguibile di DCMOTO.
+3. Nella finestra di DCMOTO scegli il modello che ti serve.
 
-L’avviatore usa una copia temporanea dell’eseguibile. Salva i tuoi file fuori dalla cartella temporanea. Gli stati di Flo-EMU e quelli nativi di DCMOTO hanno formati diversi.
+Il browser non può aprire direttamente un eseguibile locale. Gli stati Flo-EMU e quelli nativi di DCMOTO hanno formati diversi.
 
 ## Risoluzione dei problemi
 

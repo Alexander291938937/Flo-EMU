@@ -1,5 +1,12 @@
 # Versioni di Flo-EMU
 
+## v0.4.1 · Distribuzione solo C++ e web
+
+- Rimossi sorgenti, test e pacchetti Python dal ramo principale e dalla distribuzione corrente. I test eseguono ora codice nativo.
+- Il sito non scarica più un avviatore separato per DCMOTO: indirizza al desktop C++ per avviare l’applicazione esterna.
+- Le release già pubblicate restano intatte.
+
+
 ## v0.4.0 · Desktop nativo C++
 
 - Eseguibile Windows x64 portatile: CPU 6809E, bus PC128, finestra Win32 e rendering nativi.
