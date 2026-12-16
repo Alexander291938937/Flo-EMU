@@ -6,6 +6,8 @@
 - Il sito non scarica più un avviatore separato per DCMOTO: indirizza al desktop C++ per avviare l’applicazione esterna.
 - Le release già pubblicate restano intatte.
 
+> **Nota per chi sviluppa e prova Flo-EMU su Windows:** durante l’emulazione lo schermo può sfarfallare. Questa versione resta disponibile; per l’uso su Windows è consigliata la [v0.4.2](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.2), che corregge il ridisegno.
+
 
 ## v0.4.0 · Desktop nativo C++
 
@@ -14,6 +16,8 @@
 - Salvataggi compatibili con Python, cifratura, slot e ritorno nel tempo; debugger completo, tastiera virtuale e laboratori.
 - Versione web offline e distribuzione Python di compatibilità disponibili nella stessa release.
 - Test di avvio in una cartella Windows separata e verifica delle DLL importate, test incrociati C++/Python per CPU, cassette e stati.
+
+> **Nota per chi sviluppa e prova Flo-EMU su Windows:** durante l’emulazione lo schermo può sfarfallare. Questa versione resta disponibile; per l’uso su Windows è consigliata la [v0.4.2](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.2), che corregge il ridisegno.
 
 
 ## 0.3.1 · Console desktop
