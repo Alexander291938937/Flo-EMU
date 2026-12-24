@@ -1,4 +1,5 @@
 #include "machine.hpp"
+#include "demo_tools.hpp"
 #include <array>
 #include <iostream>
 #include <stdexcept>
@@ -85,6 +86,39 @@ void verify(const flo::Bytes& expected,bool fast,std::size_t size,std::uint32_t 
 }
 }
 int main() try {
+    // Guest motor gate: PLAY remains armed, but no bytes are consumed while
+    // the 6821 CA2 control signal is high or not set to manual output.
+    flo::Machine deck;
+    deck.bus.firmware.assign(65536,0);
+    auto sample=flo::sampleTape();
+    require(!deck.loadTape(sample,false),"Mounted tape reported direct boot");
+    require(deck.tapeBootCommand()==L"LOADM\"CASS:\",,R\n","BIN boot command");
+    deck.bus.playing=true;
+    deck.bus.write(0xa7c2,0x3e);
+    for(int i=0;i<1000;++i) deck.bus.idle();
+    require(deck.bus.position==0 && deck.bus.playing,"Motor off consumed tape");
+    deck.bus.write(0xa7c2,0x36);
+    for(int i=0;i<1000;++i) deck.bus.idle();
+    require(deck.bus.position>0,"Motor on did not move tape");
+    deck.bus.write(0xa7c2,0x3e);
+    auto stopped=deck.bus.position;
+    for(int i=0;i<1000;++i) deck.bus.idle();
+    require(deck.bus.position==stopped && deck.bus.playing,"Pause lost tape position");
+    deck.bus.write(0xa7c2,0x36);
+    for(int i=0;i<1000;++i) deck.bus.idle();
+    require(deck.bus.position>stopped,"Motor resume failed");
+    auto multi=sample;
+    multi.insert(multi.end(),{1,1,1,0x3c,0x5a,1,4,0x42,1,0xbd});
+    require(!deck.loadTape(multi,true,true),"Multistage BIN did not fall back to sequential boot");
+    require(deck.bus.tapeData==multi && !deck.bus.directTape && deck.bus.position==0,"Multistage payload lost");
+    bool rejected=false;
+    try { deck.loadTape(multi,true); } catch(const std::runtime_error&) { rejected=true; }
+    require(rejected,"Legacy direct API accepted multistage tape");
+    auto basicTape=sample;
+    basicTape[10+4+11]=0; // Header kind BASIC instead of BIN: adjust checksum.
+    basicTape[10+4+14]+=2;
+    deck.loadTape(basicTape,false);
+    require(deck.tapeBootCommand()==L"RUN\"CASS:\"\n","BASIC boot command");
     const flo::Bytes standard={1,1,1,1,1,1,1,1,1,1,0x3c,0x5a,1,4,1,2,253};
     const flo::Bytes extended={1,1,1,1,1,1,1,1,1,1,0x3c,0x5a,0,15,1,2,3,4,5,6,7,8,9,10,11,12,13,14,151};
     // Waveform CRC32s retained from the v0.3.1 cassette reference.

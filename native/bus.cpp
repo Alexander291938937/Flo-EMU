@@ -81,8 +81,12 @@ void Bus::idle() {
     if (audio.enabled)
         audio.tick((ports[0].pins() & 4) ? 0 : (ports[3].pins() & 63), ports[1].pins() & 1, signal);
     if (++phase == frameCycles) { phase=0; ++frames; ports[1].pending=128; }
-    if (playing) {
-        const auto pulse=position++ * (firmware.empty() ? 2 : 4) / 833;
+    // PLAY engages the deck; the 6821 CA2 system output controls the motor.
+    // CA2 configured as static low (CRA bits 5:3 = 110) starts the MO cassette.
+    // Never consume tape while the guest has turned the motor off.
+    if (playing && tapeMotorOn()) {
+        const auto pulse=tapePulse();
+        ++position;
         playing=pulse < wave.size();
         signal=playing ? wave[pulse] : 0;
     } else signal=0;

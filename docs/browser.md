@@ -6,15 +6,34 @@
 
 ## Primo avvio
 
-**Per provare l’interfaccia** apri il sito e scegli **Esplora la demo**. Passa da **Vintage** a **Piatto** per confrontare le due modalità video.
+Il PC128 OPEN integrato parte automaticamente. E' una ROM indipendente sperimentale: puoi sostituirla con una tua ROM autorizzata, oppure usare la demo Tramonto. Per l'audio premi **Attiva audio**. Apri un K7 da **Apri nastro** e ritrovalo in **Opzioni > Recenti**; usa Stati per riprendere la stessa partita. Il file HTML offline ha il proprio archivio locale.
 
-**Per usare il PC128** seleziona **Apri ROM PC128**, scegli il tuo file `pc128.rom` estratto dall’archivio e avvia **BASIC 128**. Fai clic sul monitor, digita il comando seguente e premi Invio.
+[Rapporto completo v0.4.3](release-0.4.3.md).
 
-```basic
-PRINT "CIAO PC128"
-```
+## Cassette BIN multistadio
 
-Per l’uso offline puoi [scaricare index.html](https://github.com/Alexander291938937/Flo-EMU/blob/main/index.html) con **Download raw file** e aprirlo nel browser. Il file locale e il sito possono avere archivi separati. Esporta lo stato prima di passare dall’uno all’altro.
+La modalità **Automatico · BIN o BASIC** usa il caricamento sequenziale del BASIC 1.0 per i BIN con ulteriori blocchi dopo il primo fine file. Il registratore rimane armato in Play: il nastro avanza solo quando il programma attiva il motore. I BIN semplici mantengono l’avvio rapido.
+
+**Caricamento accelerato automatico** (attivo di default) esegue più fotogrammi emulati per aggiornamento dello schermo solamente a motore acceso, senza modificare la frequenza della CPU emulata o la sequenza dei bit. L’audio viene sospeso durante l’accelerazione e la cronologia di rewind riparte alla velocità normale; la registrazione GIF/WebM e su cassetta rimane a velocità normale. L’accelerazione dipende dalle prestazioni del computer e non equivale a un’iniezione istantanea dei blocchi. Il registratore mostra se il motore è fermo con PLAY armato, se sta leggendo e la percentuale del nastro fisico sintetizzato consumata.
+
+## Palette video
+
+Nel pannello video, scegli **EF9369 · gamma 2,8** per la curva analogica del
+chip Thomson, oppure **Lineare** per la resa storica. La conversione riguarda
+soltanto l’uscita RGB, compresi bordo, PNG/GIF/WebM e composito diagnostico;
+i dati grezzi, la palette hardware e i salvataggi non cambiano.
+Riferimento: [EF9369, scheda tecnica originale, p. 7](https://filedn.eu/l8fxcG16N8iQwXfMASdK9c4/DAI/doctechnique/Scans_Docs_De_PJ/Thomson_EF9369_Single_Chip_Color_Palette.pdf#page=7).
+
+## Firmware indipendenti / OPEN ROM
+
+Seleziona PC128 e carica il file ROM da 64 KiB. L’identificazione delle OPEN ROM
+usa il formato a quattro banchi PC128OPN, non un hash fisso. Il menu mostra
+**Avvia BASIC 128**, **Avvia monitor OPEN** e il caricatore K7 sperimentale.
+Con ROM sconosciute non uniformi e vettori di reset plausibili, il browser
+chiede una conferma e lascia usare il menu nativo della ROM. Non viene eseguito
+automaticamente alcun comando di caricamento del BASIC originale. Le rom non
+sono incluse nella distribuzione. La compatibilità di firmware, caricatore K7,
+ABI e programmi legacy non è garantita.
 
 ## Sistemi disponibili
 

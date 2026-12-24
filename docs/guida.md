@@ -17,7 +17,7 @@ Usa **Cambia sistema** accanto al nome del computer per scegliere un altro model
 
 ## ROM e avvio
 
-Il PC128 è il modello iniziale. Nel pannello **Avvio** usa **Apri ROM PC128** e seleziona `pc128.rom` da 64 KiB. Se il firmware è suddiviso in due parti da 32 KiB, apri **Gestisci ROM e cartucce**, scegli **Sistema** e seleziona insieme le due parti. Estrai prima gli eventuali archivi ZIP.
+Il PC128 è il modello iniziale e avvia automaticamente PC128 OPEN, firmware indipendente in anteprima. I risultati e i limiti sono nella [scheda v0.4.3](release-0.4.3.md). Per sostituire il firmware integrato con una tua ROM autorizzata, segui la procedura qui sotto. Nel pannello **Avvio** usa **Apri ROM PC128** e seleziona `pc128.rom` da 64 KiB. Se il firmware è suddiviso in due parti da 32 KiB, apri **Gestisci ROM e cartucce**, scegli **Sistema** e seleziona insieme le due parti. Estrai prima gli eventuali archivi ZIP.
 
 Il browser conserva una copia locale della ROM per il modello selezionato. Per rimuoverla apri **Gestisci ROM e cartucce**, scegli **Sistema** e premi **Rimuovi ROM di sistema**. La navigazione privata e la cancellazione dei dati del sito possono eliminare anche i salvataggi locali.
 

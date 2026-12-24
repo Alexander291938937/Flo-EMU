@@ -1,23 +1,25 @@
-# Flo-EMU · Florenzi Emulator
+# Flo-EMU - Florenzi Emulator
 
-Emulatore dell’**Olivetti Prodest PC128**, disponibile come desktop nativo in C++ per Windows e come applicazione web. La demo **Tramonto** funziona senza ROM.
+Emulatore dell'**Olivetti Prodest PC128**, desktop nativo C++ per Windows x64 e applicazione HTML autonoma. **v0.4.3 (anteprima)** integra PC128 OPEN, un firmware indipendente in sviluppo: non occorre scaricare DCMOTO o una ROM commerciale per provare l'avvio e i programmi supportati.
 
-[Release corrente](https://github.com/Alexander291938937/Flo-EMU/releases/latest) · [Avvia nel browser](https://alexander291938937.github.io/Flo-EMU/) · [Compila dai sorgenti](native/README.md) · [Novità](CHANGELOG.md)
+[Scarica v0.4.3](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.3) | [Apri nel browser](https://alexander291938937.github.io/Flo-EMU/) | [Note di release e test](docs/release-0.4.3.md) | [Compila dai sorgenti](native/README.md) | [Changelog](CHANGELOG.md)
 
-## Desktop Windows
+> Compatibilita' sperimentale: PC128 OPEN non e' ancora completamente equivalente alla ROM originale. 2.276 cassette sono accettate dal trasporto, ma non sono stati collaudati tutti i giochi fino alla fine.
 
-Scarica [Flo-EMU-Windows-x64.exe](https://github.com/Alexander291938937/Flo-EMU/releases/latest/download/Flo-EMU-Windows-x64.exe) e aprilo su Windows a 64 bit. L’eseguibile è portatile: non richiede un compilatore, Visual Studio, Python o FFmpeg.
+## Primo avvio
+1. Windows: scarica `Flo-EMU-Windows-x64.exe` dalla release, aprilo; non servono Python, compilatori o FFmpeg. HTML: apri il sito o `Flo-EMU.html` offline.
+2. PC128 OPEN parte automaticamente. Puoi usare BASIC, Monitor o caricare un K7 con **Cassetta > Avvia BIN da cassetta** / **Apri nastro**.
+3. Per abilitare l'audio usa **Visualizza > Audio** oppure **Attiva audio** nel browser. Il caricamento accelerato sospende temporaneamente l'audio.
+4. **Opzioni > Recenti** conserva cassette e firmware con miniature reali; seleziona un elemento per avviarlo nuovamente. Per riprendere la stessa partita usa **Stati**.
+5. Puoi caricare una ROM PC128 storica da una tua copia autorizzata oppure scegliere la demo Tramonto.
 
-Supporta cassette K7/K5/WAV, cartucce standard e BigRom, floppy FD/SAP con firmware CD90-640, audio, gamepad, CRT, screenshot PNG, registrazioni GIF/WebM, salvataggi .state, debugger 6809E e laboratori. F11 attiva lo schermo intero e F12 il debugger. Per BASIC carica la tua ROM PC128.
+## Funzionalita'
+- CPU 6809E, video PC128, bordi SYSTEM2, profilo EF9369 gamma 2,8 e lineare, CRT e PNG.
+- K7/K5/WAV, caricamento accelerato sincronizzato al motore, registrazione cassetta, cartucce/BigRom, floppy FD/SAP con firmware CD90-640 fornito dall'utente.
+- Tastiera, joystick, gamepad fisici nel desktop, debugger F12, schermo intero F11, laboratori, GIF/WebM, stati e ripristino.
+- EXE e HTML con lo stesso firmware OPEN; supporto sperimentale di altre ROM e modelli. Nessun dato di gioco o ROM originale incluso.
 
-## Browser
+## Verifiche e sviluppo
+Vedi [risultati misurati e limiti](docs/release-0.4.3.md), [guida browser](docs/browser.md) e [sorgente C++](native/). I test di integrazione sono in `tests/`. Il sito e' l'HTML autonomo distribuito tramite GitHub Pages; non richiede backend o API esterne per emulare. Conserva i file originali e non confondere l'avvio riuscito con la parita' completa dell'hardware.
 
-Usa [Flo-EMU Web](https://alexander291938937.github.io/Flo-EMU/) o scarica il file HTML offline dalla release. Vedi la [guida browser](docs/guida.md) e i [modelli supportati](docs/browser.md).
-
-## Sviluppo
-
-Il [sorgente C++](native/) include CPU 6809E, bus PC128, supporti, salvataggi e frontend Win32. I test sono eseguibili nativi tramite CTest. L’[esempio Somma](examples/somma.cpp) esegue un piccolo programma 6809E senza bisogno di firmware.
-
-Le [release precedenti](https://github.com/Alexander291938937/Flo-EMU/releases) restano disponibili per chi usa una versione storica. Le ROM e le immagini dei programmi sono fornite dall’utente.
-
-[Contribuire](CONTRIBUTING.md) · [Licenza MIT](LICENSE)
+[Release precedenti](https://github.com/Alexander291938937/Flo-EMU/releases) | [Contribuire](CONTRIBUTING.md) | [MIT Flo-EMU](LICENSE) | [MIT PC128 OPEN](LICENSE-PC128-OPEN)

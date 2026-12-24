@@ -58,6 +58,9 @@ struct Bus {
     int phase{}, index{}, sys1{}, sys2{}, cart{}, legacy{}, page{}, mode{}, pen{}, signal{};
     int directions{255}, buttons{255};
     bool playing{};
+    bool tapeMotorOn() const { return firmware.empty() || (ports[0].control & 0x38)==0x30; }
+    bool tapeReading() const { return playing && !wave.empty() && tapeMotorOn(); }
+    std::uint64_t tapePulse() const { return position*(firmware.empty()?2:4)/833; }
     bool irq() const { return ports[1].pending && (ports[1].control & 1); }
     bool firq() const { return false; }
     void idle();

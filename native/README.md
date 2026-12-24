@@ -19,3 +19,22 @@ Per una compilazione sperimentale senza WebM usa `-DFLO_ENABLE_WEBM=OFF`. Il pac
 Installa CMake, un compilatore C++17, pkg-config e gli header OpenSSL, libvpx e libopus. Configura da questa radice con `cmake -S native -B build -DCMAKE_BUILD_TYPE=Release`, compila e lancia `ctest --test-dir build --output-on-failure`.
 
 I test sono eseguibili C++. CTest verifica CPU, cassette, salvataggi, grafica, controller e registrazione senza avviare un interprete.
+
+**Opzioni → Recenti (Windows):** conserva localmente fino a sei sessioni
+di firmware/distinti sistemi o Demo, con data/ora dell'apertura e miniatura
+reale dell'area video emulata. Riapri avvia nuovamente il firmware originale
+(previa verifica SHA-256 per le ROM esterne): non ripristina RAM, supporti
+o stati. Le miniature e i metadati sono nel file locale
+`%LOCALAPPDATA%/Flo-EMU/recent-v1.bin`; nessuna ROM e copiata. Si puo
+rimuovere una voce oppure svuotare l'elenco senza eliminare ROM o salvataggi.
+L'avvio predefinito resta PC128 OPEN integrata.
+
+**Cassette recenti:** il pannello Recenti offre due raccolte separate (fino a sei
+Cassette e sei Firmware). Si apre sulla lista Cassette quando non e vuota.
+Ogni cassetta conserva il percorso originale, lo SHA-256, il metodo di caricamento
+e il firmware/modello con cui era stata aperta. L'anteprima e un fotogramma reale
+dell'emulatore, non una schermata del desktop. Riapri verifica entrambi i file e
+ricarica la cassetta dall'inizio con il caricamento rapido o sequenziale normale;
+non ripristina lo stato di gioco. File mancanti/modificati non vengono avviati.
+Il vecchio formato FLR1 delle voci Firmware viene letto e migrato a FLR2, senza
+copiare ROM o cassette nel file di cronologia.

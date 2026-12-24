@@ -1,0 +1,3 @@
+#include "resources.h"
+// Logo della favicon in index.html, in piu risoluzioni per Explorer.
+IDI_FLO_EMU ICON "flo-emu.ico"

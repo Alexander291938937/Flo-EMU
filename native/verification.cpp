@@ -41,6 +41,23 @@ int selfTest() {
     audioTest();
     Machine m;
     auto require=[](bool pass,const char* text) { if (!pass) throw std::runtime_error(text); };
+    {
+        Bytes open(65536,0xff);
+        constexpr char magic[]="PC128OPN";
+        for(unsigned bank=0;bank<4;++bank) {
+            const unsigned base=bank*16384;
+            std::copy(magic,magic+8,open.begin()+base);
+            open[base+8]=bank;
+            if(bank<2) {open[base+0x3000]=0x12;open[base+16382]=0xf0;open[base+16383]=0;}
+        }
+        require(hasPc128ResetVectors(open) && isOpenPc128Rom(open),"Riconoscimento ROM Open");
+        open[3*16384+8]=1;
+        require(hasPc128ResetVectors(open) && !isOpenPc128Rom(open),"ID banco ROM Open");
+        open[3*16384+8]=3; open[32766]=0xc0;
+        require(!hasPc128ResetVectors(open) && !isOpenPc128Rom(open),"Vettore reset ROM non valido");
+        open.resize(65535);
+        require(!hasPc128ResetVectors(open),"Dimensione ROM non valida");
+    }
     m.loadProgram({0x10,0xCE,0x50,0x00,0x86,21,0x8B,21,0xB7,0x21,0x00,0x13},0x3000);
     for (int i=0;i<5;++i) m.cpu.step();
     require(m.cpu.a==42 && m.bus.peek(0x2100)==42 && m.cpu.wait==Cpu::Wait::sync,"6809");
@@ -63,7 +80,21 @@ int selfTest() {
     require(m.bus.frames==2,"Video clock");
     require(testDebuggerCore(),"Debugger 6809E");
     require(testDesktopTools(),"Strumenti desktop");
-    require(testDisplay(),"Filtro CRT e PNG");
+    require(testDisplay(),"Filtro CRT, PNG e palette 4096 colori");
+    {
+        // The display profile changes only host pixels, not emulated memory.
+        Machine colors;
+        colors.bus.mode=123; colors.bus.sys2=0;
+        colors.bus.ram[0]=0x11; colors.bus.ram[8192]=0x11;
+        colors.bus.write(0xA7DB,2); colors.bus.write(0xA7DA,0x81);
+        colors.bus.write(0xA7DA,0xf5);
+        colors.render(pixels.data(),PaletteProfile::linear);
+        require(pixels[0]==0x118855 && pixels[15]==0x118855,"Palette lineare raster");
+        colors.render(pixels.data(),PaletteProfile::ef9369);
+        require(pixels[0]==0x61ccac && pixels[15]==0x61ccac,"Palette EF9369 raster");
+        colors.render(pixels.data());
+        require(pixels[0]==0x118855,"Default core compatibile");
+    }
     require(lab::verifyLabs(),"Laboratori");
     m.reset(diagnosticRom());
     for(int i=0;i<8;++i) m.runFrame();

@@ -1,14 +1,41 @@
 #include "machine.hpp"
+#include "display.hpp"
 #include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <iterator>
 #include <numeric>
 #include <stdexcept>
 #include <string_view>
 #include <utility>
 namespace flo {
+bool hasPc128ResetVectors(const Bytes& data) {
+    if(data.size()!=65536) return false;
+    for(unsigned bank=0;bank<2;++bank) {
+        const auto base=bank*16384;
+        const unsigned reset=(unsigned(data[base+16382])<<8)|data[base+16383];
+        if(reset<0xf000 || reset>=0xfff0) return false;
+        const auto entry=data.begin()+base+reset-0xc000;
+        if(std::all_of(entry,entry+4,[](auto x){return x==0xff;}) ||
+           std::all_of(entry,entry+4,[](auto x){return x==0;})) return false;
+    }
+    return true;
+}
+bool isOpenPc128Rom(const Bytes& data) {
+    if(!hasPc128ResetVectors(data)) return false;
+    constexpr char magic[]="PC128OPN";
+    for(unsigned bank=0;bank<4;++bank) {
+        const auto start=data.begin()+bank*16384;
+        if(!std::equal(magic,magic+8,start) || start[8]!=bank) return false;
+    }
+    return true;
+}
+bool hasOpenPc128V1Menu(const Bytes& data) {
+    constexpr std::string_view tag="PC128 BASIC 1.0";
+    return isOpenPc128Rom(data) && std::equal(tag.begin(),tag.end(),data.begin()+16);
+}
 Bytes readFile(const std::filesystem::path& path, std::size_t limit) {
     std::ifstream in(path,std::ios::binary|std::ios::ate);
     if (!in) throw std::runtime_error("Impossibile aprire il file");
@@ -79,12 +106,9 @@ void Machine::setupDemo() {
         for (int n=0;n<rle[i];++n,++out) bus.ram[32768+(out/8000)*8192+out%8000]=rle[i+1];
     bus.mode=123;
 }
-void Machine::render(std::uint32_t* out) const {
+void Machine::render(std::uint32_t* out,PaletteProfile profile) const {
     std::uint32_t colors[16];
-    for (int i=0;i<16;++i) {
-        const auto lo=bus.palette[2*i], hi=bus.palette[2*i+1];
-        colors[i]=(((lo&15)*17u)<<16)|(((lo>>4)*17u)<<8)|((hi&15)*17u);
-    }
+    for (int i=0;i<16;++i) colors[i]=paletteRgb(bus,i,profile);
     const int base=(bus.sys2>>6)*16384;
     for (int i=0;i<8000;++i) {
         const int a=bus.ram[base+i], b=bus.ram[base+8192+i];
@@ -116,19 +140,42 @@ static std::vector<Bytes> tapeBlocks(const Bytes& data) {
         if (p+4>data.size() || data[p]!=0x3c || data[p+1]!=0x5a)
             throw std::runtime_error("Blocco MO non valido");
         const int kind=data[p+2], size=data[p+3];
-        if (blocks.empty()) extended=kind==0&&size==15;
+        if (blocks.empty() || (kind==0&&blocks.back()[2]==255)) extended=kind==0&&size==15;
         const auto end=p+4+(size?size:256)-(extended?0:1);
         if ((kind!=0&&kind!=1&&kind!=255) || end>data.size() || end<p+5 || blocks.size()>=4096)
             throw std::runtime_error("Lunghezza o tipo di blocco K7 errati");
-        if (std::accumulate(data.begin()+p+4,data.begin()+end,0)&255)
-            throw std::runtime_error("Checksum K7 errato");
+        if (std::accumulate(data.begin()+p+4,data.begin()+end,0)&255) {
+            // Some physical-format images have an opaque custom FF FF stream
+            // between a valid EOF and a fresh, checksummed file header. Keep
+            // every raw byte; do not pretend its payload has a Thomson checksum.
+            if (kind!=255 || size!=255 || blocks.empty() || blocks.back()[2]!=255 || blocks.back()[3]!=2)
+                throw std::runtime_error("Checksum K7 errato");
+            std::size_t next=data.size();
+            for (std::size_t i=p+5;i+13<data.size();++i) {
+                if(data[i]!=0xDC)continue;
+                std::size_t h=i+1;
+                while(h<data.size()&&data[h]==1)++h;
+                if(h-i-1<8||h+4>data.size()||data[h]!=0x3c||data[h+1]!=0x5a||data[h+2]!=0)continue;
+                const int len=data[h+3];
+                const auto e=h+4+(len?len:256)-(len==15?0:1);
+                if(e<=data.size()&&e>=h+5&&!(std::accumulate(data.begin()+h+4,data.begin()+e,0)&255)){next=i;break;}
+            }
+            if(next==data.size()||next-p<5)throw std::runtime_error("Blocco K7 grezzo: intestazione successiva non riconosciuta");
+            blocks.emplace_back(data.begin()+p,data.begin()+next);p=next;continue;
+        }
         blocks.emplace_back(data.begin()+p,data.begin()+end);
         p=end;
     }
     if (blocks.empty()) throw std::runtime_error("Nessun blocco MO");
     return blocks;
 }
-void Machine::loadTape(const Bytes& input,bool direct) {
+static bool firstBlockIsBin(const std::vector<Bytes>& blocks) {
+    return !blocks.empty() && blocks.front().size()>=16 && blocks.front()[2]==0 && blocks.front()[15]==2;
+}
+std::wstring Machine::tapeBootCommand() const {
+    return firstBlockIsBin(tapeBlocks(bus.tapeData)) ? L"LOADM\"CASS:\",,R\n" : L"RUN\"CASS:\"\n";
+}
+bool Machine::loadTape(const Bytes& input,bool direct,bool allowSequentialFallback) {
     if (bus.tapeRecorder) throw std::runtime_error("Ferma la registrazione");
     if (input.size()>wavCassetteLimit) throw std::runtime_error("Cassetta oltre 32 MB");
     Bytes decoded;
@@ -136,6 +183,15 @@ void Machine::loadTape(const Bytes& input,bool direct) {
     if (wav) decoded=cassetteFromWav(input);
     const auto& data=wav?decoded:input;
     const auto blocks=tapeBlocks(data);
+    if (direct && firstBlockIsBin(blocks)) {
+        const auto firstEof=std::find_if(blocks.begin(),blocks.end(),[](const auto& b){return b[2]==255;});
+        if (firstEof!=blocks.end() && std::next(firstEof)!=blocks.end()) {
+            if (!allowSequentialFallback || bus.firmware.empty())
+                throw std::runtime_error("Cassetta BIN multistadio: usa Avvia nastro in BASIC 1.0 con ROM PC128/MO6");
+            // The guest loader needs all the data after the first EOF and motor timing.
+            direct=false;
+        }
+    }
     const bool fast=!bus.firmware.empty();
     Bytes wave;
     int level=0;
@@ -154,7 +210,7 @@ void Machine::loadTape(const Bytes& input,bool direct) {
         if (wave.size()>16000000) throw std::runtime_error("Durata nastro eccessiva");
     }
     if (direct) {
-        if (blocks.front().size()<16 || blocks.front()[2]!=0 || blocks.front()[15]!=2 || blocks.back()[2]!=255)
+        if (!firstBlockIsBin(blocks) || blocks.back()[2]!=255)
             throw std::runtime_error("Avvio diretto disponibile per BIN MO");
         Bytes payload;
         for (const auto& b:blocks) {
@@ -189,6 +245,8 @@ void Machine::loadTape(const Bytes& input,bool direct) {
         cpu.pc=entry; bus.frames=0; bus.directTape=true;
     }
     bus.wave=std::move(wave); bus.tapeData=data; bus.position=0; bus.playing=false;
+    bus.directTape=direct;
+    return direct;
 }
 void Machine::startTapeRecording() {
     if (bus.tapeRecorder) throw std::runtime_error("Registrazione in corso");

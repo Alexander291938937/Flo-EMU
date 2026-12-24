@@ -1,12 +1,31 @@
 # Versioni di Flo-EMU
 
+## v0.4.3 - PC128 OPEN integrata (anteprima)
+
+- ROM PC128 OPEN integrata in EXE/HTML, nuovi servizi Monitor FRM0/FRM1/JOYS e correzioni di tastiera e caricamento.
+- Recenti con avvio reale K7 e miniature; supporto trasporto su 2.276/2.276 K7 locali. Non equivale a compatibilita universale.
+- Vedi [rapporto dettagliato e limiti](docs/release-0.4.3.md).
+
+- Corretta la gestione del motore della cassetta: nessun avanzamento mentre il PIA disattiva il motore, evitando la perdita dei blocchi successivi al titolo.
+- Avvio sequenziale automatico dei BIN multistadio e selezione del comando di caricamento compatibile.
+- Caricamento accelerato automatico, disattivabile: il motore viene eseguito più velocemente soltanto quando il nastro è realmente in lettura. Nessun salto di blocchi; ritorno automatico alla velocità normale sulle soste.
+- Indicatore trasporto con stato motore e percentuale di nastro letta.
+- Anche la versione HTML autonoma rispetta il motore della cassetta e avvia i BIN multistadio tramite BASIC 1.0; i BIN semplici conservano l’avvio diretto.
+- Palette EF9369: conversione gamma 2,8 ricavata dalla documentazione Thomson, profilo hardware di default e opzione lineare storica, in desktop e web. Schermo, bordi e acquisizioni coerenti.
+- Supporto OPEN ROM PC128 indipendenti con riconoscimento strutturale a quattro banchi e avvio sperimentale per firmware personalizzati; comandi appropriati al menu, senza fingere la presenza del BASIC 1.0 originale.
+- Cornice video regolata dal registro SYSTEM2 ($A7DD) e dalla palette, con opzione nel menu Visualizza, CRT e PNG adattivi.
+- Test di regressione sul motore, sul caricamento e sul bordo. Verifica del primo livello di Turrican 3 nel motore PC128; nessuna modifica alla cassetta.
+
+## v0.4.2 · Video e icona Windows
+
+- Corretto il passaggio al nero durante il ridisegno: la finestra Windows mostra il fotogramma già composto, anche con il filtro CRT.
+- L’eseguibile e la finestra Windows usano la stessa icona del sito.
+
 ## v0.4.1 · Distribuzione solo C++ e web
 
 - Rimossi sorgenti, test e pacchetti Python dal ramo principale e dalla distribuzione corrente. I test eseguono ora codice nativo.
 - Il sito non scarica più un avviatore separato per DCMOTO: indirizza al desktop C++ per avviare l’applicazione esterna.
 - Le release già pubblicate restano intatte.
-
-> **Nota per chi sviluppa e prova Flo-EMU su Windows:** durante l’emulazione lo schermo può sfarfallare. Questa versione resta disponibile; per l’uso su Windows è consigliata la [v0.4.2](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.2), che corregge il ridisegno.
 
 
 ## v0.4.0 · Desktop nativo C++
@@ -16,8 +35,6 @@
 - Salvataggi compatibili con Python, cifratura, slot e ritorno nel tempo; debugger completo, tastiera virtuale e laboratori.
 - Versione web offline e distribuzione Python di compatibilità disponibili nella stessa release.
 - Test di avvio in una cartella Windows separata e verifica delle DLL importate, test incrociati C++/Python per CPU, cassette e stati.
-
-> **Nota per chi sviluppa e prova Flo-EMU su Windows:** durante l’emulazione lo schermo può sfarfallare. Questa versione resta disponibile; per l’uso su Windows è consigliata la [v0.4.2](https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.2), che corregge il ridisegno.
 
 
 ## 0.3.1 · Console desktop
