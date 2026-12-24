@@ -12,7 +12,7 @@ Il PC128 OPEN integrato parte automaticamente. E' una ROM indipendente speriment
 
 ## Cassette BIN multistadio
 
-La modalità **Automatico · BIN o BASIC** usa il caricamento sequenziale del BASIC 1.0 per i BIN con ulteriori blocchi dopo il primo fine file. Il registratore rimane armato in Play: il nastro avanza solo quando il programma attiva il motore. I BIN semplici mantengono l’avvio rapido.
+La modalità **Automatico · BIN o BASIC** usa il caricamento sequenziale per i BIN con ulteriori blocchi dopo il primo fine file, tramite il firmware selezionato. Con PC128 OPEN si usa il caricatore indipendente; con la ROM storica si usa il percorso del BASIC 1.0. Il registratore rimane armato in Play: il nastro avanza solo quando il programma attiva il motore. I BIN semplici mantengono l’avvio rapido.
 
 **Caricamento accelerato automatico** (attivo di default) esegue più fotogrammi emulati per aggiornamento dello schermo solamente a motore acceso, senza modificare la frequenza della CPU emulata o la sequenza dei bit. L’audio viene sospeso durante l’accelerazione e la cronologia di rewind riparte alla velocità normale; la registrazione GIF/WebM e su cassetta rimane a velocità normale. L’accelerazione dipende dalle prestazioni del computer e non equivale a un’iniezione istantanea dei blocchi. Il registratore mostra se il motore è fermo con PLAY armato, se sta leggendo e la percentuale del nastro fisico sintetizzato consumata.
 
@@ -26,20 +26,19 @@ Riferimento: [EF9369, scheda tecnica originale, p. 7](https://filedn.eu/l8fxcG16
 
 ## Firmware indipendenti / OPEN ROM
 
-Seleziona PC128 e carica il file ROM da 64 KiB. L’identificazione delle OPEN ROM
+Il modello PC128 avvia automaticamente il firmware OPEN integrato, senza file esterni. Per sostituirlo con una tua ROM di sistema autorizzata da 64 KiB, usa **Avvio → Apri ROM PC128**. L’identificazione delle OPEN ROM
 usa il formato a quattro banchi PC128OPN, non un hash fisso. Il menu mostra
 **Avvia BASIC 128**, **Avvia monitor OPEN** e il caricatore K7 sperimentale.
 Con ROM sconosciute non uniformi e vettori di reset plausibili, il browser
 chiede una conferma e lascia usare il menu nativo della ROM. Non viene eseguito
-automaticamente alcun comando di caricamento del BASIC originale. Le rom non
-sono incluse nella distribuzione. La compatibilità di firmware, caricatore K7,
-ABI e programmi legacy non è garantita.
+automaticamente alcun comando di caricamento del BASIC originale. Le ROM storiche non sono incluse nella distribuzione. Il BASIC 128 di PC128 OPEN è ancora parziale; la compatibilità di firmware, caricatore K7,
+ABI e programmi legacy non è garantita. Consulta i [risultati e i limiti della v0.4.3](release-0.4.3.md).
 
 ## Sistemi disponibili
 
 | Sistema | Ambiente | Requisiti e limiti |
 | --- | --- | --- |
-| [Olivetti Prodest PC128](https://alexander291938937.github.io/Flo-EMU/) | Browser · predefinito | ROM PC128 per BASIC 128 e BASIC 1.0 |
+| [Olivetti Prodest PC128](https://alexander291938937.github.io/Flo-EMU/) | Browser · predefinito | PC128 OPEN integrato; BASIC 128 parziale. ROM storica facoltativa, non inclusa. |
 | [Thomson MO6](https://alexander291938937.github.io/Flo-EMU/?model=mo6) | Browser | ROM MO6, tre revisioni riconosciute |
 | [Thomson MO5NR](https://alexander291938937.github.io/Flo-EMU/?model=mo5nr) | Browser · sperimentale | BASIC locale, senza rete Nanoréseau |
 | Altri profili DCMOTO | Windows · applicazione esterna | Desktop C++ e una copia di DCMOTO per Windows · [Istruzioni](guida.md#dcmoto-per-windows) |
