@@ -41,14 +41,28 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Prepara l'HTML offline e checksum
-        run: |
-          cp index.html Flo-EMU.html
-          sha256sum Flo-EMU.html > SHA256SUMS.txt
-      - name: Pubblica v0.4.5 web dopo i test
+      - name: Ripara i soli collegamenti nelle note già pubblicate
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.4.5 Flo-EMU.html SHA256SUMS.txt \
-            --target "$GITHUB_SHA" --prerelease --title 'Flo-EMU v0.4.5 · Web Edition (anteprima)' \
-            --notes-file docs/release-0.4.5.md
+          set -euo pipefail
+          expected=e793a6131a32c2792520f0364e03ae35b9739405
+          git fetch origin tag v0.4.5
+          test "$(git rev-parse v0.4.5^{commit})" = "$expected"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/v0.4.5" > "${RUNNER_TEMP}/release-original.json"
+          python - <<'PY'
+          import json, os, re, pathlib
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((tmp/"release-original.json").read_text())
+          assert r["tag_name"]=="v0.4.5" and r["prerelease"] and not r["draft"]
+          body=r["body"]
+          root="https://github.com/Alexander291938937/Flo-EMU"
+          body=re.sub(r'(!\[[^\]]+\]\()previews/([^\)]+)\)',lambda m:m[1]+root+"/raw/v0.4.5/docs/previews/"+m[2]+")",body)
+          body=body.replace("](previews/","]("+root+"/blob/v0.4.5/docs/previews/").replace("](release-0.4.4.md)","]("+root+"/blob/v0.4.4/docs/release-0.4.4.md)")
+          assert "/raw/v0.4.5/docs/previews/web-desktop.png" in body
+          assert "/blob/v0.4.5/docs/previews/flo-emu-web-tour.mp4" in body
+          assert "](previews/" not in body
+          (tmp/"release-update.json").write_text(json.dumps({"body":body}))
+          (tmp/"release-id").write_text(str(r["id"]))
+          PY
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/releases/$(cat "${RUNNER_TEMP}/release-id")" --input "${RUNNER_TEMP}/release-update.json" --jq '{tag_name,prerelease,draft,assets:[.assets[].name]}'
