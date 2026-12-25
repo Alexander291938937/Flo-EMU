@@ -1,6 +1,3 @@
-Warning: truncated output (original token count: 21611)
-Total output lines: 1574
-
 #include "resources.h"
 #include "machine.hpp"
 #include "embedded_open_rom.hpp"
@@ -805,7 +802,124 @@ struct App {
                 openRecent(visible.at(std::size_t(form.selected)));
                 return;
             }
-            if(form.operation==2 && form.selected>=0)removeRecent(visible.at(std::size_t(form.selecte…1611 tokens truncated…eturn s;
+            if(form.operation==2 && form.selected>=0)removeRecent(visible.at(std::size_t(form.selected)));
+            else if(form.operation==3)clearRecents();
+            else if(form.operation==4||form.operation==5)tapes=form.operation==4;
+            else return;
+        }
+    }
+    void fullscreen() {
+        if (!full) {
+            MONITORINFO m{sizeof m};
+            GetWindowPlacement(window,&placement);
+            GetMonitorInfoW(MonitorFromWindow(window,MONITOR_DEFAULTTONEAREST),&m);
+            SetMenu(window,nullptr);
+            SetWindowLongPtrW(window,GWL_STYLE,WS_POPUP|WS_VISIBLE);
+            SetWindowPos(window,nullptr,m.rcMonitor.left,m.rcMonitor.top,m.rcMonitor.right-m.rcMonitor.left,
+                         m.rcMonitor.bottom-m.rcMonitor.top,SWP_NOZORDER|SWP_FRAMECHANGED);
+        } else {
+            SetWindowLongPtrW(window,GWL_STYLE,WS_OVERLAPPEDWINDOW|WS_VISIBLE);
+            SetMenu(window,menu);
+            SetWindowPlacement(window,&placement);
+            SetWindowPos(window,nullptr,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_FRAMECHANGED);
+        }
+        full=!full;
+    }
+    void key(WPARAM vk,bool down) {
+        // Matrice fisica del PC128; righe e colonne seguono profiles.py.
+        static constexpr int pc128[9][8]={
+            {'N','M',VK_OEM_COMMA,VK_OEM_4,VK_SPACE,'X','Z',VK_SHIFT},
+            {VK_BACK,VK_INSERT,VK_OEM_MINUS,VK_RIGHT,VK_DOWN,VK_LEFT,VK_UP,VK_TAB},
+            {'J','K','L',0,'B','V','C',VK_CAPITAL},
+            {'H','G','F','D','S','A',VK_HOME,VK_F1},
+            {'U','I','O','P',VK_OEM_PERIOD,VK_OEM_PLUS,VK_RETURN,VK_F2},
+            {'Y','T','R','E','W','Q',VK_CONTROL,VK_F3},
+            {'7','8','9','0',VK_OEM_7,VK_OEM_6,VK_MENU,VK_F4},
+            {'6','5','4','3','2','1',VK_ESCAPE,VK_F5},
+            {VK_OEM_102,0,0,0,0,0,0,0}};
+        static constexpr int thomson[9][8]={
+            {'N',VK_OEM_COMMA,VK_OEM_PERIOD,0,VK_SPACE,'X','W',VK_SHIFT},
+            {VK_BACK,VK_INSERT,VK_OEM_102,VK_RIGHT,VK_DOWN,VK_LEFT,VK_UP,VK_TAB},
+            {'J','K','L','M','B','V','C',VK_CAPITAL},
+            {'H','G','F','D','S','Q',VK_HOME,VK_F1},
+            {'U','I','O','P',VK_OEM_2,VK_OEM_PLUS,VK_RETURN,VK_F2},
+            {'Y','T','R','E','Z','A',VK_CONTROL,VK_F3},
+            {'7','8','9','0',VK_OEM_MINUS,VK_OEM_6,VK_MENU,VK_F4},
+            {'6','5','4','3','2','1',VK_ESCAPE,VK_F5},
+            {VK_OEM_4,VK_OEM_6,0,0,0,0,0,0}};
+        const auto& contacts=machine.bus.model==flo::Model::pc128?pc128:thomson;
+        const bool joyOnly=joystickKeys&&!automaticGameKeys&&(vk==VK_UP||vk==VK_DOWN||vk==VK_LEFT||vk==VK_RIGHT||vk==VK_SPACE);
+        for (int r=0;!joyOnly&&r<9;++r) for (int c=0;c<8;++c)
+            if (contacts[r][c] && WPARAM(contacts[r][c])==vk) {
+                if (down) machine.bus.keys[r]|=1<<c; else machine.bus.keys[r]&=~(1<<c);
+            }
+        const int mask=vk==VK_NUMPAD8||(joystickKeys&&vk==VK_UP)?1:
+                       vk==VK_NUMPAD2||(joystickKeys&&vk==VK_DOWN)?2:
+                       vk==VK_NUMPAD4||(joystickKeys&&vk==VK_LEFT)?4:
+                       vk==VK_NUMPAD6||(joystickKeys&&vk==VK_RIGHT)?8:0;
+        if (down) keyboardDirections&=~mask; else keyboardDirections|=mask;
+        if (vk==VK_NUMPAD0||(joystickKeys&&vk==VK_SPACE)) {
+            if (down) keyboardButtons&=~64; else keyboardButtons|=64;
+        }
+    }
+    void setJoystickKeys(bool enabled,bool automatic=false) {
+        if(joystickKeys!=enabled||automaticGameKeys!=automatic) {
+            machine.bus.keys.fill(0);
+            keyboardDirections=keyboardButtons=255;
+            machine.bus.directions=machine.bus.buttons=255;
+        }
+        joystickKeys=enabled;automaticGameKeys=automatic&&enabled;
+        if(menu)CheckMenuItem(menu,KeyboardJoy,MF_BYCOMMAND|(enabled?MF_CHECKED:MF_UNCHECKED));
+    }
+    void basic(int button,bool armTape=false) {
+        if(!armTape)setJoystickKeys(false);
+        auto& m=machine;
+        if (m.bus.firmware.empty()) throw std::runtime_error("Apri prima una ROM.");
+        if(experimentalRom) throw std::runtime_error("ROM sperimentale: usa il menu del firmware manualmente.");
+        cleanDisk();
+        auto disk=std::move(m.bus.disk);
+        auto cart=std::move(m.bus.cartridge);
+        auto wave=std::move(m.bus.wave);
+        auto tape=std::move(m.bus.tapeData);
+        m.reset(m.bus.firmware,m.bus.model);
+        m.bus.disk=std::move(disk); m.bus.cartridge=std::move(cart); m.bus.wave=std::move(wave);
+        m.bus.tapeData=std::move(tape);
+        if(armTape && !m.bus.wave.empty()) m.bus.playing=true;
+        const bool v1=flo::hasOpenPc128V1Menu(m.bus.firmware);
+        if(button>=4&&!v1) throw std::runtime_error("Opzione prevista dal nuovo menu OPEN.");
+        const wchar_t choice=button==1?L'1':button==2?L'2':button==3?(v1?L'K':L'3'):button==4?L'M':L'3';
+        if(v1){
+            // New menu is intentionally given 200 frames before the key.
+            flo::KeyPaste selection; selection.enqueue(m.bus.model,std::wstring(1,choice));
+            for(int i=0;i<220;++i){auto keys=m.bus.keys;if(i>=200)selection.advance(m.bus);m.runFrame();m.bus.keys=keys;}
+        }else{
+            const int mask=button==1?32:button==2?16:8;
+            for(int i=0;i<100;++i){m.bus.keys[7]=(i>=83&&i<89)?mask:0;m.runFrame();}
+        }
+    }
+    static std::string digest(const flo::Bytes& data) {
+        unsigned char hash[32]{};
+        BCRYPT_ALG_HANDLE algorithm{};
+        if (BCryptOpenAlgorithmProvider(&algorithm,BCRYPT_SHA256_ALGORITHM,nullptr,0)!=0)
+            throw std::runtime_error("SHA-256 non disponibile.");
+        BCRYPT_HASH_HANDLE state{};
+        DWORD bytes{}, returned{};
+        auto status=BCryptGetProperty(algorithm,BCRYPT_OBJECT_LENGTH,reinterpret_cast<PUCHAR>(&bytes),
+                                      sizeof bytes,&returned,0);
+        flo::Bytes storage;
+        if (status==0) {
+            storage.resize(bytes);
+            status=BCryptCreateHash(algorithm,&state,storage.data(),bytes,nullptr,0,0);
+        }
+        if (status==0) status=BCryptHashData(state,const_cast<PUCHAR>(data.data()),static_cast<ULONG>(data.size()),0);
+        if (status==0) status=BCryptFinishHash(state,hash,sizeof hash,0);
+        if (state) BCryptDestroyHash(state);
+        BCryptCloseAlgorithmProvider(algorithm,0);
+        if (status!=0) throw std::runtime_error("Impossibile verificare il firmware.");
+        std::string s;
+        const char* hex="0123456789abcdef";
+        for (unsigned v:hash) { s+=hex[v>>4]; s+=hex[v&15]; }
+        return s;
     }
     static std::optional<flo::Model> identifyRom(const flo::Bytes& data) {
         if(data.size()!=65536) return {};
