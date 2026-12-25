@@ -1,5 +1,11 @@
 # Versioni di Flo-EMU
 
+## v0.4.5 – Web Edition (anteprima)
+- Design responsive curato su smartphone, tablet e desktop; profilo PC128 Olivetti Prodest (FLO-EMU Edition).
+- ROM originale v0.4.4 e motori audio/video invariati. Windows resta v0.4.4.
+- Anteprime reali e breve video dimostrativo silenzioso.
+- [Rapporto web e collaudo](docs/release-0.4.5.md).
+
 ## v0.4.4 – SN76489AN opzionale (anteprima)
 - Espansione audio PSG a tre toni e rumore, jumper $A7FE/$A7FF, disattivata per impostazione iniziale.
 - Motori Windows e HTML; mixer mono, stati e rewind con fase del chip. ROM OPEN invariata.

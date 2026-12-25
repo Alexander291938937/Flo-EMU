@@ -2,13 +2,13 @@
 
 [Apri nel browser](https://alexander291938937.github.io/Flo-EMU/) · [Guida](guida.md)
 
-![Demo Tramonto](flo-emu.png)
+![PC128 Flo-EMU Edition web](previews/web-desktop.png)
 
 ## Primo avvio
 
-Il PC128 OPEN integrato parte automaticamente. E' una ROM indipendente sperimentale: puoi sostituirla con una tua ROM autorizzata, oppure usare la demo Tramonto. Per l'audio premi **Attiva audio**. Apri un K7 da **Apri nastro** e ritrovalo in **Opzioni > Recenti**; usa Stati per riprendere la stessa partita. Il file HTML offline ha il proprio archivio locale.
+Il profilo PC128 Olivetti Prodest (FLO-EMU Edition) avvia automaticamente il firmware OPEN integrato. E' una ROM indipendente sperimentale: puoi sostituirla con una tua ROM autorizzata, oppure usare la demo Tramonto. Per l'audio premi **Attiva audio**. Apri un K7 da **Apri nastro** e ritrovalo in **Opzioni > Recenti**; usa Stati per riprendere la stessa partita. Il file HTML offline ha il proprio archivio locale.
 
-[Rapporto completo v0.4.4](release-0.4.4.md).
+[Rapporto completo web v0.4.5](release-0.4.5.md) · [Rapporto del motore v0.4.4](release-0.4.4.md).
 
 ## Scheda audio opzionale
 

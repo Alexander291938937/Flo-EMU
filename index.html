@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/wyi12Ghq3q5T6F3zRVrEFF6kU0YFT8jdV+P0Aa0fQw=' 'sha256-uMpSB58MD/0DeGJW/AVTcbI+q6qaqprKigRJQgySzO0=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc=' 'sha256-686oJ1NQEU5iK+JJbAcA6k06svyB8O2PDnDDmvvlPxU='; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OrOZUURYrlCe5r+KevzyrcL1dLDZH9zYc2dm6efT8qg=' 'sha256-uMpSB58MD/0DeGJW/AVTcbI+q6qaqprKigRJQgySzO0=' blob:; worker-src 'self' blob:; manifest-src 'self'; style-src 'sha256-6xVBjxJRtSRAUr2/sAiGJwFNFY9iWAFhLI9hhT+g1Zc=' 'sha256-I9j3fAjCtdekt/KghP7liUPhMV91iZBb3n+PyEyK3zM=' ; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23d6d2c4'/%3E%3Cpath d='M4 25L10 7M12 25L18 7M20 25L26 7' stroke='%23ab351e' stroke-width='5'/%3E%3C/svg%3E">
   
   <meta name="theme-color" content="#242b28">
-  <title>Flo-EMU v0.4.4 Beta · Emulatore PC128</title>
+  <title>PC128 Olivetti Prodest (FLO-EMU Edition) · Flo-EMU Web v0.4.5</title>
   <script type="module">
 const profiles={"pc128":{"title":"Olivetti Prodest PC128","short":"PC128","file":"pc128.rom","hashes":["73bd613fe171d6486a1a0ae50d526a643c0201a904081d215cd4646876a0e038"]},"mo6":{"title":"Thomson MO6","short":"MO6","file":"mo6-v3.rom","hashes":["0260b41a21339eec156a941f6b24826891060c8b6402fcb66a4004d49138d8db","9d387585f1df53207bafb7926053d3e541b8b8cc38aacab8fece92bc99ac95dd","357135a8804f97148fcf30e6ea96c800005570bb0c6906b40d15ca9e30e4fc9b"]},"mo5nr":{"title":"Thomson MO5NR","short":"MO5NR","file":"mo5nr.rom","hashes":["0971e6e33c2ec6547424323bfcf9467182edd751caa4f8818d387cc80b3bdb2d"]}}
 const requested=new URLSearchParams(location.search).get("model")
@@ -16,8 +16,9 @@ const model=Object.hasOwn(profiles,requested)?requested:"pc128", profile=profile
 const modelByHash=id=>Object.keys(profiles).find(k=>profiles[k].hashes.includes(id))
 const node=id=>document.getElementById(id)
 const pick=node("pickModel")
-document.title=profile.title+" · Flo-EMU v0.4.4 Beta"
-node("modelName").textContent=profile.title
+const displayTitle=model==="pc128"?"PC128 Olivetti Prodest (FLO-EMU Edition)":profile.title
+document.title=displayTitle+" · Flo-EMU Web v0.4.5"
+node("modelName").textContent=displayTitle
 const online=document.createElement("optgroup");online.label="Nel browser";pick.append(online);for(const [id,p] of Object.entries(profiles))online.append(new Option(p.title+(id==="pc128"?" · principale":""),id,false,id===model))
 const nativeGroup=document.createElement("optgroup");nativeGroup.label="DCMOTO per Windows";nativeGroup.innerHTML="<option value=\"632\">PC128 Olivetti</option><option value=\"621\">MO5 v1.0</option><option value=\"622\">MO5 v1.1</option><option value=\"623\">MO5 v2.1</option><option value=\"624\">MO5 QW</option><option value=\"625\">MO5E</option><option value=\"626\">MO5E DE</option><option value=\"627\">MO5 OS9</option><option value=\"633\">MO5 N</option><option value=\"628\">MO5NR</option><option value=\"629\">MO6 serie U</option><option value=\"630\">MO6 serie V</option><option value=\"631\">MO6 serie W</option><option value=\"634\">MO6 OS9</option><option value=\"635\">T9000</option><option value=\"636\">TO7</option><option value=\"637\">TO7 QW</option><option value=\"638\">TO7 DE</option><option value=\"639\">TO7/70</option><option value=\"640\">TO7/70 DE</option><option value=\"642\">TO9</option><option value=\"643\">TO9 DE</option><option value=\"644\">TO8</option><option value=\"645\">TO8D</option><option value=\"646\">TO8 proto#14</option><option value=\"647\">TO9+</option><option value=\"648\">TO9+ OS9</option>";pick.append(nativeGroup);
 function updateModelLink(){
@@ -25,7 +26,7 @@ function updateModelLink(){
  const link=node("newModel")
  node("switchModel").hidden=native
  node("switchModel").disabled=native
- link.textContent=native?"Scarica Flo-EMU Desktop ↗":"Nuova scheda ↗"
+ link.textContent=native?"Scarica Flo-EMU Desktop v0.4.4 ↗":"Nuova scheda ↗"
  if(native){
   link.href="https://github.com/Alexander291938937/Flo-EMU/releases/download/v0.4.4/Flo-EMU-Windows-x64.exe"
   node("modelHelp").textContent="Esterno al browser · Nel desktop C++ scegli Avvio → Avvia DCMOTO esterno. Apri la tua copia di DCMOTO e seleziona il modello nel suo menu."
@@ -43,7 +44,7 @@ pick.onchange=updateModelLink;updateModelLink()
 node("newModel").onclick=()=>{node("systems").open=false}
 node("romSource").href="https://dcmoto.pages-perso.free.fr/emulateur/rom/"+model+"-rom.zip"
 node("romFile").textContent=profile.file
-node("romIntro").textContent=model==="mo6"?"Scegli una delle tre ROM MO6. Per iniziare puoi usare la versione 3.":isNR?"Per il BASIC locale serve la ROM MO5NR. La rete Nanoréseau non è emulata.":"PC128 OPEN integrata: puoi avviare senza scaricare una ROM. Compatibilita sperimentale."
+node("romIntro").textContent=model==="mo6"?"Scegli una delle tre ROM MO6. Per iniziare puoi usare la versione 3.":isNR?"Per il BASIC locale serve la ROM MO5NR. La rete Nanoréseau non è emulata.":"PC128 Flo-EMU Edition: firmware integrato, pronto all’avvio. Compatibilità sperimentale."
 node("loadSystem").textContent="Apri ROM "+profile.short
 node("power").textContent="Riavvia "+profile.short
 node("labLayout").textContent=model==="pc128"?"QWERTY":"AZERTY"
@@ -79,7 +80,7 @@ const embeddedPc128Sha256="301aa85569e11c6b198a57e0de0a4fb335651f1683b2cef060c06
 function embeddedPc128Firmware(){
  const data=Uint8Array.from(atob(embeddedPc128Base64),c=>c.charCodeAt(0));
  if(!openPc128V1Menu(data))throw Error("ROM OPEN integrata non valida.");
- return{name:"PC128 OPEN integrata",kind:"firmware",hash:embeddedPc128Sha256,data,openPc128:true,experimental:false,known:"PC128 OPEN ROM integrata"};
+ return{name:"PC128 Flo-EMU Edition",kind:"firmware",hash:embeddedPc128Sha256,data,openPc128:true,experimental:false,known:"PC128 Flo-EMU Edition"};
 }
 function multiStageBIN(e){const blocks=_t(e);const end=blocks.findIndex(b=>b[2]===255);return blocks[0]?.[2]===0&&blocks[0]?.[15]===2&&end>=0&&end<blocks.length-1}
 function Et(e){let t=_t(e);if(t[0]?.[2]!==0||t[0]?.[15]!==2||t[t.length-1]?.[2]!==255)throw Error(`Avvio diretto disponibile per file macchina BIN con intestazione MO.`);let n=[];for(let e of t)if(e[2]===1&&n.push(...e.subarray(4,-1)),e[2]===255)break;let r=[],i=0;for(;i+5<=n.length;){let e=n[i++],t=n[i++]*256+n[i++],a=n[i++]*256+n[i++];if(e===255&&!t&&r.some(e=>a>=e.address&&a<e.address+e.data.length))return{chunks:r,address:a};if(e||!t||i+t>n.length||a<8192||a+t>40960)break;r.push({address:a,data:Uint8Array.from(n.slice(i,i+t))}),i+=t}throw Error(`Segmenti BIN non eseguibili nella RAM utente.`)}function Dt(e,t){let n=Et(t);if(e.bus.reset(),e.cpu.reset(),e.bus.monitorPullUp){for(let t=0;t<165;t++)e.bus.keyboard.setKey(7,4,t>=83&&t<89),e.runFrame(void 0,!1);e.cpu.dp=32,e.cpu.cc=80}e.cpu.s=24575;for(let t of n.chunks)t.data.forEach((n,r)=>e.bus.write(t.address+r,n));e.cpu.pc=n.address,e.cpu.wait="running",e.screen.reset(),e.history.clear(),e.sound.reset()}function Ot(){let e=new Uint8Array([83,80,69,84,84,82,79,32,66,73,78,2,0,0]),t=[];function n(e,n){t.push(134,n,183,167,e)}n(220,123),n(219,0);for(let e=0;e<16;e++)n(218,(15-e)*16+e),n(218,e*5%16);return n(192,1),n(194,4),n(192,1),t.push(142,0,0,167,128,76,140,31,64,38,248,32,243),vt([gt(0,e),gt(1,new Uint8Array([0,0,t.length,32,0,...t,255,0,0,32,0])),gt(255,new Uint8Array)])}function kt(){let e=new Uint8Array(65536).fill(255),t=[16,206,95,255];function n(e,n){t.push(134,e,183,167,n)}n(4,206),n(0,219);for(let e=0;e<16;e++)n(e*16+(15-e),218),n(e*3&15,218);return n(123,220),n(1,192),n(4,194),n(1,192),t.push(142,0,0,79,167,128,76,140,31,64,38,248),t.push(182,167,204,132,15,183,167,221,32,246),e.set(t,12288),e.set([240,0],16382),e}var At=`class Speaker extends AudioWorkletProcessor {
@@ -190,7 +191,7 @@ self.onmessage = ({ data }) => {
 }\r
 `}));function W(e,t){let n=t instanceof Blob?t:new Blob([t]),r=document.createElement(`a`);r.download=e,r.href=URL.createObjectURL(n),r.click(),window.setTimeout(()=>URL.revokeObjectURL(r.href),3e4)}var Qt=class{report;surface=document.createElement(`canvas`);screen=document.createElement(`canvas`);src=this.screen.getContext(`2d`);ctx=this.surface.getContext(`2d`);image=new ImageData(B,V);recorder;worker;gifFrames=0;constructor(e){this.report=e,this.screen.width=this.surface.width=B,this.screen.height=V,this.surface.height=V*2,this.ctx.imageSmoothingEnabled=!1}frame(e,t=!1){if((t||this.recorder)&&(this.image.data.set(e),this.src.putImageData(this.image,0,0),this.ctx.drawImage(this.screen,0,0,B,V*2)),this.worker&&!t){if(this.gifFrames++%5==0){let t=e.slice();this.worker.postMessage(t,[t.buffer])}this.gifFrames>=250&&this.finishGif()}}png(e){this.frame(e,!0),this.surface.toBlob(e=>{e&&W(profile.short+`.png`,e)})}movie(e){let t=document.getElementById(`movie`);if(this.worker)throw Error(`Termina la GIF prima di avviare WebM.`);if(this.recorder){this.recorder.stop(),this.recorder=void 0;return}if(!window.MediaRecorder||!MediaRecorder.isTypeSupported(`video/webm`))throw Error(`WebM non disponibile`);let n=this.surface.captureStream(50);if(e)for(let t of e.getAudioTracks())n.addTrack(t.clone());let r=new MediaRecorder(n,{mimeType:`video/webm`}),i=[];r.ondataavailable=e=>{e.data.size&&i.push(e.data)},r.onstop=()=>{t.textContent=`Registra video`;for(let e of n.getTracks())e.stop();i.length&&W(profile.short+`.webm`,new Blob(i,{type:`video/webm`})),this.recorder===r&&(this.recorder=void 0)},r.start(1e3),this.recorder=r,t.textContent=`Ferma WebM`,window.setTimeout(()=>{r.state===`recording`&&r.stop()},12e4)}async gif(){if(this.recorder)throw Error(`Ferma WebM prima di avviare la GIF.`);if(this.worker){this.finishGif();return}let{default:e}=await Jt(async()=>{let{default:e}=await Promise.resolve().then(()=>(Zt(),Yt));return{default:e}},void 0,import.meta.url),t=URL.createObjectURL(new Blob([e],{type:`text/javascript`})),n=new Worker(t),r=()=>{URL.revokeObjectURL(t),n.terminate(),this.worker===n&&(this.worker=void 0),document.getElementById(`gif`).textContent=`Registra GIF`};n.onmessage=e=>{W(profile.short+`.gif`,e.data),r()},n.onerror=()=>{r(),this.report(`Codifica GIF interrotta`)},this.gifFrames=0,this.worker=n,document.getElementById(`gif`).textContent=`Ferma GIF`}finishGif(){this.gifFrames?(this.worker?.postMessage(null),this.worker=void 0):this.report(`Avvia la riproduzione per registrare.`)}},$t={"73bd613fe171d6486a1a0ae50d526a643c0201a904081d215cd4646876a0e038":`Olivetti Prodest PC128`,"7c563956c5c50733776898e87757b87b63443e9d21991311e1c0b8555f4b70ff":`Studio · Diagnostica`},en={"f0410456de778e650db7130f45e05fcd5bfd2024:65f85edece4a88f3b5d5ed1f83df180705fa3d20":`Olivetti PC128`,"55a9c91a4da0ce455bf0402e6a86e8abdb3c93a0:e747a5310d5c137918e033e67b2dd83d12ec75c1":`Thomson MO6`};w();async function tn(e,t=`SHA-256`){let n=await crypto.subtle.digest(t,e);return Array.from(new Uint8Array(n),e=>e.toString(16).padStart(2,`0`)).join(``)}async function nn(e,t,n){let r=t.length;if(n===`firmware`){if(r!==65536)throw Error(`Il firmware richiede 64 KiB oppure due chip da 32 KiB.`);if(!validMonitorReset(t,0)&&!validMonitorReset(t,16384))throw Error(`Vettori di reset fuori monitor. Verifica il file e l’ordine dei chip.`)}else if(n===`cart`){if(r<y.standardMinBytes||r>65536||r>u.bankBytes&&r%u.bankBytes)throw Error(`Cartuccia attesa fino a 16 KiB o in banchi da 16 KiB, massimo quattro.`)}else if(r!==524288)throw Error(`BigRom richiede 512 KiB.`);if(t.every(e=>e===t[0]))throw Error(`Immagine uniforme o vuota.`);let i=await tn(t),a="",open=n==="firmware"&&openPc128Firmware(t),matched=modelByHash(i)||(open?"pc128":undefined)
 if(n==="firmware"&&matched&&matched!==model)throw Error("Questa ROM è per "+profiles[matched].title+". Scegli Cambia sistema e apri il modello corrispondente.")
-return n==="firmware"&&(a=en[(await Promise.all([tn(t.subarray(0,32768),`SHA-1`),tn(t.subarray(32768),`SHA-1`)])).join(`:`)]??``),{name:e,kind:n,hash:i,data:t,openPc128:open,experimental:n==="firmware"&&!matched&&!$t[i],known:n==="firmware"?(open?"PC128 OPEN ROM · indipendente":matched?profile.title+(model==="mo6"?" · v"+(profile.hashes.indexOf(i)+1):""):$t[i]??""):"",hint:a}}async function rn(e,t){if(e.length===2&&t===`firmware`&&e.every(e=>e.size===32768)){(/iw02$/i.test(e[0].name)||/iw01$/i.test(e[1].name))&&e.reverse();let n=new Uint8Array(65536);return n.set(new Uint8Array(await e[0].arrayBuffer())),n.set(new Uint8Array(await e[1].arrayBuffer()),32768),nn(e.map(e=>e.name).join(` + `),n,t)}let n=e[0];if(!n||e.length!==1||n.size>524288||!/\.(bin|rom|m5|m7|bigrom)$/i.test(n.name))throw Error(`Scegli un file ROM o BIN valido. Massimo 512 KiB.`);return nn(n.name,new Uint8Array(await n.arrayBuffer()),t)}var an=class{db;open(){return this.db??=new Promise((e,t)=>{let n=indexedDB.open(`pc128:`+location.pathname.replace(/index\.html$/,``).replace(/^\/Flo-EMU\/$/, "/Florenzi-128-PC128-Studio/"),1);n.onupgradeneeded=()=>n.result.createObjectStore(`studio`),n.onerror=()=>t(n.error),n.onsuccess=()=>e(n.result)})}slot(e){return model==="pc128"||e==="cd90"||e==="recentSystems"?e:model+"."+e}async get(e){e=this.slot(e);let t=await this.open();return new Promise((n,r)=>{let i=t.transaction(`studio`).objectStore(`studio`).get(e);i.onsuccess=()=>n(i.result),i.onerror=()=>r(i.error)})}async put(e,t){e=this.slot(e);let n=await this.open();return new Promise((r,i)=>{let a=n.transaction(`studio`,`readwrite`),o=a.objectStore(`studio`);t===null?o.delete(e):o.put(t,e),a.oncomplete=()=>r(),a.onabort=()=>i(a.error)})}};async function on(e,t){let n=new TextEncoder().encode(e);if(n.length>255)return on("sha256:"+await tn(n),t);let r=new Uint8Array(40+n.length+t.length);return r.set([80,67,49,50,56,83,1,n.length]),r.set(n,8),r.set(t,8+n.length),r.set(new Uint8Array(await crypto.subtle.digest(`SHA-256`,r.subarray(0,-32))),r.length-32),r}async function sn(e,t){if(t.length!==40+t[7]+ft||![80,67,49,50,56,83,1].every((e,n)=>t[n]===e))throw Error(`Formato o versione .state non valido`);if(!new Uint8Array(await crypto.subtle.digest(`SHA-256`,t.subarray(0,-32))).every((e,n)=>t[t.length-32+n]===e))throw Error(`Checksum dello stato non valido`);
+return n==="firmware"&&(a=en[(await Promise.all([tn(t.subarray(0,32768),`SHA-1`),tn(t.subarray(32768),`SHA-1`)])).join(`:`)]??``),{name:e,kind:n,hash:i,data:t,openPc128:open,experimental:n==="firmware"&&!matched&&!$t[i],known:n==="firmware"?(open?"PC128 Flo-EMU Edition · indipendente":matched?profile.title+(model==="mo6"?" · v"+(profile.hashes.indexOf(i)+1):""):$t[i]??""):"",hint:a}}async function rn(e,t){if(e.length===2&&t===`firmware`&&e.every(e=>e.size===32768)){(/iw02$/i.test(e[0].name)||/iw01$/i.test(e[1].name))&&e.reverse();let n=new Uint8Array(65536);return n.set(new Uint8Array(await e[0].arrayBuffer())),n.set(new Uint8Array(await e[1].arrayBuffer()),32768),nn(e.map(e=>e.name).join(` + `),n,t)}let n=e[0];if(!n||e.length!==1||n.size>524288||!/\.(bin|rom|m5|m7|bigrom)$/i.test(n.name))throw Error(`Scegli un file ROM o BIN valido. Massimo 512 KiB.`);return nn(n.name,new Uint8Array(await n.arrayBuffer()),t)}var an=class{db;open(){return this.db??=new Promise((e,t)=>{let n=indexedDB.open(`pc128:`+location.pathname.replace(/index\.html$/,``).replace(/^\/Flo-EMU\/$/, "/Florenzi-128-PC128-Studio/"),1);n.onupgradeneeded=()=>n.result.createObjectStore(`studio`),n.onerror=()=>t(n.error),n.onsuccess=()=>e(n.result)})}slot(e){return model==="pc128"||e==="cd90"||e==="recentSystems"?e:model+"."+e}async get(e){e=this.slot(e);let t=await this.open();return new Promise((n,r)=>{let i=t.transaction(`studio`).objectStore(`studio`).get(e);i.onsuccess=()=>n(i.result),i.onerror=()=>r(i.error)})}async put(e,t){e=this.slot(e);let n=await this.open();return new Promise((r,i)=>{let a=n.transaction(`studio`,`readwrite`),o=a.objectStore(`studio`);t===null?o.delete(e):o.put(t,e),a.oncomplete=()=>r(),a.onabort=()=>i(a.error)})}};async function on(e,t){let n=new TextEncoder().encode(e);if(n.length>255)return on("sha256:"+await tn(n),t);let r=new Uint8Array(40+n.length+t.length);return r.set([80,67,49,50,56,83,1,n.length]),r.set(n,8),r.set(t,8+n.length),r.set(new Uint8Array(await crypto.subtle.digest(`SHA-256`,r.subarray(0,-32))),r.length-32),r}async function sn(e,t){if(t.length!==40+t[7]+ft||![80,67,49,50,56,83,1].every((e,n)=>t[n]===e))throw Error(`Formato o versione .state non valido`);if(!new Uint8Array(await crypto.subtle.digest(`SHA-256`,t.subarray(0,-32))).every((e,n)=>t[t.length-32+n]===e))throw Error(`Checksum dello stato non valido`);
 const saved=new TextDecoder().decode(t.subarray(8,8+t[7]))
 if(saved!==e && !(saved.startsWith("sha256:")&&saved==="sha256:"+await tn(new TextEncoder().encode(e)))){
  const id=saved.split(".")[0], system=profiles[modelByHash(id)]
@@ -259,7 +260,7 @@ async rememberRecent(force=false,allowEarly=false){
  try{
   const fw=this.firmware,embedded=model==="pc128"&&fw.hash===embeddedPc128Sha256;
   const tape=key.includes(":k7:")?{name:J("tapeName").textContent,hash:this.tapeHash,data:this.tapeFile.slice(),auto:this.recentTapeAuto}:undefined;
-  const entry={id:key,model,embedded,hash:fw.hash,name:fw.name,title:tape?tape.name:profile.title,subtitle:tape?profile.title+" · "+(embedded?"OPEN integrata":fw.name):embedded?"OPEN ROM integrata":fw.name,preview:this.recentThumbnail(),at:Date.now(),data:embedded?undefined:fw.data.slice(),tape};
+  const entry={id:key,model,embedded,hash:fw.hash,name:fw.name,title:tape?tape.name:embedded?displayTitle:profile.title,subtitle:tape?profile.title+" · "+(embedded?"Flo-EMU Edition":fw.name):embedded?"Firmware Flo-EMU Edition":fw.name,preview:this.recentThumbnail(),at:Date.now(),data:embedded?undefined:fw.data.slice(),tape};
   await this.updateRecentRows(rows=>{const list=[entry,...rows.filter(row=>row&&row.id!==key)], tapes=list.filter(row=>row.tape).slice(0,6),firmwares=list.filter(row=>!row.tape).slice(0,6);return [...tapes,...firmwares].sort((a,b)=>b.at-a.at)});
   this.recentCaptureAt=now;this.recentCaptureKey=key;
  }catch(error){if(force)J("recentStatus").textContent="Archivio locale non disponibile."}
@@ -419,7 +420,7 @@ Z("openTape",()=>J(`tapeFile`).click()),Z("recorderLink",()=>{J("cassette").scro
  if(/\.(rom|bin|iw01|iw02|m5|m7|bigrom)$/i.test(t[0].name)){
  const cd=t[0].size===1984&&/cd90/i.test(t[0].name)
  if(cd)window.showMedium("diskOptions",true);else{document.querySelector('[data-rack="chips"]').click();J("kind").value=/\.(m5|m7)$/i.test(t[0].name)?"cart":t[0].size===524288?"flash":"firmware";J("kind").onchange?.()}
- J(cd?"loadCD":"drop").ondrop(e);return}const diskDrop=/\.(fd|sap)$/i.test(t[0]?.name??``);window.showMedium(diskDrop?"diskOptions":"tapeControls",true);(diskDrop?n:r)(t).catch(Tn)},Z("tryTape",async()=>{const data=Ot();this.exampleHash=await tn(data);await this.mount(data,"Spettro.k7")}),Z(`unloadTape`,()=>{this.cancelLoader(),this.waitingTape=false,this.tapeFile=void 0,this.tapeHash=``,this.recentTapeAuto=false,this.machine.tape.wave=new Uint8Array,this.machine.tape.position=0,this.machine.history.clear(),J(`tapeName`).textContent=`Inserisci K7 o WAV`,X(`Nastro espulso`),this.paint()}),Z(`k7`,()=>{this.tapeFile?W(profile.short+`.k7`,this.tapeFile):X(`Nessun nastro.`)}),Z(`tapeBack`,()=>{this.waitingTape=false,this.cancelLoader(),this.machine.tape.position=0,X(`Nastro riavvolto · premi Play per ripartire`),this.paint()}),Z(`tapePlay`,()=>this.playTape()),Z(`tapeStop`,async()=>{let e=this.machine.tape;if(this.cancelLoader(),e.recording)try{let t=e.stop();await this.mount(t,`Registrazione.k7`,!0),W(`Registrazione.k7`,t)}catch(e){X(String(e))}else X(`Nastro fermo · premi Play per riprendere`);this.paint()}),Z(`tapeRecord`,()=>{this.cancelLoader(),this.machine.history.clear(),this.machine.tape.record(),this.run(!0),X(`Registrazione in corso · esegui SAVE o SAVEM in BASIC, poi premi Stop.`),this.paint()}),Z(`tools`,()=>this.tools()),window.addEventListener(`keydown`,e=>{this.input.active&&e.key===`F12`&&!e.repeat&&(e.preventDefault(),J(`tools`).click())}),this.recover().catch(Tn)}async tools(){if(!J(`debug`).hidden){this.machine.devices.probe=void 0,J(`debug`).hidden=!0,this.debugger=void 0;return}this.run(!1);let{Debugger:e}=await Jt(async()=>{let{Debugger:e}=await Promise.resolve().then(()=>(wn(),xn));return{Debugger:e}},void 0,import.meta.url);J(`debug`).hidden=!1,this.debugger=new e(this.machine,this.run,this.refresh),this.machine.devices.probe=this.debugger,J(`debug`).scrollIntoView({block:`nearest`})}chips(){this.diskPanel();J("setup").hidden=J("loadSystem").hidden=!!this.firmware;J("openEmbedded").hidden=model!=="pc128";J("openOtherRom").hidden=!this.firmware;J("startOptions").hidden=!this.firmware;J("basic128").hidden=!!this.firmware?.experimental;J("basic1").hidden=!!this.firmware?.experimental;J("basic1").textContent=this.firmware?.openPc128&&!openPc128V1Menu(this.firmware.data)?"Avvia monitor OPEN":"Avvia BASIC 1.0";J("openMonitor").hidden=J("openParams").hidden=!(this.firmware?.openPc128&&openPc128V1Menu(this.firmware.data));J("openK7Boot").hidden=!this.firmware?.openPc128;J("homebrew").textContent=this.firmware?"Passa alla demo":"Esplora la demo";J("chipTitle").textContent=this.firmware?.known||this.firmware?.name||`Avvia il computer`,J(`chipInfo`).textContent=this.firmware?(this.cart?"Cartuccia · "+this.cart.name:this.firmware.openPc128?(openPc128V1Menu(this.firmware.data)?"OPEN ROM v1 · 1 BASIC 128, 2 BASIC 1.0, 3 Parametri, M Monitor, K Caricatore K7.":"OPEN ROM rilevata · 1 BASIC 128, 2 Monitor, 3 Caricatore K7 sperimentale."):this.firmware.experimental?"ROM indipendente non identificata · modalità sperimentale. Usa il suo menu e i comandi propri del firmware.":"ROM pronta. Scegli 1 o 2 dal menu di avvio."):this.cart?this.cart.name+` · aggiungi il firmware di sistema.`:`La ROM resta in questo browser per i prossimi avvii.`,J(`power`).disabled=!this.firmware,J(`eject`).disabled=!this.cart&&!this.firmware,J("kind").onchange=()=>{let fw=J("kind").value==="firmware";J("eject").disabled=!(fw?this.firmware:this.cart);J("eject").textContent=fw?"Rimuovi ROM di sistema":"Rimuovi cartuccia"},J("kind").onchange(),J(`romDetails`).textContent=[this.firmware,this.cart].map(e=>e?e.name+` · `+e.hash:``).join(` `)}async install(e){window.showStart(),this.pending=void 0,J(`confirmBox`).hidden=!0;let t=e.kind===`firmware`?`firmware`:`cart`;t===`firmware`?this.firmware=e:this.cart=e,this.chips(),this.firmware?this.waitingTape&&t==="firmware"?(this.waitingTape=false,this.boot(),this.playTape()):this.boot():Y(`Cartuccia inserita. Serve il firmware di sistema.`);try{await this.store.put(t,e)}catch{Y(`Immagine in memoria solo per questa sessione.`)}}async validCD(data){return data instanceof Uint8Array&&data.length===1984&&await tn(data)==="742cf0541e5caf683a8cc8609632b1fd1b2db58c55998b02f165c374447a3e2b"}async recover(){
+ J(cd?"loadCD":"drop").ondrop(e);return}const diskDrop=/\.(fd|sap)$/i.test(t[0]?.name??``);window.showMedium(diskDrop?"diskOptions":"tapeControls",true);(diskDrop?n:r)(t).catch(Tn)},Z("tryTape",async()=>{const data=Ot();this.exampleHash=await tn(data);await this.mount(data,"Spettro.k7")}),Z(`unloadTape`,()=>{this.cancelLoader(),this.waitingTape=false,this.tapeFile=void 0,this.tapeHash=``,this.recentTapeAuto=false,this.machine.tape.wave=new Uint8Array,this.machine.tape.position=0,this.machine.history.clear(),J(`tapeName`).textContent=`Inserisci K7 o WAV`,X(`Nastro espulso`),this.paint()}),Z(`k7`,()=>{this.tapeFile?W(profile.short+`.k7`,this.tapeFile):X(`Nessun nastro.`)}),Z(`tapeBack`,()=>{this.waitingTape=false,this.cancelLoader(),this.machine.tape.position=0,X(`Nastro riavvolto · premi Play per ripartire`),this.paint()}),Z(`tapePlay`,()=>this.playTape()),Z(`tapeStop`,async()=>{let e=this.machine.tape;if(this.cancelLoader(),e.recording)try{let t=e.stop();await this.mount(t,`Registrazione.k7`,!0),W(`Registrazione.k7`,t)}catch(e){X(String(e))}else X(`Nastro fermo · premi Play per riprendere`);this.paint()}),Z(`tapeRecord`,()=>{this.cancelLoader(),this.machine.history.clear(),this.machine.tape.record(),this.run(!0),X(`Registrazione in corso · esegui SAVE o SAVEM in BASIC, poi premi Stop.`),this.paint()}),Z(`tools`,()=>this.tools()),window.addEventListener(`keydown`,e=>{this.input.active&&e.key===`F12`&&!e.repeat&&(e.preventDefault(),J(`tools`).click())}),this.recover().catch(Tn)}async tools(){if(!J(`debug`).hidden){this.machine.devices.probe=void 0,J(`debug`).hidden=!0,this.debugger=void 0;return}this.run(!1);let{Debugger:e}=await Jt(async()=>{let{Debugger:e}=await Promise.resolve().then(()=>(wn(),xn));return{Debugger:e}},void 0,import.meta.url);J(`debug`).hidden=!1,this.debugger=new e(this.machine,this.run,this.refresh),this.machine.devices.probe=this.debugger,J(`debug`).scrollIntoView({block:`nearest`})}chips(){this.diskPanel();J("setup").hidden=J("loadSystem").hidden=!!this.firmware;J("openEmbedded").hidden=model!=="pc128";J("openOtherRom").hidden=!this.firmware;J("startOptions").hidden=!this.firmware;J("basic128").hidden=!!this.firmware?.experimental;J("basic1").hidden=!!this.firmware?.experimental;J("basic1").textContent=this.firmware?.openPc128&&!openPc128V1Menu(this.firmware.data)?"Avvia monitor OPEN":"Avvia BASIC 1.0";J("openMonitor").hidden=J("openParams").hidden=!(this.firmware?.openPc128&&openPc128V1Menu(this.firmware.data));J("openK7Boot").hidden=!this.firmware?.openPc128;J("homebrew").textContent=this.firmware?"Passa alla demo":"Esplora la demo";J("chipTitle").textContent=this.firmware?.known||this.firmware?.name||`Avvia il computer`,J(`chipInfo`).textContent=this.firmware?(this.cart?"Cartuccia · "+this.cart.name:this.firmware.openPc128?(openPc128V1Menu(this.firmware.data)?"Firmware Flo-EMU Edition · 1 BASIC 128, 2 BASIC 1.0, 3 Parametri, M Monitor, K Caricatore K7.":"Firmware indipendente rilevato · 1 BASIC 128, 2 Monitor, 3 Caricatore K7 sperimentale."):this.firmware.experimental?"ROM indipendente non identificata · modalità sperimentale. Usa il suo menu e i comandi propri del firmware.":"ROM pronta. Scegli 1 o 2 dal menu di avvio."):this.cart?this.cart.name+` · aggiungi il firmware di sistema.`:`La ROM resta in questo browser per i prossimi avvii.`,J(`power`).disabled=!this.firmware,J(`eject`).disabled=!this.cart&&!this.firmware,J("kind").onchange=()=>{let fw=J("kind").value==="firmware";J("eject").disabled=!(fw?this.firmware:this.cart);J("eject").textContent=fw?"Rimuovi ROM di sistema":"Rimuovi cartuccia"},J("kind").onchange(),J(`romDetails`).textContent=[this.firmware,this.cart].map(e=>e?e.name+` · `+e.hash:``).join(` `)}async install(e){window.showStart(),this.pending=void 0,J(`confirmBox`).hidden=!0;let t=e.kind===`firmware`?`firmware`:`cart`;t===`firmware`?this.firmware=e:this.cart=e,this.chips(),this.firmware?this.waitingTape&&t==="firmware"?(this.waitingTape=false,this.boot(),this.playTape()):this.boot():Y(`Cartuccia inserita. Serve il firmware di sistema.`);try{await this.store.put(t,e)}catch{Y(`Immagine in memoria solo per questa sessione.`)}}async validCD(data){return data instanceof Uint8Array&&data.length===1984&&await tn(data)==="742cf0541e5caf683a8cc8609632b1fd1b2db58c55998b02f165c374447a3e2b"}async recover(){
 const e=new URLSearchParams(location.search)
 Z("switchModel",()=>{
  if(this.machine.tape.recording)throw Error("Ferma la registrazione prima di cambiare sistema.")
@@ -448,7 +449,7 @@ for(let e of["cart","firmware"]){let t=await this.store.get(e).catch(()=>void 0)
  J("cdHelp").hidden=ok;J("forgetCD").hidden=!ok
  J("cdStatus").textContent=!ready?"Carica "+profile.file+" nel pannello Avvio.":ok?"Controller pronto · scegli un disco.":""
  J("insertDisk").disabled=J("newDisk").disabled=!ok||!ready;J(`diskName`).textContent=this.diskName||`Lettore vuoto`;for(let t of[`diskSave`,`diskOut`,`diskLock`])J(t).disabled=!e;J(`diskDir`).disabled=!this.machine.disk,J(`diskLock`).checked=e?.protected??!0,e?this.machine.disk||(J(`diskStatus`).textContent=`Disco in attesa · riavvia ROM per usarlo.`):J(`diskStatus`).textContent=`L’inserimento avvia BASIC 128. Il disco originale rimane sul computer.`}cancelLoader(){this.loader===`basic`&&this.input.clear(),this.delay=0,this.loader=``,this.machine.tape.playing=!1}swap(e,t,n,r=!0,restored=false){if(this.machine.tape.recording)throw Error(`Premi Stop sul registratore prima di cambiare programma.`);this.cancelLoader(),this.input.clear(),!restored&&e.psg.address!==this.machine.psg.address&&e.psg.select(this.machine.psg.address),this.machine=e,J("psgAddress").value=String(e.psg.address),this.recentCaptureKey="",this.recentSkipKey="",this.diskPanel(),this.input.gameMode=n.startsWith("bin.")||!!this.cart&&n.includes(this.cart.hash),this.input.basic=!!this.firmware&&n===this.firmware.hash,this.input.basic&&this.input.gap(82),this.program=n,this.tapeFile&&!restored&&e.tape.mount(this.tapeFile),this.adjust(),this.debugger=void 0,J(`debug`).hidden=!0,J(`videoMode`).disabled=!n.startsWith(`demo.`),Y(t),this.run(r),this.refresh();if(!n.startsWith("demo.")){J("tube").focus({preventScroll:true});if(this.revision||this.input.gameMode)J("tube").scrollIntoView({block:"nearest"})}}demo(e=!0){this.swap(new wt(this.format),`Demo · `+J(`videoMode`).selectedOptions[0].text.split(` ·`)[0],`demo.`+this.format,e)}boot(e=this.firmware,t=!1,n=!1){if(!e)throw Error(`Inserisci il firmware.`);let r=t||n?void 0:this.cart,i=!t&&this.localHashes.has(e.hash)?this.floppy:void 0,a=r?r.kind===`cart`?new xe(r.data):new Tt(r.data,r.kind===`cpu`?`cpu`:`flash`):void 0,o=new wt(0,{firmware:e.data,...i?{floppy:i}:{},monitorPullUp:this.localHashes.has(e.hash)||e.openPc128||e.experimental&&validMonitorReset(e.data,16384),...a?{cartridge:a}:{}});this.swap(o,(e.known||e.name)+" · avviato",e.hash+(r?`.`+r.kind+`.`+r.hash:``))}async mount(e,t,n=!1){if(this.machine.tape.recording)throw Error(`Ferma prima la registrazione.`);let r=_t(e),i=await tn(e);if(this.machine.tape.recording)throw Error(`Ferma prima la registrazione.`);if(!this.tapeFile&&this.firmware){const id=this.recentKey();if(id&&!(await this.readRecent()).some(row=>row.id===id))await this.rememberRecent(true,true)}this.machine.tape.mount(e),this.cancelLoader(),this.machine.history.clear(),this.waitingTape=false,this.recentTapeAuto=!n&&J("boot").value!=="manual",this.tapeFile=e,this.tapeHash=i,J(`tapeName`).textContent=t,X(r.length+` blocchi MO · premi Play per caricare`),this.paint();if(!n&&J("boot").value!=="manual")this.playTape();else Y(t+" · premi Play sul registratore")}playTape(){let e=this.machine.tape;if(!this.tapeFile)return X("Inserisci prima una cassetta.");if(e.recording)return;if(e.playing||this.delay){this.run(!0);return}e.atEnd&&(e.position=0);let t=J("boot").value
-if(this.firmware?.openPc128||this.firmware?.experimental){if(this.firmware.openPc128&&openPc128V1Menu(this.firmware.data)&&t!=="manual"&&e.position===0&&_t(this.tapeFile)[0]?.[15]===2){if(!multiStageBIN(this.tapeFile)&&(t==="auto"||t==="fast")){try{Et(this.tapeFile);this.direct();return}catch{}}this.startOpenTape();return}e.playing=true;this.run(true);X(this.firmware.openPc128?(openPc128V1Menu(this.firmware.data)?"OPEN ROM · PLAY armato. Usa K nel menu o i comandi BASIC.":"OPEN ROM · PLAY armato. Usa il caricatore K7 dal menu 3."):"ROM sperimentale · PLAY armato. Usa il caricatore previsto dal firmware.");this.paint();return}
+if(this.firmware?.openPc128||this.firmware?.experimental){if(this.firmware.openPc128&&openPc128V1Menu(this.firmware.data)&&t!=="manual"&&e.position===0&&_t(this.tapeFile)[0]?.[15]===2){if(!multiStageBIN(this.tapeFile)&&(t==="auto"||t==="fast")){try{Et(this.tapeFile);this.direct();return}catch{}}this.startOpenTape();return}e.playing=true;this.run(true);X(this.firmware.openPc128?(openPc128V1Menu(this.firmware.data)?"Flo-EMU Edition · PLAY armato. Usa K nel menu o i comandi BASIC.":"Flo-EMU Edition · PLAY armato. Usa il caricatore K7 dal menu 3."):"ROM sperimentale · PLAY armato. Usa il caricatore previsto dal firmware.");this.paint();return}
 if(t==="auto"&&e.position===0){
  const header=_t(this.tapeFile)[0]
  if(!this.firmware&&this.tapeHash!==this.exampleHash){
@@ -466,7 +467,7 @@ if(t==="auto"&&e.position===0){
 }
 if((t==="fast"||t==="slow")&&multiStageBIN(this.tapeFile)){this.startSequentialBIN();return}
 if(t==="fast")this.direct();else{if(t===`basic`&&e.position===0){if(!this.firmware||!this.program.startsWith(this.firmware.hash))return X(`Entra nel BASIC e poi premi Play.`);let e=J(`command`).value;this.input.clear(),this.input.type(e+`
-`,5),this.loader=`basic`,this.delay=10+7*(e.length+1),X(`Invio del comando BASIC…`)}else e.playing=!0,t===`slow`?(this.loader=`bin`,this.delay=Math.max(1,Math.ceil((3*l.cpuHz-e.position)/l.frameCycles)),X(`Riproduzione · avvio del BIN tra poco`)):X(`Riproduzione in tempo reale`);this.run(!0),this.paint()}}startOpenTape(){if(!this.firmware?.openPc128)throw Error("Serve una ROM OPEN PC128.");if(!this.tapeFile)throw Error("Inserisci una cassetta BIN.");const v1=openPc128V1Menu(this.firmware.data);this.boot(this.firmware,false,true);this.machine.tape.playing=true;this.input.type(v1?"K":"3",v1?200:85);this.input.gap(90);this.input.basic=false;this.input.gameMode=true;this.run(true);X("Caricatore K7 della ROM OPEN · compatibilità sperimentale");this.paint()}
+`,5),this.loader=`basic`,this.delay=10+7*(e.length+1),X(`Invio del comando BASIC…`)}else e.playing=!0,t===`slow`?(this.loader=`bin`,this.delay=Math.max(1,Math.ceil((3*l.cpuHz-e.position)/l.frameCycles)),X(`Riproduzione · avvio del BIN tra poco`)):X(`Riproduzione in tempo reale`);this.run(!0),this.paint()}}startOpenTape(){if(!this.firmware?.openPc128)throw Error("Serve una ROM OPEN PC128.");if(!this.tapeFile)throw Error("Inserisci una cassetta BIN.");const v1=openPc128V1Menu(this.firmware.data);this.boot(this.firmware,false,true);this.machine.tape.playing=true;this.input.type(v1?"K":"3",v1?200:85);this.input.gap(90);this.input.basic=false;this.input.gameMode=true;this.run(true);X("Caricatore K7 Flo-EMU Edition · compatibilità sperimentale");this.paint()}
 startSequentialBIN(){
  if(!this.firmware){this.waitingTape=true;document.querySelector('[data-rack="chips"]').click();X("Carica la ROM di sistema per il BIN a più stadi.");return}
  this.boot(this.firmware,false,true);this.input.type("2",85);this.input.gap(95);this.input.type('LOADM"CASS:",,R\n');this.machine.tape.playing=true;this.loader="basic";this.delay=85+this.input.strokes.length*7+5;this.input.basic=false;this.input.gameMode=true;X("BIN a più stadi · caricamento sequenziale tramite BASIC 1.0");Y(J("tapeInfo").textContent);this.paint();
@@ -904,6 +905,166 @@ header #labs .labMenu{max-width:calc(100vw - 54px);min-width:0}
 #recentSystemsPanel .recentTypes button{flex:1}#recentSystemsPanel .recentTypes button[aria-pressed="true"]{background:#baf9c7;color:#18291e;border-color:#baf9c7}#recentSystemsPanel #clearRecent{background:#39312e;color:#ffded2;border-color:#805e51}#recentSystemsPanel #clearRecent:disabled{opacity:.45}
 #recentSystemsPanel .recentHint,#recentStatus{font-size:12px;color:#aabbad;line-height:1.45}
 @media(max-width:400px){#recentList .recentRow{gap:7px;padding:8px;grid-template-columns:minmax(0,1fr) 40%}#recentList .recentText strong{font-size:13px}}
+
+/* Private design preview · Flo-EMU industrial design system. */
+:root{
+ --ink:#20262b;--muted:#58636a;--rule:#d8d9d3;--cream:#f5f3ed;
+ --red:#217e70;--mint:#a6e2d5;--foam:#a6e2d5;--surface:#20262b;--line:#465259;
+ --accent:#2c9384;--accent-deep:#176b60;
+ background:#f5f3ed; color:var(--ink);
+ font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{background:radial-gradient(ellipse at 63% 0,#fff9 0,transparent 58%),#f5f3ed}
+header{height:64px;background:#20262b;color:#f5f3ed;box-shadow:none;border-bottom:1px solid #fff1;justify-content:space-between;padding-inline:max(24px,calc((100vw - 1300px)/2));gap:26px}
+header .brand{font-weight:760;color:#f5f3ed;font-size:1.55rem;letter-spacing:-.07em}
+header .brand i{background:var(--accent);border-radius:3px;transform:skew(-12deg);width:12px;height:24px;margin-right:10px;box-shadow:6px 0 #9cddd0}
+header .brand span{margin-left:2px;font-weight:420}
+header .vent{background:none;flex:none;height:24px;width:1px;background:#536168;opacity:1}
+header nav{margin-left:auto;gap:26px}
+header nav>button,header #labs summary,header .manual{color:#d8e0de;font-weight:560;border-bottom-width:2px;letter-spacing:0}
+header .manual:hover,header #labs summary:hover,header #labs.selected summary,header nav>button[aria-pressed=true]{color:#a6e2d5;border-color:#a6e2d5}
+header .labMenu{background:#20262b;border:1px solid #48545b;border-radius:4px;box-shadow:0 12px 30px #17202135}
+header .labMenu button{color:#f5f3ed}
+header .labMenu button:hover{background:#354347;color:#a6e2d5}
+main{width:min(calc(100% - 48px),1300px);max-width:1300px;padding-top:24px}
+.topbar{height:auto;min-height:70px;align-items:flex-end;justify-content:flex-start;padding:0 0 16px;gap:8px;max-width:calc(100% - 190px)}
+.topbar h1{font-size:clamp(1.7rem,3vw,2.4rem);font-weight:720;letter-spacing:-.065em;line-height:1.12;max-width:none}
+.topbar .workspaceKicker{font:650 .7rem/1.5 var(--mono);letter-spacing:.11em;text-transform:uppercase;color:#217c70;margin-bottom:5px}
+#systems{top:29px;min-height:44px;background:white;border-color:#cdd5d0;border-radius:8px;box-shadow:0 2px 6px #20262b0b}
+#systems summary{min-height:44px;color:#20262b;letter-spacing:0;gap:9px}
+#systems[open]{box-shadow:0 12px 35px #20262b26}
+.releaseStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid #d5dad4;padding:11px 0 19px;font-size:.81rem;line-height:1.4;color:#59656a}
+.releaseStrip .versionTag{flex:none;color:#155b51;background:#e0eee8;border:1px solid #c8dfd5;padding:4px 8px;border-radius:6px;font:650 .7rem/1.4 var(--mono);letter-spacing:.04em}
+.releaseStrip a{margin-left:auto;color:#176b60;text-decoration-thickness:1px;text-underline-offset:3px;font-weight:650}
+#video{grid-template-columns:minmax(0,1.9fr) minmax(330px,1fr);gap:20px;align-items:start}
+#monitor{grid-row:auto;background:#20262b;border:1px solid #11181d;border-radius:13px;padding:14px;box-shadow:0 12px 25px #20262b20;color:#f5f3ed;overflow:hidden}
+#monitor .viewSwitch{margin:0 0 12px;gap:0}
+#monitor .badge{font:600 .72rem/1.4 var(--mono);color:#e0e6e3;letter-spacing:.07em;padding:0 5px}
+#monitor .badge:after{width:42px;height:8px;opacity:.5;background:repeating-linear-gradient(90deg,#9aa9ab 0 1px, transparent 1px 5px)}
+#monitor #running{font:600 .72rem/1.4 var(--mono)}
+#monitor #running:before{background:#58ba9e;box-shadow:0 0 9px #58ba9e66;width:8px;height:8px}
+#monitor .shell{background:#0d1215;padding:10px;border:1px solid #11181b;border-radius:8px;box-shadow:inset 0 2px 12px #000b}
+#monitor #tube:not(.cinema){border-radius:3px}
+#monitor .viewSwitch button{background:#333d43;color:#cbd6d6;min-height:34px;flex:0 0 76px;border:1px solid #48555c;border-radius:0 5px 5px 0}
+#monitor #flatView{border-radius:5px 0 0 5px}
+#monitor .viewSwitch button[aria-pressed=true]{background:#a6e2d5;color:#173b35;border-color:#a6e2d5;box-shadow:none}
+#monitor .transport{padding:11px 0 0;gap:7px;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) repeat(2,minmax(0,1fr)) 44px}
+#monitor .transport button{background:#303a40;border:1px solid #49565c;min-width:0;color:#e5ebe8;border-radius:6px;min-height:44px;font-weight:560;font-size:.84rem;box-shadow:none}
+#monitor .transport button:hover{background:#3e4d53;color:#fff}
+#monitor .transport button[aria-pressed=true]{color:#163d34;background:#a6e2d5;border-color:#a6e2d5;box-shadow:none}
+#monitor #enableAudio:not([aria-pressed=true]){background:#246e64;border-color:#378b7e;color:#fff}
+#monitor .transport #cinema{font-size:0;background:#303a40}
+#monitor #dock{background:#2b363b;border:1px solid #45565b}
+#videoPanel{background:#faf9f5;color:#20262b;border:1px solid #d2d7d1;border-radius:13px;padding:0 18px 18px;box-shadow:0 8px 22px #20262b0e}
+#tabs{margin:0 -18px 15px;background:#efefea;border-bottom:1px solid #d5d9d3}
+#tabs button{color:#545f64;padding:12px 0 10px;border-bottom-width:2px;font-size:.83rem;font-weight:600;gap:5px;min-height:62px}
+#tabs button[aria-pressed=true]{background:#fff;color:#176b60;border-color:#2c9384}
+#tabs button:hover{background:#e2eee8;color:#176b60}
+#videoPanel p,#videoPanel #chipInfo,#videoPanel details,#videoPanel #romDetails,#workspace #stateMessage,#workspace #drive p,#workspace #deck p,#workspace #sound,#workspace #display,#workspace #inputs,#workspace #media{color:#536169}
+#videoPanel #chipTitle{font-size:1.22rem;font-weight:740;line-height:1.2;overflow-wrap:normal}
+#videoPanel #chips button{font-weight:620;letter-spacing:0;min-height:44px;border:1px solid #ccd5d0;border-radius:7px;background:#f0f3ef;color:#20262b;box-shadow:none}
+#videoPanel #chips button:hover{background:#e2eee8}
+#videoPanel #chips #loadSystem,#videoPanel #chips #basic128{background:#176b60;border:1px solid #176b60;color:#fff;box-shadow:none}
+#videoPanel #chips #loadSystem:hover,#videoPanel #chips #basic128:hover{background:#12564c}
+#videoPanel #chips #homebrew{background:#fff;color:#536169;margin-bottom:7px}
+#videoPanel #chips #cartLink,#videoPanel summary{color:#283b3c;border:none;background:transparent;border-top:1px solid #d5dad4;border-radius:0}
+#videoPanel summary:after,#cartLink:after,#chips li::marker{color:#217e70}
+#videoPanel #notice{color:#48625b;background:#e7eee8;border:1px solid #d6e0d9;border-radius:7px;padding:9px 10px;font-size:.79rem;line-height:1.4}
+#videoPanel #pending{color:#925016}
+#videoPanel #chips a,#workspace #drive a{color:#176b60;text-underline-offset:2px}
+#videoPanel select,#workspace select,#workspace textarea,#workspace input:not([type=range],[type=checkbox]){background:#fff;color:#20262b;border:1px solid #ccd5d0;box-shadow:none;border-radius:6px;min-height:41px;padding:7px}
+#workspace{color:#20262b;--line:#d5dad4}
+#workspace .strip button,#workspace #deck button:not(#cassette),#workspace .subnav button,#workspace #inputs button,#workspace #cartControls button,#workspace #look button{background:#ebefeb;color:#2d4142;border:1px solid #ccd5d0;border-radius:6px;box-shadow:none}
+#workspace .strip button:hover,#workspace #deck button:not(#cassette):hover,#workspace .subnav button:hover,#workspace #inputs button:hover,#workspace #cartControls button:hover{background:#e0ebe5}
+#workspace .strip #save,#workspace #deck #tapePlay:enabled,#workspace #drive #loadCD,#workspace #drive #insertDisk,#workspace #cartControls #drop,#workspace .subnav [aria-pressed=true],#workspace #look button[aria-pressed=true]{background:#176b60;border-color:#176b60;color:#fff}
+#workspace .subnav button[aria-pressed=true]:hover,#workspace #cartControls #drop:hover,#workspace .strip #save:hover{background:#12564c}
+#workspace #deck .panelTitle,#workspace #deck b,#workspace #seconds,#workspace #timeline,#workspace .keyHelp,#workspace #padInfo,#filters output{color:#176b60}
+#workspace #timeline{background:#edf1ed;border-radius:6px}
+#videoPanel #workspace #deck #tapeRecord:disabled,#videoPanel #workspace #deck #tapePlay:disabled{background:#e7eae5;color:#58636a}
+#workspace #deck #tapeRecord:enabled{background:#a83624;color:#fff;border-color:#a83624}
+#videoPanel .mediaBar{margin:15px 0 0;gap:6px;border-top:1px solid #d4d9d2;padding-top:12px}
+#videoPanel .mediaBar button{background:#edf1ed;color:#2d4142;border-color:#cfd9d2;border-radius:7px;min-height:52px;font-weight:600}
+#videoPanel .mediaBar button:hover{background:#e1eee7;color:#176b60}
+#videoPanel .mediaBar svg{color:#217e70}
+#recentSystemsPanel .recentHeader h3{color:#20262b}
+#recentSystemsPanel .recentHeader p,#recentSystemsPanel .recentHint,#recentStatus{color:#58636a}
+#recentList .recentRow{background:#f0f3ef;border-color:#ccd5d0;color:#20262b}
+#recentList .recentRow:hover{background:#e1eee7;border-color:#83b4a7}
+#recentList .recentSubtitle,#recentList small{color:#58636a}
+#recentSystemsPanel .recentActions button{background:#ebefeb;color:#2d4142;border-color:#ccd5d0}
+#recentSystemsPanel .recentTypes button[aria-pressed=true]{background:#176b60;color:#fff;border-color:#176b60}
+#recentSystemsPanel #clearRecent{background:#f2e7e1;color:#873e2c;border-color:#dfc7ba}
+footer{padding:14px 0 18px;border-top:1px solid #d4dad3;font-size:.7rem;letter-spacing:.025em;line-height:1.5}
+#videoPanel :focus-visible,#monitor :focus-visible{outline:2px solid #2c9384;outline-offset:1px}
+#videoPanel :disabled,#monitor :disabled{opacity:.5}
+@media(max-width:980px){
+ #video{grid-template-columns:minmax(0,1.35fr) minmax(315px,1fr);gap:13px}
+ main{width:calc(100% - 32px);padding-top:18px}
+ header{padding-inline:16px}
+}
+@media(max-width:800px){
+ header{height:54px;padding-inline:12px;gap:9px}
+ header .vent{display:none}
+ header .brand{font-size:1.2rem}
+ header .brand i{width:9px;height:19px;margin-right:8px}
+ header nav{gap:11px}
+ header nav>button,header #labs summary{font-size:.77rem}
+ header .manual{font-size:0}
+ main{width:min(calc(100% - 24px),650px);padding-top:15px}
+ .topbar{min-height:54px;padding-bottom:12px;max-width:calc(100% - 120px)}
+ .topbar h1{font-size:clamp(1.05rem,3.8vw,1.8rem);letter-spacing:-.045em;max-width:none}
+ .topbar .workspaceKicker{margin-bottom:3px;font-size:.63rem}
+ #systems{top:18px;min-height:39px}
+ #systems summary{min-height:39px;padding:6px 8px;font-size:.74rem;gap:5px}
+ .releaseStrip{padding:8px 0 12px;gap:6px;font-size:.72rem}
+ .releaseStrip .versionTag{font-size:.63rem}
+ .releaseStrip a{margin-left:0}
+ #video{grid-template-columns:minmax(0,1fr);gap:12px}
+ #monitor{padding:10px;border-radius:10px}
+ #monitor .shell{padding:6px}
+ #monitor .viewSwitch{margin:0 0 8px}
+ #monitor .badge{min-width:0}
+ #monitor .badge::after{display:none}
+ #videoPanel{padding:0 14px 14px}
+ #tabs{margin:0 -14px 12px}
+ #tabs button{min-height:56px;padding:9px 0 7px}
+ #monitor .transport{grid-template-columns:minmax(0,1fr) minmax(0,1.28fr) repeat(2,minmax(0,1fr)) 37px;gap:4px}
+ #monitor .transport button{font-size:.72rem;min-height:44px;padding:5px 2px}
+ #monitor .transport button:not(#cinema){display:flex;flex-direction:column;justify-content:center;line-height:1.1;gap:3px}
+ #videoPanel select,#workspace select{font-size:16px}
+}
+@media(max-width:380px){
+ header nav{gap:8px}
+ header .brand{font-size:1.13rem}
+ .releaseStrip a{flex:auto;text-align:right}
+ #monitor .viewSwitch button{flex-basis:64px;font-size:.75rem}
+ #monitor .transport button{font-size:.64rem;letter-spacing:-.015em}
+ #monitor .transport button:before,#monitor .transport button svg{width:16px;height:16px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+#monitor .badge #running{color:#d5e5e0!important}
+#videoPanel #chips .pair{margin:8px 0;gap:8px}
+#videoPanel #chips #openK7Boot{width:100%;margin-bottom:5px}
+@media(max-width:510px){
+ .topbar .workspaceKicker{white-space:normal;overflow-wrap:anywhere;letter-spacing:.065em;line-height:1.35}
+ .releaseStrip .versionTag{font-size:.64rem;letter-spacing:0}
+}
+@media(max-width:380px){
+ .topbar .workspaceKicker{font-size:.61rem}
+ .topbar{max-width:calc(100% - 135px)}
+}
+
+.topbar h1{font-size:clamp(1.55rem,2.7vw,2.35rem)}
+@media(max-width:800px){
+ .topbar{max-width:none;min-height:0;padding:0 0 9px}
+ .topbar h1{font-size:clamp(1.32rem,3.8vw,1.8rem);line-height:1.16;max-width:100%;letter-spacing:-.04em}
+ #systems{position:relative;top:auto;right:auto;margin:0 0 9px;width:fit-content;max-width:100%;z-index:6}
+ #systems[open]{width:min(510px,100%)}
+ #systems summary{justify-content:start;min-height:42px}
+ .releaseStrip{padding-top:8px;line-height:1.4}
+}
+@media(max-width:380px){.topbar h1{font-size:1.29rem}.releaseStrip a{flex:auto;text-align:left}}
 </style></head>
 <body>
   <header>
@@ -919,11 +1080,11 @@ header #labs .labMenu{max-width:calc(100vw - 54px);min-width:0}
     </div></details><dl id="specs" hidden></dl><a class="manual" href="https://github.com/Alexander291938937/Flo-EMU/blob/main/docs/guida.md" target="_blank" rel="noopener"><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>Guida</a></nav>
   </header>
   <main>
-    <div class="topbar"><h1 id="modelName">Olivetti Prodest PC128</h1><button id="update" hidden>Aggiorna</button>
+    <div class="topbar"><div><p class="workspaceKicker">Console di emulazione · 6809E</p><h1 id="modelName">PC128 Olivetti Prodest (FLO-EMU Edition)</h1></div><button id="update" hidden>Aggiorna</button>
 </div>
     <details id="systems"><summary><svg aria-hidden="true" viewBox="0 0 24 24" class="symbol"><path d="M3 8H20L16 4M21 16H4L8 20"/></svg>Cambia sistema</summary>
 <div class="modelActions"><select id="pickModel" aria-label="Modello di computer"></select><button id="switchModel">Apri qui</button><a id="newModel" target="_blank" rel="noopener">Nuova scheda ↗</a></div>
-<p id="modelHelp"></p></details><p><strong>v0.4.4 - SN76489AN opzionale (anteprima)</strong> · <a href="https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.4" target="_blank" rel="noopener noreferrer">Novita e download</a>. Compatibilita completa non ancora raggiunta.</p>
+<p id="modelHelp"></p></details><div class="releaseStrip"><span class="versionTag">WEB · 0.4.5</span><span>Firmware sperimentale · SN76489AN opzionale</span><a href="https://github.com/Alexander291938937/Flo-EMU/releases/tag/v0.4.5" target="_blank" rel="noopener noreferrer">Note e download web ↗</a></div>
 <noscript>Attiva JavaScript per esplorare l’atlante.</noscript>
     <section id="video" aria-label="Laboratorio video">
       <article id="monitor">
@@ -964,8 +1125,8 @@ header #labs .labMenu{max-width:calc(100vw - 54px);min-width:0}
             <h3 id="chipTitle">Avvio in corso</h3>
             <div id="setup"><p id="romIntro"></p><ol><li><a id="romSource" target="_blank" rel="noopener noreferrer">Scarica lo ZIP da DCMOTO ↗</a></li><li>Estrai <b id="romFile"></b> dallo ZIP.</li></ol></div>
 <button id="loadSystem">Apri ROM del PC128</button>
-<div class="pair"><button id="openEmbedded" hidden>Avvia PC128 OPEN integrata</button><button id="openOtherRom" hidden>Apri altra ROM</button></div>
-<div id="startOptions" hidden><div class="pair"><button id="basic128">Avvia BASIC 128</button><button id="basic1">Avvia BASIC 1.0</button></div><div class="pair"><button id="openMonitor" hidden>Monitor OPEN (M)</button><button id="openParams" hidden>Parametri OPEN (3)</button></div><button id="openK7Boot" hidden>Caricatore K7 OPEN · sperimentale</button><button id="power" disabled>Riavvia PC128</button></div>
+<div class="pair"><button id="openEmbedded" hidden>Avvia firmware integrato</button><button id="openOtherRom" hidden>Apri altra ROM</button></div>
+<div id="startOptions" hidden><div class="pair"><button id="basic128">Avvia BASIC 128</button><button id="basic1">Avvia BASIC 1.0</button></div><div class="pair"><button id="openMonitor" hidden>Monitor (M)</button><button id="openParams" hidden>Parametri (3)</button></div><button id="openK7Boot" hidden>Caricatore K7 · sperimentale</button><button id="power" disabled>Riavvia PC128</button></div>
 <p id="chipInfo"></p>
 <button id="homebrew">Demo opzionale senza ROM</button>
 <button id="cartLink">Gestisci ROM e cartucce</button><details id="mediaOptions" open><summary>ROM, cartucce e BigRom</summary>
@@ -1195,7 +1356,7 @@ header #labs .labMenu{max-width:calc(100vw - 54px);min-width:0}
         <div class="result">BGR 5 · Indice<b id="cpuColor"></b></div>
       </aside>
     </section>
-    <footer><span>Flo-EMU v0.4.4 &nbsp; / &nbsp; PC128 OPEN beta</span><span>Modello di riferimento · In attesa di verifica su hardware reale</span></footer>
+    <footer><span>Flo-EMU Web v0.4.5 &nbsp; / &nbsp; PC128 Flo-EMU Edition · beta</span><span>Modello di riferimento · In attesa di verifica su hardware reale</span></footer>
   </main>
 
 

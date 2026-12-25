@@ -1,0 +1,52 @@
+name: Flo-EMU v0.4.5 – Web edition
+on:
+  push:
+    branches: [release-web-v0.4.5]
+permissions:
+  contents: read
+concurrency:
+  group: flo-emu-web-v045
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica il firmware integrato e il codice emulatore web
+        run: |
+          set -euo pipefail
+          node tests/web-tape.mjs
+          node tests/web-psg.mjs
+          node --input-type=module -e 'import {readFileSync} from "node:fs"; import {createHash} from "node:crypto"; const html=readFileSync("index.html","utf8"); const bytes=Buffer.from(html.match(/const embeddedPc128Base64="([^"]+)"/)[1],"base64"); if(bytes.length!==65536||createHash("sha256").update(bytes).digest("hex")!=="301aa85569e11c6b198a57e0de0a4fb335651f1683b2cef060c069b0c5965406")throw Error("Firmware cambiato"); console.log("ROM v0.4.4 invariata");'
+      - name: Collaudo browser locale, riproduzione sintetica e layout
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then npx playwright install --with-deps chromium; fi
+          node tests/web-psg-ui.mjs
+          node tests/web-layout-v045.mjs
+      - name: Verifica materiale visivo della repository
+        run: |
+          set -euo pipefail
+          for p in docs/previews/*.png; do ffmpeg -v error -xerror -i "$p" -f null -; done
+          ffmpeg -v error -xerror -i docs/previews/flo-emu-web-tour.mp4 -map 0:v:0 -f null -
+          test -z "$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 docs/previews/flo-emu-web-tour.mp4)"
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepara l'HTML offline e checksum
+        run: |
+          cp index.html Flo-EMU.html
+          sha256sum Flo-EMU.html > SHA256SUMS.txt
+      - name: Pubblica v0.4.5 web dopo i test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.5 Flo-EMU.html SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title 'Flo-EMU v0.4.5 · Web Edition (anteprima)' \
+            --notes-file docs/release-0.4.5.md
