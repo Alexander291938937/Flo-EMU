@@ -7,7 +7,7 @@ const html=readFileSync(new URL('../index.html', import.meta.url),'utf8');
 const scripts=[...html.matchAll(/<script(?: type="module")?>([\s\S]*?)<\/script>/g)];
 assert.equal(scripts.length,2);
 for(const [,script] of scripts) assert.ok(html.includes('sha256-'+createHash('sha256').update(script).digest('base64')), 'CSP hash mismatch');
-const start=html.indexOf('var e=Object.defineProperty');
+const start=html.indexOf('class Sn76489 {');
 const end=html.indexOf('var At=',start);
 assert.ok(start>=0&&end>start,'Core JS non trovato');
 const core=html.slice(start,end);

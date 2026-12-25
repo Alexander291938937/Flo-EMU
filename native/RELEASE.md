@@ -1,31 +1,34 @@
-# Flo-EMU v0.4.3 - PC128 OPEN (anteprima)
+# Flo-EMU v0.4.4 – SN76489AN opzionale (anteprima)
 
-Prima versione con firmware PC128 OPEN indipendente integrato nell'EXE Windows e nel singolo HTML. Il progetto non dipende da DCMOTO per l'avvio predefinito. Il firmware OPEN e' un'implementazione in sviluppo, NON una copia della ROM storica o un sostituto completamente equivalente.
+Il PC128 OPEN integrato di v0.4.3 rimane invariato bit per bit. La novità è una periferica audio indipendente nel motore di emulazione, sia Windows C++ sia HTML autonomo. Non occorre il computer fisico, una ROM commerciale o DCMOTO per provare la nuova periferica.
 
-## Novita
-- Firmware OPEN da 64 KiB a quattro banchi, integrato e identico nei due frontend (SHA-256 `301aa85569e11c6b198a57e0de0a4fb335651f1683b2cef060c069b0c5965406`). BASIC, monitor e menu K7; real32 e variabili tipizzate parzialmente supportati; FRM0, FRM1 e JOYS verificati rispetto alla ROM originale.
-- Caricamento rapido dei BIN semplici; caricamento sequenziale accelerato per i multistadio. Il nastro non avanza quando il PIA disattiva il motore, evitando di perdere sincronismo tra titolo e livello. Supporto anche ai segmenti opachi identificabili tra blocchi standard, senza ignorare CRC errati.
-- Opzioni > Recenti: due elenchi (cassette e firmware, massimo sei ciascuno), miniature reali, selezione per riavviare il programma. Nel desktop rimangono i percorsi e gli hash; nel browser le cassette compatibili sono conservate localmente. Non e' un salvataggio della partita: usa Stati per quello.
-- Bordi emulati dal registro SYSTEM2 ($A7DD), profilo gamma EF9369 2,8 oppure lineare. Rendering Win32 e web, controlli tastiera/joystick, cattura PNG, debugger e registrazioni mantenuti. I cambi colore del bordo durante il singolo fotogramma non sono ancora riprodotti in modo completo.
-- Audio: da Visualizza > Audio in Windows, Attiva audio nel browser. Il caricamento accelerato sospende l'uscita finche' il motore legge; la velocita' normale torna quando si ferma.
+## Come si attiva
 
-## Collaudo misurato
-| Verifica | Esito |
-| --- | --- |
-| ROM OPEN: suite BASIC/monitor | 50/50 PASS, piu' fixture PA3 |
-| Confronto servizi FRM0/1 e JOYS | 84/84 risultati coincidenti nei casi provati |
-| Corpus K7 locale (file distinti) | 2.276/2.276 accettati e verificati a livello di trasporto; NON 2.276 giochi verificati |
-| Turrican 3 (cassetta locale) | Titolo, sosta, secondo stadio e mondo 1; nessuna modifica al gioco |
-| Windows | Tre smoke test silenziosi, incluso avvio integrato e Recenti |
-| HTML offline | Edge isolato, chiusura/riapertura, Boulder Dash e Hurrican riaperti da Recenti, comandi verificati |
+- Windows: **Opzioni → SN76489AN: $A7FF** (oppure $A7FE), quindi **Visualizza → Audio**.
+- Browser: **Opzioni → Audio → Scheda audio SN76489AN**, seleziona il jumper e premi **Attiva audio**.
+- Per un programma che scrive a $A7FF, seleziona $A7FF prima dell'avvio. Se scrive a $A7FE, scegli quello. Disattivata è l'impostazione di partenza; cambia indirizzo solo se richiesto dal software.
+- La scheda è distinta dal DAC nativo e dal buzzer. La lettura accelerata della cassetta sospende l'uscita audio come in v0.4.3; termina automaticamente quando si ferma il motore.
+- Il riavvio del computer emulato azzera il chip e conserva il jumper nell'attuale sessione. Gli stati e il rewind conservano configurazione, registri e fase del PSG. Gli stati legacy senza estensione sono letti con scheda disattivata.
 
-## Limiti noti
-La parita' funzionale con il PC128 originale non e' raggiunta: restano servizi Monitor, tipi/istruzioni BASIC e compatibilita' di giochi e periferiche da completare. Spy vs Spy e La Miniera di Diamanti non sono stati completati nei test. Le cassette possono essere leggibili senza avviarsi: occorre distinguere formato, firmware e core emulato. Nessun test conclusivo su hardware fisico o riproduzione audio SN76489 esterna. Non tutti i K7 conservano forme d'onda o formati proprietari. E' una pre-release di compatibilita', non una certificazione.
+## Implementazione
 
-## Download
-- `Flo-EMU-Windows-x64.exe`: eseguibile portatile Windows x64, non firmato.
-- `Flo-EMU.html`: singolo file offline con ROM OPEN integrata.
-- `Flo-EMU-Windows-x64-Completo.zip`: entrambi i programmi, documentazione e licenze.
-- `SHA256SUMS.txt`: checksum degli asset.
+- Tre generatori a onda quadra, divisori a 10 bit, attenuazione a passi di 2 dB e mute per canale.
+- Rumore periodico/bianco; tre frequenze fisse e quarta derivata dal terzo tono; registro a scorrimento e selezione latch/data.
+- Clock di 3,576 MHz indicato nello schema della scheda di Dino Florenzi, diviso per 16 nel modello digitale. Comandi scritti sul solo indirizzo selezionato. Nessuna interferenza con la RAM, il Gate Array, la ROM o le porte PIA.
+- I registri evolvono con il tempo emulato anche con l'uscita disattivata. Il mixer somma il segnale mono del PSG al DAC, buzzer e nastro, con il volume esistente.
+- Estensione PSG nei byte riservati degli stati PC128S; quando assente rimangono a zero. La vecchia v0.4.3 non può ripristinare il PSG. Il checksum storico dei file senza PSG non cambia.
 
-Licenza MIT per Flo-EMU; il firmware OPEN ha la propria licenza MIT. Le ROM originali, le cassette commerciali e DCMOTO non sono incluse. Per usare il firmware storico, seleziona Apri ROM e fornisci una copia autorizzata. I marchi dei rispettivi titolari sono usati a scopo descrittivo.
+## Collaudo riproducibile, non musicale
+
+`tests/psg_verify.cpp` e `tests/web-psg.mjs`: impostazioni disattivata, $A7FE/$A7FF, scritture all'indirizzo errato ignorate, registri dei tre toni, attenuazione/mute, rumore, reset, stato e fase dopo ripristino. Il test usa un singolo tono diagnostico, non un brano, e verifica 894 transizioni in un secondo (447 Hz, divisore 250) e 48.000 campioni PCM. Il vettore di stato deterministico è identico nei due motori. CTest mantiene le verifiche di CPU, stati, nastri, video e input. Per il web: `node tests/web-tape.mjs` e `node tests/web-psg.mjs`.
+
+## Limiti
+
+Modello digitale sperimentale: non emula il circuito analogico della scheda, il segnale READY o l'esatta risposta transitoria del chip; non certifica la corrispondenza sonora con hardware reale. Una sola scheda selezionabile, nessuna seconda scheda in parallelo e nessuna YM2413. Non è stato collaudato il port Turrican SN76489AN su questa versione, né l'altoparlante del PC dell'utente. Il firmware OPEN continua a essere parziale e il collaudo grafico privato non fa parte di questa release. Non sono inclusi giochi, brani, dump storici o file di DCMOTO.
+
+## Riferimenti hardware
+
+- [Descrizione e schema della scheda SN76489AN MO/TO, Dino Florenzi](https://github.com/dinoflorenzi/THOMSON-MO-TO-SOUNDCARD/wiki/SN76489AN-MOTO-SOUND-CARD): jumper e oscillatore.
+- [Scheda tecnica Texas Instruments SN76489AN](https://www.jelora.fr/files/rDWXlCQjnyRiJPFD08KL2XjYW0OCmxwsIOBlr4rLhUdADcilSAw3GLIsX5ChyQU6/SN76489.pdf): registri, divisori e attenuazione.
+
+Implementazione autonoma, licenza MIT. Per le funzioni preesistenti vedere [v0.4.3](release-0.4.3.md).

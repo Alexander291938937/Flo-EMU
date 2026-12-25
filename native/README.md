@@ -38,3 +38,5 @@ ricarica la cassetta dall'inizio con il caricamento rapido o sequenziale normale
 non ripristina lo stato di gioco. File mancanti/modificati non vengono avviati.
 Il vecchio formato FLR1 delle voci Firmware viene letto e migrato a FLR2, senza
 copiare ROM o cassette nel file di cronologia.
+
+**SN76489AN (v0.4.4):** Opzioni → SN76489AN, seleziona $A7FE oppure $A7FF e abilita Audio da Visualizza. La periferica parte disattivata; il test CTest `psg-expansion` verifica il modello digitale con impulsi sintetici, senza programmi commerciali. Vedi [rapporto](../docs/release-0.4.4.md).

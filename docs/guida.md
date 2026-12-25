@@ -44,6 +44,9 @@ Il programma stampa i numeri da 1 a 5. Per un gioco con joystick apri **Joystick
 
 L’avvio rapido è adatto ai binari compatibili. Per un nastro dati avvia il programma che deve leggerlo e scegli la modalità manuale. Un file WAV deve contenere un segnale di cassetta riconoscibile.
 
+## Audio e scheda SN76489AN
+La scheda è disattivata di default. In Windows scegli **Opzioni → SN76489AN: $A7FF** (oppure $A7FE) e **Visualizza → Audio**. Nel browser scegli **Opzioni → Audio → Scheda audio SN76489AN** e **Attiva audio**. L'indirizzo deve corrispondere al programma. Per ascoltare il nastro disattiva temporaneamente il caricamento accelerato; quando il motore legge velocemente l'audio viene sospeso anche se attivo.
+
 ## Dischi
 
 Apri **Supporti → Floppy**, carica il firmware del controller `cd90-640.rom` e inserisci un’immagine FD o SAP. **Elenca file** permette di esaminarne il contenuto. Se modifichi il disco, usa **Esporta FD** e rimonta la copia esportata prima di salvare lo stato. Conserva l’originale separatamente.

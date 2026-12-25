@@ -8,7 +8,11 @@
 
 Il PC128 OPEN integrato parte automaticamente. E' una ROM indipendente sperimentale: puoi sostituirla con una tua ROM autorizzata, oppure usare la demo Tramonto. Per l'audio premi **Attiva audio**. Apri un K7 da **Apri nastro** e ritrovalo in **Opzioni > Recenti**; usa Stati per riprendere la stessa partita. Il file HTML offline ha il proprio archivio locale.
 
-[Rapporto completo v0.4.3](release-0.4.3.md).
+[Rapporto completo v0.4.4](release-0.4.4.md).
+
+## Scheda audio opzionale
+
+In **Opzioni → Audio → Scheda audio SN76489AN** scegli $A7FE o $A7FF in base al programma, poi premi **Attiva audio**. La scheda parte disattivata. Il DAC originale resta disponibile. Gli stati conservano anche i registri del chip; durante la lettura accelerata l’uscita rimane sospesa. Per sentire il rumore del nastro disattiva temporaneamente il caricamento accelerato automatico e regola Ascolto nastro.
 
 ## Cassette BIN multistadio
 

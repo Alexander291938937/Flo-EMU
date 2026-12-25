@@ -1,5 +1,6 @@
 #pragma once
 #include "tape.hpp"
+#include "sn76489.hpp"
 #include <array>
 #include <cstdint>
 #include <optional>
@@ -38,7 +39,7 @@ struct AudioMixer {
     double tapeLevel{0.1}, volume{0.45};
     bool enabled{};
     std::vector<std::int16_t> pcm;
-    void tick(int dac, int buzzer, int tape);
+    void tick(int dac, int buzzer, int tape, double psg=0);
 };
 struct Bus {
     Bytes firmware, wave;
@@ -49,6 +50,7 @@ struct Bus {
     std::optional<Cartridge> cartridge;
     std::optional<Disk> disk;
     AudioMixer audio;
+    Sn76489 psg;
     Bytes tapeData;
     std::optional<TapeRecorder> tapeRecorder;
     bool directTape{};

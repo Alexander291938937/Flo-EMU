@@ -16,13 +16,14 @@ struct RewindHistory::Snapshot {
     int phase,index,sys1,sys2,cart,legacy,page,mode,pen,signal,directions,buttons;
     int bank, samplePhase;
     double dc;
+    Sn76489 psg;
     bool playing;
     explicit Snapshot(Machine& m): cpu(m.cpu),ram(m.bus.ram),palette(m.bus.palette),ports(m.bus.ports),
         keys(m.bus.keys),cycles(m.bus.cycles),frames(m.bus.frames),position(m.bus.position),
         phase(m.bus.phase),index(m.bus.index),sys1(m.bus.sys1),sys2(m.bus.sys2),cart(m.bus.cart),
         legacy(m.bus.legacy),page(m.bus.page),mode(m.bus.mode),pen(m.bus.pen),signal(m.bus.signal),
         directions(m.bus.directions),buttons(m.bus.buttons),bank(m.bus.cartridge?m.bus.cartridge->bank:0),
-        samplePhase(m.bus.audio.samplePhase),dc(m.bus.audio.dc),playing(m.bus.playing) {}
+        samplePhase(m.bus.audio.samplePhase),dc(m.bus.audio.dc),psg(m.bus.psg),playing(m.bus.playing) {}
     void apply(Machine& m) const {
         auto& c=m.cpu;
         std::tie(c.a,c.b,c.x,c.y,c.s,c.u,c.pc,c.dp,c.cc,c.start,c.code,c.irq,c.firq,c.armed,
@@ -36,6 +37,7 @@ struct RewindHistory::Snapshot {
             std::tie(ram,palette,ports,keys,cycles,frames,position,phase,index,sys1,sys2,cart,legacy,page,
                      mode,pen,signal,directions,buttons,samplePhase,dc,playing);
         if (b.cartridge) b.cartridge->bank=bank;
+        b.psg=psg;
         b.audio.pcm.clear();
     }
 };

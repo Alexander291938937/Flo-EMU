@@ -1,0 +1,134 @@
+name: Flo-EMU v0.4.4 – verifica e release
+on:
+  push:
+    branches: [release-v0.4.4]
+permissions:
+  contents: read
+concurrency:
+  group: flo-emu-native-v044
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verifica il repository senza sorgenti o configurazione dell'interprete
+        shell: bash
+        run: |
+          if git ls-files | grep -Ei '\.(py|pyw|pyi)$|(^|/)(pyproject\.toml|requirements[^/]*\.txt)$'; then
+            echo 'Trovati file obsoleti nella distribuzione nativa.'
+            exit 1
+          fi
+      - name: Dipendenze Linux e strumenti verifica video
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libssl-dev libvpx-dev libopus-dev ffmpeg
+          cmake -S native -B build -DCMAKE_BUILD_TYPE=Release
+      - name: Dipendenze video statiche Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = $env:VCPKG_INSTALLATION_ROOT
+          if (-not $root) { $root = 'C:/vcpkg' }
+          if (-not (Test-Path "$root/vcpkg.exe")) { throw 'vcpkg non disponibile' }
+          $triplets = (Resolve-Path native/triplets).Path
+          $triplet = 'x64-windows-static-release'
+          & "$root/vcpkg.exe" install "libvpx:${triplet}" "opus:${triplet}" "--overlay-triplets=$triplets"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          cmake -S native -B build -A x64 -DCMAKE_BUILD_TYPE=Release "-DCMAKE_TOOLCHAIN_FILE=$root/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_TARGET_TRIPLET=$triplet" "-DVCPKG_OVERLAY_TRIPLETS=$triplets"
+      - run: cmake --build build --config Release --parallel 4
+      - run: ctest --test-dir build -C Release --output-on-failure
+      - name: Verifica PSG e parità C++ / web
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          build/flo_psg_verify | tee native-psg.txt
+          node tests/web-tape.mjs
+          node tests/web-psg.mjs | tee web-psg.txt
+          diff <(grep '^STATE ' native-psg.txt) <(grep '^STATE ' web-psg.txt)
+      - name: Collaudo HTML autonomo su Chrome (audio host muto)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --no-save playwright
+          export CHROME_PATH="$(command -v google-chrome || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then npx playwright install --with-deps chromium; fi
+          node tests/web-psg-ui.mjs
+      - name: Decodifica GIF e video WebM con traccia Opus
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          ffmpeg -v error -xerror -i build/smoke.gif -map 0:v:0 -f null -
+          ffmpeg -v error -xerror -i build/smoke.webm -map 0:v:0 -map 0:a:0 -f null -
+          ffprobe -v error -show_entries stream=codec_name,width,height,sample_rate -of json build/smoke.webm
+      - name: Prova il file esatto da pubblicare con il solo percorso di sistema
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'Flo-EMU-portable'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+          $exe = Join-Path $work 'Flo-EMU-Windows-x64.exe'
+          Copy-Item build/Release/Flo-EMU.exe $exe
+          & ./build/Release/flo_portable_pe.exe $exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $originalPath = $env:Path
+          try {
+            $env:Path = "$env:SystemRoot\System32;$env:SystemRoot"
+            $p = Start-Process -FilePath $exe -WorkingDirectory $work -ArgumentList '--smoke-test-silent' -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Timeout di avvio' }
+            if ($p.ExitCode -ne 0) { throw "Smoke test Windows: $($p.ExitCode)" }
+          } finally { $env:Path = $originalPath }
+          foreach ($arg in @('--embedded-smoke-test','--recent-smoke-test')) {
+            $p = Start-Process -FilePath $exe -WorkingDirectory $work -ArgumentList $arg -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "Timeout $arg" }
+            if ($p.ExitCode -ne 0) { throw "$arg : $($p.ExitCode)" }
+          }
+          Copy-Item $exe Flo-EMU-Windows-x64.exe
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: Flo-EMU-Windows-x64
+          path: Flo-EMU-Windows-x64.exe
+          if-no-files-found: error
+
+  release:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: Flo-EMU-Windows-x64
+      - name: Prepara i pacchetti Windows e browser
+        run: |
+          set -euo pipefail
+          mkdir -p dist/full
+          cp Flo-EMU-Windows-x64.exe dist/
+          cp index.html dist/Flo-EMU.html
+          {
+            cat LICENSE LICENSE-PC128-OPEN
+            for n in native/notices/*; do printf '\n\n===== %s =====\n' "$(basename "$n")"; cat "$n"; done
+          } > dist/Third-party-LICENSES.txt
+          cp dist/{Flo-EMU-Windows-x64.exe,Flo-EMU.html,Third-party-LICENSES.txt} dist/full/
+          cp docs/release-0.4.4.md dist/full/LEGGIMI.md
+          cp LICENSE-PC128-OPEN dist/full/
+          (cd dist/full && zip -q -r ../Flo-EMU-Windows-x64-Completo.zip .)
+          (cd dist && sha256sum *.exe *.html *.zip Third-party-LICENSES.txt > SHA256SUMS.txt)
+      - name: Pubblica v0.4.4 dopo i test nativi e web
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.4.4 dist/*.exe dist/*.html dist/*.zip \
+            dist/Third-party-LICENSES.txt dist/SHA256SUMS.txt \
+            --target "$GITHUB_SHA" --prerelease --title 'Flo-EMU v0.4.4 · SN76489AN opzionale (anteprima)' \
+            --notes-file docs/release-0.4.4.md

@@ -50,7 +50,8 @@ Machine::Machine() { setupDemo(); }
 void Machine::reset(Bytes firmware, Model model) {
     if (bus.tapeRecorder) throw std::runtime_error("Ferma la registrazione");
     if (!firmware.empty() && firmware.size()!=65536) throw std::runtime_error("La ROM deve essere da 64 KiB");
-    bus=Bus{};
+    const int psgAddress=bus.psg.address;
+    bus=Bus{}; bus.psg.select(psgAddress);
     bus.firmware=std::move(firmware);
     bus.model=model;
     cpu.powerOn();
@@ -233,7 +234,8 @@ bool Machine::loadTape(const Bytes& input,bool direct,bool allowSequentialFallba
         if (bus.disk && bus.disk->dirty) throw std::runtime_error("Esporta prima il floppy modificato");
         auto rom=std::move(bus.firmware);
         const auto model=bus.model;
-        bus=Bus{}; bus.model=model; bus.firmware=std::move(rom); cpu.powerOn();
+        const int psgAddress=bus.psg.address;
+        bus=Bus{}; bus.psg.select(psgAddress); bus.model=model; bus.firmware=std::move(rom); cpu.powerOn();
         if (fast) {
             while (bus.frames<165) {
                 bus.keys[7]=bus.frames>=83 && bus.frames<89?16:0; runFrame();

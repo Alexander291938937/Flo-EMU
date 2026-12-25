@@ -252,6 +252,8 @@ void transfer(Bus& b,Cpu& c,std::uint8_t* data,bool reading) {
         b.audio.dc=dc;
         b.audio.pcm.clear();
     }
+    if(reading)b.psg.load(data+Sn76489::stateOffset);
+    else b.psg.save(data+Sn76489::stateOffset);
     if (reading) std::copy_n(data+1024,b.ram.size(),b.ram.begin());
     else std::copy(b.ram.begin(),b.ram.end(),data+1024);
 }

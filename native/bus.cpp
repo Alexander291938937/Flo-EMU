@@ -62,11 +62,11 @@ Disk::Disk(Bytes bytes, Bytes controller, bool write)
     side=std::min<int>(data.size(),327680);
     expansion[4]=0x39;
 }
-void AudioMixer::tick(int dac, int buzzer, int tape) {
+void AudioMixer::tick(int dac, int buzzer, int tape, double psg) {
     samplePhase += sampleRate;
     if (samplePhase < clockRate) return;
     samplePhase -= clockRate;
-    const double level = dac * 0.018 + buzzer * 0.36 + tape * tapeLevel;
+    const double level = dac * 0.018 + buzzer * 0.36 + tape * tapeLevel + psg;
     dc += (level - dc) * 0.004;
     if (pcm.size() >= sampleRate) return;
     const double sample = std::clamp((level - dc) * volume * 32767.0, -32768.0, 32767.0);
@@ -77,9 +77,10 @@ void AudioMixer::tick(int dac, int buzzer, int tape) {
 }
 void Bus::idle() {
     ++cycles;
+    if(psg.address)psg.tick();
     if (tapeRecorder) tapeRecorder->sample(cycles,(ports[0].pins() & 64)!=0);
     if (audio.enabled)
-        audio.tick((ports[0].pins() & 4) ? 0 : (ports[3].pins() & 63), ports[1].pins() & 1, signal);
+        audio.tick((ports[0].pins() & 4) ? 0 : (ports[3].pins() & 63), ports[1].pins() & 1, signal, psg.level());
     if (++phase == frameCycles) { phase=0; ++frames; ports[1].pending=128; }
     // PLAY engages the deck; the 6821 CA2 system output controls the motor.
     // CA2 configured as static low (CRA bits 5:3 = 110) starts the MO cassette.
@@ -138,6 +139,7 @@ int Bus::portRead(int addr, bool effects) {
     }
 }
 void Bus::portWrite(int addr,int value) {
+    if(addr==0xfe||addr==0xff){psg.write(addr,value);return;}
     if (pia(addr)) {
         auto& p=ports[(addr&1)+(addr>=0xCC?2:0)];
         if (addr&2) p.control=value&63; else p.write(value);

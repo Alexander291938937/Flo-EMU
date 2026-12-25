@@ -1,5 +1,11 @@
 # Versioni di Flo-EMU
 
+## v0.4.4 – SN76489AN opzionale (anteprima)
+- Espansione audio PSG a tre toni e rumore, jumper $A7FE/$A7FF, disattivata per impostazione iniziale.
+- Motori Windows e HTML; mixer mono, stati e rewind con fase del chip. ROM OPEN invariata.
+- Test sintetici a 447 Hz, confronto registri dei due motori e verifiche di regressione.
+- [Rapporto e limiti](docs/release-0.4.4.md).
+
 ## v0.4.3 - PC128 OPEN integrata (anteprima)
 
 - ROM PC128 OPEN integrata in EXE/HTML, nuovi servizi Monitor FRM0/FRM1/JOYS e correzioni di tastiera e caricamento.
