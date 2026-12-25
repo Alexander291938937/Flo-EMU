@@ -10,6 +10,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROME_PATH||und
 try {
  const page=await browser.newPage({viewport:{width:1440,height:1000}});
  const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ page.on('dialog',async d=>{if(d.type()==='confirm'&&d.message().startsWith('Caricare e avviare subito questo nastro?'))await d.accept();else {errors.push(d.message());await d.dismiss()}});
  await page.addInitScript(()=>{
   window.pcmStats={count:0,peak:0,edges:0,last:0};
   function sample(a){if(!(a instanceof Float32Array))return;let s=window.pcmStats;for(let x of a){s.peak=Math.max(s.peak,Math.abs(x));if((x>0)!==(s.last>0))s.edges++;s.last=x;s.count++}}
@@ -25,7 +26,9 @@ try {
  await page.locator('#enableAudio').click();
  await page.waitForTimeout(500);
  await page.locator('#tapeFile').setInputFiles({name:'psgtest.k7',mimeType:'application/octet-stream',buffer:tape});
- await page.waitForTimeout(3500);
+ await page.waitForFunction(()=>document.getElementById("tapeInfo").textContent.includes("Gioco caricato"),{},{timeout:20000});
+ console.log("Synthetic K7:",await page.locator("#tapeInfo").textContent());
+ await page.waitForTimeout(1000);
  assert.equal(await page.locator('#psgAddress').inputValue(),'255');
  await page.evaluate(()=>window.pcmStats={count:0,peak:0,edges:0,last:0});
  await page.waitForTimeout(1500);
