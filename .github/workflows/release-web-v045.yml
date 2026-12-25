@@ -29,6 +29,8 @@ jobs:
       - name: Verifica materiale visivo della repository
         run: |
           set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg
           for p in docs/previews/*.png; do ffmpeg -v error -xerror -i "$p" -f null -; done
           ffmpeg -v error -xerror -i docs/previews/flo-emu-web-tour.mp4 -map 0:v:0 -f null -
           test -z "$(ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 docs/previews/flo-emu-web-tour.mp4)"
